@@ -1,7 +1,7 @@
 # Release lines and channels
 
 Plastic uses trunk-based development. `main` is the trunk: it holds the code that is installed,
-and every change lands on it. `alpha` holds experimental work on its way to `main`, and that work
+and every finished change lands on it. `alpha` holds experimental work on its way to `main`, and that work
 reaches `main` behind a config switch that is off by default, so `main` stays releasable while
 the work is tried. The owner ruled this flow on 29 November 2026. It replaces the flow of 24
 November 2026, in which `beta` held the line being tested and `main` took `beta` on the owner's
@@ -27,7 +27,7 @@ on every push and every pull request to the three branches.
    releasable.
 3. **Experimental work starts on `alpha`.** It reaches `main` behind a config switch in
    `lib/plastic/config/defaults.rb` that is off by default, with tests for the switch on and
-   off. A user of `main` sees no change until the switch is turned on. A migration that is
+   off. A user of `main` gets the experimental behavior only after turning the switch on. A migration that is
    experimental ships behind its switch as well.
 4. **The owner turns a switch on by default.** Once the owner makes the work the default, the
    default turns on, and a later change removes the switch and the old path.
@@ -48,7 +48,9 @@ lines of both sides. Make each merge by its own pull request, so CI runs the sui
 
 ## Bring experimental work from alpha to main
 
-1. On `alpha`, put the work behind a switch that is off by default, with tests for both values.
+1. On `alpha`, put each piece of experimental work behind a switch that is off by default, with
+   tests for both values. The merge in the next step brings all of `alpha`, so no piece may be
+   left without its switch.
 2. Branch from `main` and merge `alpha` into that branch, keeping the version of `main`.
 3. Open a pull request into `main` and merge it once CI passes. The version on `main` already
    has its tag, so the push publishes nothing.
@@ -172,6 +174,6 @@ What a user on the `latest` channel can rely on:
 3. The release tag always matches the version in `package.json`. `bin/lib/release_guard.rb`
    checks it.
 4. Experimental work on `main` stays behind a switch that is off by default, so a stable
-   release changes nothing for a user who has not turned the switch on.
+   release gives a user the experimental behavior only after the user turns the switch on.
 5. The channels keep their meaning: `latest` is the trunk, `beta` is a pre-release of `main`,
-   and `alpha` holds experimental work that `main` does not carry yet.
+   and `alpha` holds experimental work that `main` carries only behind a switch, or not yet.

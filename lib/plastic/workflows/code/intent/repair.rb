@@ -69,7 +69,7 @@ module Plastic
           gate HELD, stops: :refusal, offers: "plastic status",
             because: "a repair moves no file under a session at work", pass: ->(context) { context.held.empty? }
 
-          outcome :done, offers: "plastic doctor", because: "the folders hold their files where the layout names"
+          outcome :done, offers: "plastic doctor", because: "the folders hold their files where the layout names, apart from the old plan files a left line names"
         end
       end
     end

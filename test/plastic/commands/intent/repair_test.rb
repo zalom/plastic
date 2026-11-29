@@ -160,4 +160,12 @@ class IntentRepairRebuildOffCommandTest < Plastic::TestCase
     assert_includes out, "left #{OTHER}: plan.md (#{Plastic::Graph::Knowledge::Repair::Plan::WAITING})"
     assert File.file?(File.join(store_root, OTHER, "plan.md"))
   end
+
+  def test_the_dry_run_names_the_old_plan_it_would_leave_and_keeps_it
+    write("#{OTHER}/plan.md", "# Beta plan\n")
+    out = plastic("intent", "repair", "2", "--dry-run", "--project", "global", table: Plastic::CLI::TABLE).out
+
+    assert_includes out, "preview: left #{OTHER}: plan.md (#{Plastic::Graph::Knowledge::Repair::Plan::WAITING})"
+    assert File.file?(File.join(store_root, OTHER, "plan.md"))
+  end
 end

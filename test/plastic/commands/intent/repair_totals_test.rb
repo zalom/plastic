@@ -8,11 +8,13 @@ require_relative "../../../../lib/plastic/commands/intent/repair"
 # it leaves as it is only when --links-left asks for them.
 class IntentRepairTotalsTest < Plastic::TestCase
   include ResourcesHomes
+  include ConfigHomes
 
   fixtures :alpha_synced
 
   def setup
     super
+    seed_config(@plastic_home, "global:\n  repair:\n    rebuild: true\n")
     write_old_layout
     write("store/2--beta/plan.md", "# Beta plan\n")
   end
