@@ -160,6 +160,7 @@ class IntentRepairSettingsOffCommandTest < Plastic::TestCase
     out = plastic("intent", "repair", "2", "--project", "global", table: Plastic::CLI::TABLE).out
 
     assert_includes out, "left #{OTHER}: plan.md (#{Plastic::Graph::Knowledge::Repair::Plan::WAITING})"
+    refute_includes out, "nothing to change"
     assert File.file?(File.join(store_root, OTHER, "plan.md"))
   end
 

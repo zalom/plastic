@@ -59,7 +59,7 @@ module Plastic
           end
 
           step "repair the folders", done: ->(context) { !context.repaired.nil? },
-            changes: { store: "Files are renamed, moved or removed where the layout says, the links that point at them are rewritten, and with --all the retired entries of the store folder go" } do |context|
+            changes: { store: "Files are renamed, moved or removed where the layout says, the links that point at them are rewritten, and with --all the retired entries under store/ go, and the old entries at the root of the store folder go too with the setting repair.remove_root_entries on" } do |context|
             context[:repaired] = repair(context)
           end
 
@@ -74,7 +74,7 @@ module Plastic
           gate HELD, stops: :refusal, offers: "plastic status",
             because: "a repair moves no file under a session at work", pass: ->(context) { context.held.empty? }
 
-          outcome :done, offers: "plastic doctor", because: "the folders hold their files where the layout names, apart from the old plan files a left line names"
+          outcome :done, offers: "plastic doctor", because: "the folders hold their files where the layout names, apart from what a left line names"
         end
       end
     end
