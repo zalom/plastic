@@ -26,15 +26,19 @@ on every push and every pull request to the three branches.
 2. **`main` is the trunk.** A fix or a finished change goes to `main`, and `main` is always
    releasable.
 3. **Experimental work starts on `alpha`.** It reaches `main` behind a config switch in
-   `lib/plastic/config/defaults.rb` that is off by default, with tests for the switch on and
-   off. A user of `main` gets the experimental behavior only after turning the switch on. A migration that is
-   experimental ships behind its switch as well.
-4. **The owner turns a switch on by default.** Once the owner makes the work the default, the
+   `lib/plastic/config/defaults.rb` that is off by default, with tests for the switch on and off.
+   A user of `main` gets the experimental behavior only after turning the switch on. A migration
+   that is experimental ships behind its switch as well.
+4. **What ships is useful to every user.** Plastic is open source. A fix for the data of one
+   store, such as the owner's own, runs once from a source checkout against that store and never
+   merges into `alpha`, `beta` or `main`, not even behind a switch. The owner ruled so on 29
+   November 2026.
+5. **The owner turns a switch on by default.** Once the owner makes the work the default, the
    default turns on, and a later change removes the switch and the old path.
-5. **`alpha` follows `main`.** After each change lands on `main`, `main` is merged into `alpha`.
-6. **A release is cut on the owner's word.** Raising the version in `package.json` on a branch
+6. **`alpha` follows `main`.** After each change lands on `main`, `main` is merged into `alpha`.
+7. **A release is cut on the owner's word.** Raising the version in `package.json` on a branch
    is what publishes a release from it.
-7. **A branch moves only by a merge or a fast-forward.** No branch is force-pushed, and a pushed
+8. **A branch moves only by a merge or a fast-forward.** No branch is force-pushed, and a pushed
    branch is never rebased.
 
 A clean install and an update from the previous release prove each release, as the section
@@ -49,8 +53,9 @@ lines of both sides. Make each merge by its own pull request, so CI runs the sui
 ## Bring experimental work from alpha to main
 
 1. On `alpha`, put each piece of experimental work behind a switch that is off by default, with
-   tests for both values. The merge in the next step brings all of `alpha`, so no piece may be
-   left without its switch.
+   tests for both values. If work that only one store needs has reached `alpha`, remove it first,
+   as rule 4 says. The merge in the next step brings all of `alpha`, so no piece may be left
+   without its switch.
 2. Branch from `main` and merge `alpha` into that branch, keeping the version of `main`.
 3. Open a pull request into `main` and merge it once CI passes. The version on `main` already
    has its tag, so the push publishes nothing.

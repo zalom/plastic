@@ -13,7 +13,7 @@ class RepairRunTest < Plastic::TestCase
 
   def folder = Plastic::Graph::Knowledge::StoreFolder.new(store_root)
 
-  def repair(**options) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, rebuild: true, **options).call
+  def repair(**options) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, **options).call
 
   REPORT = "resources/output/reports/old.html"
 
