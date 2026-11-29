@@ -24,12 +24,12 @@ module Plastic
               closed = Knowledge::Resources::SortPlan.closed(retrieval)
               states = Knowledge::Repair::MissingFiles.states(retrieval.intents)
               Knowledge::Repair::Plan.new(Repair.folder(context), reports:, closed:, states:, dirs: Repair.dirs(context), held: context.held.to_set,
-                links_left: context.links_left, rebuild: context.settings.rebuild?)
+                links_left: context.links_left)
             end
 
             def self.lines(context)
               leftovers = Repair.leftovers(context)
-              [*plan(context).preview, *leftovers.flat_map(&:preview), *leftovers.flat_map(&:left).map { |line| "preview: #{line}" }]
+              [*plan(context).preview, *leftovers&.preview, *leftovers&.left&.map { |line| "preview: #{line}" }]
             end
 
             read "find the folders a claim holds" do |context|
