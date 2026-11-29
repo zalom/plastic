@@ -18,31 +18,23 @@ module Plastic
     # layout does not allow or that the layout does not name at the store root, which is left to a person. A done or
     # abandoned intent that lacks a file its state requires gets a row with no repair, since its work is not written
     # again. Given the reports of the settings, it reads the `reported` lines of the store, when its database exists,
-    # and judges the reports folder as the repair does. While the rebuild of old intents is off, the old plan files of a
-    # folder are a finding whose repair is the setting that turns the rebuild on, so the repair never loops. It writes no file.
+    # and judges the reports folder as the repair does. It writes no file.
     class FolderLayout
       Knowledge = Graph::Knowledge
       COMMAND = "plastic intent repair"
       OPEN = ->(home, slug) { Graph.open(home:, store: slug).databases.fetch(:store) }
       INTENTS = "SELECT intent_id, status FROM intents"
 
-      def self.checks(scope, reports: nil, rebuild: false)
+      def self.checks(scope, reports: nil)
         slugs = [Scope::GLOBAL, *scope.projects.keys].uniq
-        slugs.flat_map { |slug| new(scope.plastic_home, slug, reports, rebuild:).checks }
+        slugs.flat_map { |slug| new(scope.plastic_home, slug, reports).checks }
       end
 
-      # The repair the doctor names next: the first repair command, else the setting that turns the rebuild on.
-      def self.next_repair(repairs)
-        switch = Knowledge::Repair::Waiting.on
-        repairs.find { |repair| repair.start_with?(COMMAND) } || (switch if repairs.include?(switch))
-      end
-
-      def initialize(home, slug, reports, rebuild: false)
+      def initialize(home, slug, reports)
         @home = home
         @slug = slug
         @folder = Knowledge::StoreFolder.new(File.join(home, "stores", slug))
         @reports = reports
-        @rebuild = rebuild
       end
 
       def checks
@@ -61,7 +53,7 @@ module Plastic
 
       private
 
-      def plan = (@plan ||= Knowledge::Repair::Plan.new(@folder, reports: store_reports, states: closed_states, rebuild: @rebuild))
+      def plan = (@plan ||= Knowledge::Repair::Plan.new(@folder, reports: store_reports, states: closed_states))
 
       def missing_checks = plan.missing.to_a.map { |missing| Check.new("layout #{@slug} #{File.basename(missing.dir)}:", missing.text, nil) }
 

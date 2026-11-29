@@ -20,7 +20,7 @@ class RepairRunAmendmentTest < Plastic::TestCase
 
   def folder = Plastic::Graph::Knowledge::StoreFolder.new(store_root)
 
-  def repair = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, rebuild: true).call
+  def repair = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs).call
 
   def close(status) = store_database.transaction { |batch| batch.write(:intents, "UPDATE intents SET status = :status WHERE intent_id = '1'", status:) }
 
@@ -105,7 +105,7 @@ class RepairRunAmendmentTest < Plastic::TestCase
     graphs = store_graphs
     failing = graphs.with(work: FailingWork.new(graphs.work))
 
-    assert_raises(IOError) { Plastic::Graph::Knowledge::Repair::Run.new(folder, failing, rebuild: true).call }
+    assert_raises(IOError) { Plastic::Graph::Knowledge::Repair::Run.new(folder, failing).call }
     assert_equal before, [files_without_databases, row_digest]
   end
 
