@@ -189,7 +189,7 @@ machine:
   swept: '\A\.DS_Store\z'
 
 store_root:
-  purpose: What a store folder, stores/SLUG/, may hold beside its intent folders. `plastic intent repair --all` removes each old entry marked remove.
+  purpose: What a store folder, stores/SLUG/, may hold beside its intent folders. With the setting repair.remove_root_entries on, `plastic intent repair --all` removes each old entry marked remove; with it off, the entry stays.
   allowed:
     - name: store/
       purpose: The intent folders, store/index.json, and an empty .gitkeep in a store with no intent.

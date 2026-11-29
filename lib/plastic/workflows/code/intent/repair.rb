@@ -41,7 +41,12 @@ module Plastic
 
           def self.reports(context) = context.settings.selection.reports
 
-          def self.leftovers(context) = context.all ? [Knowledge::Repair::StoreLeftovers, Knowledge::Repair::RootLeftovers].map { |kind| kind.new(folder(context)) } : []
+          def self.leftovers(context)
+            return [] unless context.all
+
+            folder = folder(context)
+            [Knowledge::Repair::StoreLeftovers.new(folder), Knowledge::Repair::RootLeftovers.new(folder, remove: context.settings.remove_root_entries?)]
+          end
 
           def self.repair(context)
             run = Knowledge::Repair::Run.new(folder(context), graphs(context), reports: reports(context), dirs: dirs(context), held: context.held.to_set,

@@ -71,6 +71,13 @@ class WiringTest < Plastic::TestCase
     assert_equal [false, true], [off, Plastic::Wiring.settings(@plastic_home).rebuild?]
   end
 
+  def test_the_removal_of_old_store_root_entries_is_off_unless_the_setting_turns_it_on
+    off = Plastic::Wiring.settings(@plastic_home).remove_root_entries?
+    seed_config(@plastic_home, "global:\n  repair:\n    remove_root_entries: true\n")
+
+    assert_equal [false, true], [off, Plastic::Wiring.settings(@plastic_home).remove_root_entries?]
+  end
+
   def test_the_graphs_of_a_home_with_no_setting_remove_nothing_after_an_import
     sync = Plastic::Wiring.sync(@plastic_home)
 
