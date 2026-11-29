@@ -19,18 +19,10 @@ module Plastic
       def store = Wiring.store(home, clock:)
 
       def selection = Wiring.selection_of(config)
-
-      # Whether a repair rebuilds the plan, checklist and action files of old intents as records; off unless set.
-      def rebuild? = config.flag(REBUILD, default: false)
-
-      # Whether a repair of every intent removes the store-root entries the layout marks remove; off unless set.
-      def remove_root_entries? = config.flag(REMOVE_ROOT_ENTRIES, default: false)
     end
 
     REMOVE_AFTER_IMPORT = %w[migrate remove_after_import].freeze
     DAILY_BACKUPS = %w[backup daily].freeze
-    REBUILD = %w[repair rebuild].freeze
-    REMOVE_ROOT_ENTRIES = %w[repair remove_root_entries].freeze
 
     def self.config(home, harness: nil, clock: Time) = Config.new(home, harness:, clock:, database: settings_database(home))
 

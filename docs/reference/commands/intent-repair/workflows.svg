@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 447" width="834" height="447" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 430" width="834" height="430" role="img" xml:space="preserve">
 <title>The workflows of one call of plastic intent repair, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -123,10 +123,9 @@
 <path d="M 580 260 L 588 265 L 580 270 Z" class="head"/>
 <path d="M 417 307 L 417 333" class="wire"/>
 <path d="M 412 325 L 417 333 L 422 325 Z" class="head"/>
-<rect x="290" y="333" width="254" height="100" rx="6" class="stop-end"/>
+<rect x="290" y="333" width="254" height="83" rx="6" class="stop-end"/>
 <text x="302" y="353" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
 <text x="302" y="373" class="t" text-anchor="start">The folders hold their files</text>
-<text x="302" y="390" class="t" text-anchor="start">where the layout names, apart</text>
-<text x="302" y="407" class="t" text-anchor="start">from what a left line names.</text>
-<text x="302" y="424" class="t" text-anchor="start">next: plastic doctor</text>
+<text x="302" y="390" class="t" text-anchor="start">where the layout names.</text>
+<text x="302" y="407" class="t" text-anchor="start">next: plastic doctor</text>
 </svg>
