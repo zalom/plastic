@@ -13,7 +13,7 @@ class RepairRunRollbackTest < Plastic::TestCase
 
   def folder = Plastic::Graph::Knowledge::StoreFolder.new(store_root)
 
-  def repair(**options) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, **options).call
+  def repair(**options) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, rebuild: true, **options).call
 
   def setup
     super
@@ -66,7 +66,7 @@ class RepairRunRollbackTest < Plastic::TestCase
   def test_a_failed_link_rewrite_puts_files_rows_and_texts_back
     before = [files_without_databases, row_digest]
 
-    assert_raises(Errno::EIO) { Plastic::Graph::Knowledge::Repair::Run.new(failing_on_notes, store_graphs).call }
+    assert_raises(Errno::EIO) { Plastic::Graph::Knowledge::Repair::Run.new(failing_on_notes, store_graphs, rebuild: true).call }
     assert_equal before, [files_without_databases, row_digest]
   end
 
