@@ -40,8 +40,9 @@ module Plastic
         end
 
         read "check that the folders of each store follow the layout" do |context|
-          repairs = report(context, Plastic::Doctor::FolderLayout.checks(context.scope, reports: context.settings.selection.reports))
-          context[:layout_repair] = repairs.find { |repair| repair.start_with?(Plastic::Doctor::FolderLayout::COMMAND) }
+          repairs = report(context, Plastic::Doctor::FolderLayout.checks(context.scope, reports: context.settings.selection.reports,
+            rebuild: context.settings.rebuild?))
+          context[:layout_repair] = Plastic::Doctor::FolderLayout.next_repair(repairs)
         end
 
         # A folder that breaks the layout names its repair as the next step; the other findings name theirs above.

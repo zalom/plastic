@@ -3,19 +3,23 @@
 require_relative "../../../test_helper"
 require_relative "../../../test_helpers/resources_homes"
 require_relative "../../../../lib/plastic/commands/intent/repair"
+require_relative "../../../../lib/plastic/graph/knowledge/repair/plan"
+require_relative "../../../../lib/plastic/graph/knowledge/repair/root_leftovers"
 
 # plastic intent repair applies the folder layout to one intent folder or to all of them. Its dry run writes nothing,
 # and it refuses an intent that a live driver or node claim holds.
 class IntentRepairCommandTest < Plastic::TestCase
   include ResourcesHomes
+  include ConfigHomes
 
   fixtures :alpha_synced
 
   OTHER = "store/2--beta"
-  BETA_MOVE = "moved plan.md to resources/references/plan.md (#{Plastic::Layout.amendment_reason(:move)})".freeze
+  BETA_REBUILD = "rebuilt plan.md (#{Plastic::Layout.amendment_reason(:rebuild)})".freeze
 
   def setup
     super
+    seed_config(@plastic_home, "global:\n  repair:\n    rebuild: true\n    remove_root_entries: true\n")
     write_old_layout
     write("#{OTHER}/plan.md", "# Beta plan\n")
     write("store/.sessions/20260912/a.json", "{}\n")
@@ -44,14 +48,14 @@ class IntentRepairCommandTest < Plastic::TestCase
     out = repair("--all", "--dry-run").out
 
     assert_match(/^preview: would repair #{INTENT}: .*removed delivery\.lock /, out)
-    assert_includes out, "preview: would repair #{OTHER}: #{BETA_MOVE}"
+    assert_includes out, "preview: would repair #{OTHER}: #{BETA_REBUILD}"
     assert_includes out, "preview: remove store/.sessions/"
   end
 
   def test_the_dry_run_of_one_intent_names_its_changes_and_no_store_leftover
     out = repair("2", "--dry-run").out
 
-    assert_includes out, "preview: would repair #{OTHER}: #{BETA_MOVE}"
+    assert_includes out, "preview: would repair #{OTHER}: #{BETA_REBUILD}"
     refute_includes out, "store/.sessions/"
   end
 
@@ -81,7 +85,7 @@ class IntentRepairCommandTest < Plastic::TestCase
     result = repair("1")
 
     assert_equal [0, true, true], [result.code, at("#{OTHER}/plan.md"), File.directory?(File.join(store_root, "store/.sessions"))]
-    assert at("#{INTENT}/resources/references/plan.md")
+    refute at("#{INTENT}/plan.md")
   end
 
   def test_an_intent_a_live_driver_holds_is_refused_and_nothing_moves
@@ -97,7 +101,7 @@ class IntentRepairCommandTest < Plastic::TestCase
     claim_node(Plastic.timestamp(Time.now))
     result = repair("--all")
 
-    assert_equal [3, true, true], [result.code, at("#{INTENT}/plan.md"), at("#{OTHER}/resources/references/plan.md")]
+    assert_equal [3, true, false], [result.code, at("#{INTENT}/plan.md"), at("#{OTHER}/plan.md")]
     assert_includes result.err, "held #{INTENT}"
   end
 
@@ -110,7 +114,7 @@ class IntentRepairCommandTest < Plastic::TestCase
   def test_a_lapsed_node_claim_holds_nothing
     claim_node(Plastic.timestamp(Time.now - (20 * 60)))
 
-    assert_equal [0, true], [repair("1").code, at("#{INTENT}/resources/references/plan.md")]
+    assert_equal [0, false], [repair("1").code, at("#{INTENT}/plan.md")]
   end
 
   def test_all_removes_the_store_leftovers
@@ -118,6 +122,15 @@ class IntentRepairCommandTest < Plastic::TestCase
 
     assert_includes out, "removed store/.sessions/"
     refute File.directory?(File.join(store_root, "store/.sessions"))
+  end
+
+  def test_all_removes_the_root_entries_the_layout_marks_remove_and_keeps_the_others
+    write("roadmaps/r1.md", "# Roadmap\n")
+    write("project.yml", "name: global\n")
+
+    assert_equal [true, true], [repair("--all", "--dry-run").out.include?("preview: remove roadmaps/"), File.directory?(File.join(store_root, "roadmaps"))]
+    assert_includes repair("--all").out, "removed roadmaps/"
+    assert_equal [false, true], [File.directory?(File.join(store_root, "roadmaps")), at("project.yml")]
   end
 
   def test_a_second_run_says_there_is_nothing_to_repair
@@ -130,5 +143,42 @@ class IntentRepairCommandTest < Plastic::TestCase
     command = Plastic::Commands::Intent::Repair
 
     assert_equal [true, true], [command.backs_up_first?, command.changes.fetch(:work).include?("amended")]
+  end
+end
+
+# With the repair settings off, which is the default, the repair leaves an old plan and an old store-root entry where
+# they are and names the setting that changes each.
+class IntentRepairSettingsOffCommandTest < Plastic::TestCase
+  include ResourcesHomes
+
+  fixtures :alpha_synced
+
+  OTHER = IntentRepairCommandTest::OTHER
+
+  def test_the_repair_leaves_an_old_plan_and_names_the_setting
+    write("#{OTHER}/plan.md", "# Beta plan\n")
+    out = plastic("intent", "repair", "2", "--project", "global", table: Plastic::CLI::TABLE).out
+
+    assert_includes out, "left #{OTHER}: plan.md (#{Plastic::Graph::Knowledge::Repair::Plan::WAITING})"
+    refute_includes out, "nothing to change"
+    assert File.file?(File.join(store_root, OTHER, "plan.md"))
+  end
+
+  def test_the_dry_run_names_the_old_plan_it_would_leave_and_keeps_it
+    write("#{OTHER}/plan.md", "# Beta plan\n")
+    out = plastic("intent", "repair", "2", "--dry-run", "--project", "global", table: Plastic::CLI::TABLE).out
+
+    assert_includes out, "preview: left #{OTHER}: plan.md (#{Plastic::Graph::Knowledge::Repair::Plan::WAITING})"
+    assert File.file?(File.join(store_root, OTHER, "plan.md"))
+  end
+
+  def test_all_leaves_an_old_store_root_entry_and_names_the_setting
+    write("roadmaps/r1.md", "# Roadmap\n")
+    left = "left roadmaps/ (#{Plastic::Graph::Knowledge::Repair::RootLeftovers::WHY})"
+    run = ->(*args) { plastic("intent", "repair", "--all", "--project", "global", *args, table: Plastic::CLI::TABLE).out }
+
+    assert_includes run.call("--dry-run"), "preview: #{left}"
+    assert_includes run.call, left
+    assert File.directory?(File.join(store_root, "roadmaps"))
   end
 end

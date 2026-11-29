@@ -154,7 +154,7 @@
 <rect x="480" y="652" width="330" height="78" rx="6" class="stop-end"/>
 <text x="492" y="670" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
 <text x="492" y="688" class="t" text-anchor="start">The folders hold their files where the layout</text>
-<text x="492" y="704" class="t" text-anchor="start">names.</text>
+<text x="492" y="704" class="t" text-anchor="start">names, apart from what a left line names.</text>
 <text x="492" y="720" class="t" text-anchor="start">next: plastic doctor</text>
 <rect x="24" y="760" width="14" height="14" rx="3" class="lane-code"/>
 <text x="44" y="772" class="k" text-anchor="start">Code Workflow</text>
