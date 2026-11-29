@@ -32,7 +32,10 @@ module Plastic
       end
 
       # The repair the doctor names next: the first repair command, else the setting that turns the rebuild on.
-      def self.next_repair(repairs) = repairs.find { |repair| repair.start_with?(COMMAND) } || repairs.find { |repair| repair == Knowledge::Repair::Waiting.on }
+      def self.next_repair(repairs)
+        switch = Knowledge::Repair::Waiting.on
+        repairs.find { |repair| repair.start_with?(COMMAND) } || (switch if repairs.include?(switch))
+      end
 
       def initialize(home, slug, reports, rebuild: false)
         @home = home
