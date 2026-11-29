@@ -45,7 +45,7 @@ module Plastic
 
           def self.repair(context)
             run = Knowledge::Repair::Run.new(folder(context), graphs(context), reports: reports(context), dirs: dirs(context), held: context.held.to_set,
-              links_left: context.links_left)
+              links_left: context.links_left, rebuild: context.settings.rebuild?)
             [*run.call, *leftovers(context).flat_map(&:call)]
           end
 

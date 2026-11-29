@@ -18,7 +18,7 @@ class RepairRunRebuildTest < Plastic::TestCase
 
   def folder = Plastic::Graph::Knowledge::StoreFolder.new(store_root)
 
-  def repair(**options) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, **options).call
+  def repair(**options) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, rebuild: true, **options).call
 
   def close(status) = store_database.transaction { |batch| batch.write(:intents, "UPDATE intents SET status = :status WHERE intent_id = '1'", status:) }
 
@@ -81,6 +81,13 @@ class RepairRunRebuildTest < Plastic::TestCase
     assert_equal ["Approach: Small steps."], store_database.rows("SELECT text FROM rulings WHERE intent_id = '1' AND text LIKE 'Approach:%'").map { |row| row.fetch("text").sub(/\AD\d+: /, "") }
   end
 
+  def test_with_the_rebuild_off_the_old_files_stay_and_no_node_is_written
+    lines = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs).call
+
+    assert_equal [%w[plan.md checklist.md actions/ACTION_1.md], []], [%w[plan.md checklist.md actions/ACTION_1.md].select { |rel| File.exist?(path(rel)) }, nodes]
+    assert_includes lines, "left #{INTENT}: actions/.gitkeep, actions/ACTION_1.md, checklist.md, plan.md (#{Plastic::Graph::Knowledge::Repair::Plan::WAITING})"
+  end
+
   def test_the_rebuilt_files_and_the_empty_gitkeep_are_removed
     repair
 
@@ -115,7 +122,7 @@ class RepairRunRebuildTest < Plastic::TestCase
 
   def test_the_preview_names_the_rebuild_and_writes_nothing
     before = [files_without_databases, nodes]
-    lines = Plastic::Graph::Knowledge::Repair::Plan.new(folder, states: {}).preview
+    lines = Plastic::Graph::Knowledge::Repair::Plan.new(folder, states: {}, rebuild: true).preview
 
     assert_match(/rebuild/, lines.to_s)
     assert_equal before, [files_without_databases, nodes]
@@ -126,7 +133,7 @@ class RepairRunRebuildTest < Plastic::TestCase
     graphs = store_graphs
     failing = graphs.with(work: FailingWork.new(graphs.work))
 
-    assert_raises(IOError) { Plastic::Graph::Knowledge::Repair::Run.new(folder, failing).call }
+    assert_raises(IOError) { Plastic::Graph::Knowledge::Repair::Run.new(folder, failing, rebuild: true).call }
     assert_equal before, [files_without_databases, nodes]
   end
 

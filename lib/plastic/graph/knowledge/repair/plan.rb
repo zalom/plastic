@@ -7,6 +7,7 @@ require_relative "removal"
 require_relative "rebuild/folders"
 require_relative "revisions"
 require_relative "totals"
+require_relative "waiting"
 require_relative "../../knowledge/resources/sort_plan"
 require_relative "../../../errors"
 
@@ -21,13 +22,16 @@ module Plastic
         # the ids of the done and abandoned intents in `closed`, and their statuses by id in `states`. A closed intent gets
         # one amended line for the structural changes of its folder and one for each link it changes; each revision entry
         # is an amended line of any intent. An empty .gitkeep placeholder is removed, not moved. The links left as they
-        # are print only as a count unless `links_left` asks for each one.
+        # are print only as a count unless `links_left` asks for each one. The plan, checklist and action files of an old
+        # intent are rebuilt as records only when `rebuild` of the scope asks for it; otherwise they stay where they are,
+        # and each folder gets a line that names the setting.
         class Plan
-          Scope = Data.define(:dirs, :closed, :held, :states, :ruled, :graphed) do
-            def initialize(dirs: nil, closed: Set.new, held: Set.new, states: {}, ruled: ->(_id) { "" }, graphed: Set.new) = super
+          Scope = Data.define(:dirs, :closed, :held, :states, :ruled, :graphed, :rebuild) do
+            def initialize(dirs: nil, closed: Set.new, held: Set.new, states: {}, ruled: ->(_id) { "" }, graphed: Set.new, rebuild: false) = super
           end
 
           PLACEHOLDER = ".gitkeep"
+          WAITING = Waiting.why
           UNREADABLE = "holds no revision entry the repair can read, or other text before its first one; " \
                        "fix the file by hand, then run plastic intent repair again"
 
@@ -49,6 +53,12 @@ module Plastic
           # The old revisions.md files, each removed once its entries are amended lines.
           # The old intent folders whose plan, checklist and action files give records.
           def rebuilds = rebuilding.intents
+
+          # The old files the repair leaves for the rebuild, one Waiting for each folder, none while the rebuild is on.
+          def waiting = (@waiting ||= @scope.rebuild ? [] : Waiting.of(legacy_files("rebuild")))
+
+          # What a repair with nothing to change still prints: the files it leaves and the files a closed intent lacks.
+          def unchanged = [*waiting.map(&:line), *missing.lines]
 
           # The intent folders the repair works on.
           def repaired_dirs = dirs
@@ -83,9 +93,9 @@ module Plastic
 
           private
 
-          # What the repair leaves as it is and lists: the links it cannot follow, when asked, and the files a closed intent
-          # lacks.
-          def listed = [*left.map { |link| "link left as it is #{link}" }, *missing.lines]
+          # What the repair leaves as it is and lists: the links it cannot follow, when asked, the files it leaves for the
+          # rebuild, and the files a closed intent lacks.
+          def listed = [*left.map { |link| "link left as it is #{link}" }, *unchanged]
 
           # The totals line, or none when the repair changes nothing and leaves no link.
           def summary(prefix) = (empty? && sort.unresolved.empty?) ? [] : ["#{prefix}#{totals}"]
@@ -94,7 +104,7 @@ module Plastic
             @sort ||= Resources::SortPlan.new(@folder, reports: @reports, closed: @scope.closed, only: @scope.dirs, held: @scope.held)
           end
 
-          def rebuilding = (@rebuilding ||= Rebuild::Folders.new(@folder, legacy_files("rebuild"), states: @scope.states, ruled: @scope.ruled, graphed: @scope.graphed))
+          def rebuilding = (@rebuilding ||= Rebuild::Folders.new(@folder, @scope.rebuild ? legacy_files("rebuild") : [], states: @scope.states, ruled: @scope.ruled, graphed: @scope.graphed))
 
           def dirs = (@dirs ||= (@scope.dirs || @folder.intent_dirs) - @scope.held.to_a)
 

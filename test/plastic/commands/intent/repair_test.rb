@@ -8,6 +8,7 @@ require_relative "../../../../lib/plastic/commands/intent/repair"
 # and it refuses an intent that a live driver or node claim holds.
 class IntentRepairCommandTest < Plastic::TestCase
   include ResourcesHomes
+  include ConfigHomes
 
   fixtures :alpha_synced
 
@@ -16,6 +17,7 @@ class IntentRepairCommandTest < Plastic::TestCase
 
   def setup
     super
+    seed_config(@plastic_home, "global:\n  repair:\n    rebuild: true\n")
     write_old_layout
     write("#{OTHER}/plan.md", "# Beta plan\n")
     write("store/.sessions/20260912/a.json", "{}\n")
@@ -139,5 +141,23 @@ class IntentRepairCommandTest < Plastic::TestCase
     command = Plastic::Commands::Intent::Repair
 
     assert_equal [true, true], [command.backs_up_first?, command.changes.fetch(:work).include?("amended")]
+  end
+end
+
+# With the rebuild of old intents off, which is the default, the repair leaves an old plan where it is and names the
+# setting that rebuilds it.
+class IntentRepairRebuildOffCommandTest < Plastic::TestCase
+  include ResourcesHomes
+
+  fixtures :alpha_synced
+
+  OTHER = IntentRepairCommandTest::OTHER
+
+  def test_the_repair_leaves_an_old_plan_and_names_the_setting
+    write("#{OTHER}/plan.md", "# Beta plan\n")
+    out = plastic("intent", "repair", "2", "--project", "global", table: Plastic::CLI::TABLE).out
+
+    assert_includes out, "left #{OTHER}: plan.md (#{Plastic::Graph::Knowledge::Repair::Plan::WAITING})"
+    assert File.file?(File.join(store_root, OTHER, "plan.md"))
   end
 end

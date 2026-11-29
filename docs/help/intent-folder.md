@@ -46,9 +46,9 @@ Everything else the work makes or reads. The agent writes here and no core file.
 | `{id}--{slug}.md` | document | rename to `intent.md` | Older folders named the intent file after the folder. |
 | `revisions.md` | report | amend | Each entry becomes an amended line of work.log with its original date, and the file goes. |
 | `graph.md` | report | remove | graph.json holds the steps of the intent, and the removal is recorded as an amendment. |
-| `plan.md` | legacy rows | rebuild | The plan of an older release; a repair takes its steps, approach and decisions into records and removes it. |
-| `checklist.md` | legacy rows | rebuild | The checklist of an older release; a repair takes its steps and session log into nodes and work log lines and removes it. |
-| `actions/` | legacy rows | rebuild | The action files of an older release; a repair takes each brief into the packet of its node and each result into findings, and removes the folder. |
+| `plan.md` | legacy rows | rebuild | The plan of an older release; with the setting repair.rebuild on, a repair takes its steps, approach and decisions into records and removes it, and with it off the file stays. |
+| `checklist.md` | legacy rows | rebuild | The checklist of an older release; with the setting repair.rebuild on, a repair takes its steps and session log into nodes and work log lines and removes it, and with it off the file stays. |
+| `actions/` | legacy rows | rebuild | The action files of an older release; with the setting repair.rebuild on, a repair takes each brief into the packet of its node and each result into findings and removes the folder, and with it off the folder stays. |
 | `savepoint.md` | lines | remove | work.log holds its lines, and a sync down removes the file when it still holds the printed bytes. |
 | `handoff.md` | report | move to `resources/tmp/` | A note between two sessions, never a record. |
 | `*.lock` | skip | remove | Machine state of an older release's locks; claims are rows now. |

@@ -1,9 +1,11 @@
 # Release lines and channels
 
-Plastic has three release branches. `beta` holds the line being tested, `alpha` holds new work
-that does not belong to that line yet, and `main` holds the stable release. The owner ruled this
-flow on 24 November 2026. `main` has no freeze: it takes `beta` when the owner says a release is
-coming.
+Plastic uses trunk-based development. `main` is the trunk: it holds the code that is installed,
+and every change lands on it. `alpha` holds experimental work on its way to `main`, and that work
+reaches `main` behind a config switch that is off by default, so `main` stays releasable while
+the work is tried. The owner ruled this flow on 29 November 2026. It replaces the flow of 24
+November 2026, in which `beta` held the line being tested and `main` took `beta` on the owner's
+word.
 
 A push to `alpha`, `beta`, or `main` is the release: `.github/workflows/publish.yml` creates
 the tag and the GitHub release for a version that has no tag yet. A push whose version already
@@ -11,9 +13,9 @@ has a tag publishes nothing. `install.sh` and `plastic update` install from thos
 
 | Branch | Channel | Version | What it holds |
 | --- | --- | --- | --- |
-| `alpha` | `alpha` | `-alpha.N` | New feature work that does not belong to the line on `beta`, such as connecting Plastic with another project. |
-| `beta` | `beta` | `-beta.N` | The line being tested. The work on it is built and fixed there. |
-| `main` | `latest` | no suffix | The stable release. It takes `beta` on the owner's word. |
+| `main` | `latest` | no suffix | The trunk: the installed code. Every change lands here, and experimental work sits behind a switch that is off by default. |
+| `alpha` | `alpha` | `-alpha.N` | Experimental work on its way to `main`. |
+| `beta` | `beta` | `-beta.N` | A pre-release of `main` that the owner cuts to try a release. It takes no change of its own. |
 
 `bin/release-check` enforces the branch-to-suffix pairing, and the test workflow runs the suite
 on every push and every pull request to the three branches.
@@ -21,20 +23,22 @@ on every push and every pull request to the three branches.
 ## The rules
 
 1. **Every change has its own pull request.** A change lands on its branch once CI passes.
-2. **The tested line lives on `beta`.** Once work moves from `alpha` to `beta`, building and
-   fixing that work continue on `beta`. A bug found in a beta is fixed on `beta`.
-3. **`alpha` always holds what ships first.** After each change lands on `beta`, `beta` is
-   merged into `alpha`.
-4. **`main` releases on the owner's word.** When the owner says a release is coming, `beta` is
-   merged into `main` and released. `beta` then moves to `main`, and `main` is merged into
-   `alpha`.
-5. **A fix to a stable release lands on `main`.** It is merged into `beta` or `alpha`, where the
-   next work carries it.
-6. **A branch moves only by a merge or a fast-forward.** No branch is force-pushed, and a pushed
+2. **`main` is the trunk.** A fix or a finished change goes to `main`, and `main` is always
+   releasable.
+3. **Experimental work starts on `alpha`.** It reaches `main` behind a config switch in
+   `lib/plastic/config/defaults.rb` that is off by default, with tests for the switch on and
+   off. A user of `main` sees no change until the switch is turned on. A migration that is
+   experimental ships behind its switch as well.
+4. **The owner turns a switch on by default.** Once the owner makes the work the default, the
+   default turns on, and a later change removes the switch and the old path.
+5. **`alpha` follows `main`.** After each change lands on `main`, `main` is merged into `alpha`.
+6. **A release is cut on the owner's word.** Raising the version in `package.json` on a branch
+   is what publishes a release from it.
+7. **A branch moves only by a merge or a fast-forward.** No branch is force-pushed, and a pushed
    branch is never rebased.
-7. **A migration ships clean, with no config switch.** The owner ruled so on 24 November 2026.
-   A clean install and an update from the previous release prove each release, as the section
-   [Prove a release before the push](#prove-a-release-before-the-push) says.
+
+A clean install and an update from the previous release prove each release, as the section
+[Prove a release before the push](#prove-a-release-before-the-push) says.
 
 ## Merge one branch into another
 
@@ -42,49 +46,37 @@ Each branch keeps its own version in `package.json`. When a merge between two br
 that file, keep the version of the branch that receives the merge. In `CHANGELOG.md`, keep the
 lines of both sides. Make each merge by its own pull request, so CI runs the suite on the result.
 
-## Move work from alpha to beta
+## Bring experimental work from alpha to main
 
-The owner decides which work moves to `beta`, and when.
-
-1. Branch from `beta` and merge `alpha` into that branch, keeping the version of `beta`.
-2. Open a pull request into `beta`. From then on, the work is built and fixed on `beta`.
-
-## Release a beta
-
-1. Branch from `beta`. Move the entries under `## Unreleased` in `CHANGELOG.md` to a heading for
-   the next `-beta.N` version, set `package.json` to that version, and commit
-   `chore: release X.Y.Z-beta.N`.
-2. Prove the release with the two installs of the next section.
-3. Open a pull request into `beta` and merge it once CI passes. The push to `beta` publishes the
-   beta.
-4. Merge `beta` into `alpha` by its own pull request, keeping the version of `alpha`.
-
-Raise the version on `alpha` when an alpha release is wanted: the push that carries it publishes
-it.
+1. On `alpha`, put the work behind a switch that is off by default, with tests for both values.
+2. Branch from `main` and merge `alpha` into that branch, keeping the version of `main`.
+3. Open a pull request into `main` and merge it once CI passes. The version on `main` already
+   has its tag, so the push publishes nothing.
+4. Merge `main` into `alpha` by its own pull request, keeping the version of `alpha`.
 
 ## Release main
 
-1. On the owner's word, branch from `beta`. Move the beta headings of `CHANGELOG.md` that the
-   release collects under one heading for the stable version, set `package.json` to that
-   version with no suffix, and commit `chore: release X.Y.Z`.
+1. On the owner's word, branch from `main`. Move the entries under `## Unreleased` in
+   `CHANGELOG.md` to a heading for the new version, set `package.json` to that version with no
+   suffix, and commit `chore: release X.Y.Z`. A fix to a stable release takes the next patch
+   version.
 2. Prove the release with the two installs of the next section.
 3. Open a pull request into `main` and merge it once CI passes. The push to `main` publishes the
-   stable release.
-4. Move `beta` to `main`: fast-forward `beta` to `main`, or merge `main` into `beta` when `beta`
-   took a change after step 1. The version on `main` already has its tag, so this push publishes
-   nothing.
-5. Merge `main` into `alpha` by its own pull request, keeping the version of `alpha`.
+   release.
+4. Merge `main` into `alpha` by its own pull request, keeping the version of `alpha`.
 
-The next beta release sets `package.json` on `beta` to the first `-beta.N` version of the next
-release.
+## Release a beta
 
-## Fix a stable release
+To try a release before it goes stable, the owner can cut a beta of `main`.
 
-1. Branch from `main`, fix the bug, and set `package.json` to the next patch version.
+1. Branch from `beta`, merge `main` into that branch, set `package.json` to the next `-beta.N`
+   version, and commit `chore: release X.Y.Z-beta.N`.
 2. Prove the release with the two installs of the next section.
-3. Open a pull request into `main` and merge it once CI passes. The push publishes the fix.
-4. Merge `main` into `beta` or `alpha`, where the next work carries the fix, keeping the version
-   of the branch that receives it.
+3. Open a pull request into `beta` and merge it once CI passes. The push to `beta` publishes the
+   beta.
+
+Raise the version on `alpha` when an alpha release is wanted: the push that carries it publishes
+it.
 
 ## Prove a release before the push
 
@@ -179,7 +171,7 @@ What a user on the `latest` channel can rely on:
    newest stable release always carries the GitHub "Latest" badge.
 3. The release tag always matches the version in `package.json`. `bin/lib/release_guard.rb`
    checks it.
-4. A stable release collects only work that a beta carried in real use, with the owner's
-   sign-off.
-5. The channels keep their meaning: `latest` is stable, `beta` is the line being tested,
-   published but expected to move, and `alpha` holds new work that no beta carries yet.
+4. Experimental work on `main` stays behind a switch that is off by default, so a stable
+   release changes nothing for a user who has not turned the switch on.
+5. The channels keep their meaning: `latest` is the trunk, `beta` is a pre-release of `main`,
+   and `alpha` holds experimental work that `main` does not carry yet.
