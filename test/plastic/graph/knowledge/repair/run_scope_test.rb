@@ -16,7 +16,7 @@ class RepairRunScopeTest < Plastic::TestCase
 
   def folder = Plastic::Graph::Knowledge::StoreFolder.new(store_root)
 
-  def repair(**scope) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, zone: "+00:00", **scope).call
+  def repair(**scope) = Plastic::Graph::Knowledge::Repair::Run.new(folder, store_graphs, zone: "+00:00", rebuild: true, **scope).call
 
   def at(rel) = File.file?(File.join(store_root, rel))
 

@@ -124,19 +124,19 @@ legacy:
     match: [plan.md]
     sync: legacy_rows
     repair: rebuild
-    why: The plan of an older release; a repair takes its steps, approach and decisions into records and removes it.
+    why: The plan of an older release; with the setting repair.rebuild on, a repair takes its steps, approach and decisions into records and removes it, and with it off the file stays.
   - name: checklist.md
     role: checklist
     match: [checklist.md]
     sync: legacy_rows
     repair: rebuild
-    why: The checklist of an older release; a repair takes its steps and session log into nodes and work log lines and removes it.
+    why: The checklist of an older release; with the setting repair.rebuild on, a repair takes its steps and session log into nodes and work log lines and removes it, and with it off the file stays.
   - name: actions/
     role: actions
     match: ["actions/**/*"]
     sync: legacy_rows
     repair: rebuild
-    why: The action files of an older release; a repair takes each brief into the packet of its node and each result into findings, and removes the folder.
+    why: The action files of an older release; with the setting repair.rebuild on, a repair takes each brief into the packet of its node and each result into findings and removes the folder, and with it off the folder stays.
   - name: savepoint.md
     match: [savepoint.md]
     sync: lines
@@ -189,7 +189,7 @@ machine:
   swept: '\A\.DS_Store\z'
 
 store_root:
-  purpose: What a store folder, stores/SLUG/, may hold beside its intent folders. `plastic intent repair --all` removes each old entry marked remove.
+  purpose: What a store folder, stores/SLUG/, may hold beside its intent folders. With the setting repair.remove_root_entries on, `plastic intent repair --all` removes each old entry marked remove; with it off, the entry stays.
   allowed:
     - name: store/
       purpose: The intent folders, store/index.json, and an empty .gitkeep in a store with no intent.

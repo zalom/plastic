@@ -75,7 +75,7 @@ The Metrics cops are on for the whole repository in `.rubocop.yml`. `.rubocop_to
 
 #### Branches
 
-`beta` holds the line being tested: once work moves from `alpha` to `beta`, it is built and fixed on `beta`, and `beta` is merged into `alpha` after each change lands. `alpha` holds new feature work that does not belong to that line. When the owner says a release is coming, `beta` is merged into `main` and released, `beta` moves to `main`, and `main` is merged into `alpha`. A fix to a stable release lands on `main`. `main` has no freeze. Every change goes to its branch by its own pull request, and CI runs the suite on each. `alpha` releases `-alpha.N`, `beta` releases `-beta.N` on the `beta` channel, and `main` releases a version with no suffix on the `latest` channel. `bin/release-check` enforces the branch-to-suffix pairing. `docs/release-lines.md` holds the full rules.
+Plastic uses trunk-based development. `main` is the trunk: it holds the code that is installed, and every finished change lands on it by its own pull request once CI passes. `alpha` holds experimental work on its way to `main`, and that work reaches `main` behind a config switch that is off by default, in `lib/plastic/config/defaults.rb`, so a user of `main` gets the experimental behavior only after turning the switch on. After each change lands on `main`, `main` is merged into `alpha`. `beta` is a pre-release of `main` that the owner cuts to try a release; it takes no change of its own. `main` releases a version with no suffix on the `latest` channel, `beta` releases `-beta.N` on the `beta` channel, and `alpha` releases `-alpha.N`. `bin/release-check` enforces the branch-to-suffix pairing. `docs/release-lines.md` holds the full rules.
 
 ### Worktrees and node claims
 - One session drives an intent at a time. `plastic intent start` and `plastic intent auto` take the driver claim, which lapses after 15 minutes without a renewal, as a node claim does, and goes when the session ends. Another session is refused with exit 3 and the driver is named; the owner's word, `--take-over REASON`, takes it over.
@@ -129,12 +129,12 @@ written.
 - Run the changed files' tests and the change gate before committing code changes (see the Testing section).
 - Never push `~/.plastic/`. The global store is local-only and may contain private data.
 - Core Plastic intents carry no release numbers; the intent schema stays release-agnostic. A release is a collection of intents: a cut (tag) bundles whichever intents have landed since the previous cut. The cut does not close them: CI never sees the stores, and each intent is closed with `plastic intent end` after its code merges. Which release an intent lands in, and the shipped release history, live in `CHANGELOG.md` at the repo root, not in the intent file and not in PLASTIC.md.
-- Plastic follows the owner's release flow of 24 November 2026. `beta` holds the line being
-  tested and takes its fixes, `alpha` holds new work, and `main` takes `beta` on the owner's word,
-  with no freeze. A migration ships clean, with no config switch, and every beta and stable
-  release first passes a clean install in an empty home and an update from the previous release.
-  Read `docs/release-lines.md` for the rules, the steps of each merge and release, and the
-  stable-line guarantees.
+- Plastic follows the trunk-based flow the owner ruled on 29 November 2026: `main` is the trunk
+  and holds the installed code, and experimental work on `alpha` reaches `main` behind a config
+  switch that is off by default. A migration that is experimental ships behind its switch as
+  well. Every release first passes a clean install in an empty home and an update from the
+  previous release. Read `docs/release-lines.md` for the rules, the steps of each merge and
+  release, and the stable-line guarantees.
 - Stable-line guarantees, in short: main stays always releasable with no pending revert awaiting
-  re-land, a stable release always carries the GitHub Latest badge and no pre-release suffix,
+  re-land, experimental work on main stays behind a switch that is off by default, a stable release always carries the GitHub Latest badge and no pre-release suffix,
   and the tag always matches the version in `package.json` (checked by `bin/lib/release_guard.rb`).

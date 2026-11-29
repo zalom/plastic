@@ -28,7 +28,7 @@ module RepairPlanFolder
     @folder.write("#{OTHER}/spec.md", "# Other\n\n[old review](../7--old/review.rb)\n")
   end
 
-  def plan(**options) = Plan.new(@folder, zone: "+00:00", **options)
+  def plan(**options) = Plan.new(@folder, zone: "+00:00", rebuild: true, **options)
 
   def moves(found = plan) = found.moves.map { |move| [move.from.delete_prefix("#{OLD}/"), move.to.delete_prefix("#{OLD}/")] }.sort
 
@@ -182,5 +182,37 @@ class RepairPlanPreviewTest < Plastic::TestCase
     clean.write("store/1--a/resources/references/plan.md", "# Plan\n")
 
     assert_predicate Plan.new(clean), :empty?
+  end
+end
+
+# With the rebuild of old intents off, a plan leaves the plan, the checklist and the action files where they are and
+# names the setting that rebuilds them.
+class RepairPlanRebuildOffTest < Plastic::TestCase
+  include RepairPlanFolder
+
+  LEFT = "left #{OLD}: actions/a1.md, checklist.md, plan.md (#{Plan::WAITING})".freeze
+
+  def off = Plan.new(@folder, zone: "+00:00")
+
+  def test_the_rebuild_is_off_unless_asked
+    assert_equal [[], %w[delivery.write.lock graph.md]], [off.rebuilds, off.removals.map(&:inside).sort]
+  end
+
+  def test_the_preview_and_the_report_name_the_files_left_and_the_setting
+    assert_equal [["preview: #{LEFT}"], [LEFT]], [off.preview.grep(/\Apreview: left /), off.report.grep(/\Aleft /)]
+  end
+
+  def test_the_files_left_are_listed_by_folder
+    assert_equal [[OLD, %w[actions/a1.md checklist.md plan.md]]], off.waiting.map { |waiting| [waiting.dir, waiting.files] }
+  end
+
+  def test_a_folder_with_only_files_left_has_nothing_to_change_and_still_lists_them
+    only = Plastic::Graph::Knowledge::StoreFolder.new(File.join(@home, "only"))
+    only.write("store/1--a/intent.md", "# A\n")
+    only.write("store/1--a/plan.md", "# Plan\n")
+    found = Plan.new(only)
+
+    assert_predicate found, :empty?
+    assert_equal ["left store/1--a: plan.md (#{Plan::WAITING})"], found.unchanged
   end
 end

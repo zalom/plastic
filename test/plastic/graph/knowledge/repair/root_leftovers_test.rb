@@ -16,7 +16,7 @@ class RepairRootLeftoversTest < Plastic::TestCase
     %w[roadmaps/archived/r.md resources/links.rb config.yml].each { |rel| @folder.write(rel, "x\n") }
   end
 
-  def leftovers = Leftovers.new(@folder)
+  def leftovers(remove: true) = Leftovers.new(@folder, remove:)
 
   def test_the_entries_the_layout_marks_remove_are_the_removals
     assert_equal %w[roadmaps/ config.yml resources/].sort, leftovers.removals.sort
@@ -41,5 +41,18 @@ class RepairRootLeftoversTest < Plastic::TestCase
     leftovers.call
 
     assert_equal [[], []], [leftovers.call, leftovers.left]
+  end
+
+  def test_with_the_setting_off_the_repair_leaves_each_entry_and_names_the_setting
+    before = snapshot(@folder.root)
+    off = leftovers(remove: false)
+    left = off.removals.map { |name| "left #{name} (#{Leftovers::WHY})" }
+
+    assert_equal [[], left, left], [off.preview, off.left, off.call]
+    assert_equal before, snapshot(@folder.root)
+  end
+
+  def test_the_setting_is_off_by_default
+    assert_equal Leftovers.new(@folder).removals.map { |name| "left #{name} (#{Leftovers::WHY})" }, Leftovers.new(@folder).left
   end
 end

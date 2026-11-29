@@ -15,7 +15,10 @@ class DoctorFolderLayoutTest < Plastic::TestCase
   LABEL = "layout global 1--alpha:"
   REVISIONS = "# Revisions\n\n## Revision v1 - 2026-08-30\n\nThe first change.\n"
 
-  def checks = Plastic::Doctor::FolderLayout.checks(Scope.new(@plastic_home, {}))
+  REBUILD = "plastic config set repair.rebuild true"
+  LEFT = "left for the rebuild of old intents, which is off: plan.md"
+
+  def checks(rebuild: false) = Plastic::Doctor::FolderLayout.checks(Scope.new(@plastic_home, {}), rebuild:)
 
   def folder = Plastic::Graph::Knowledge::StoreFolder.new(File.join(@plastic_home, "stores", "global"))
 
@@ -25,7 +28,14 @@ class DoctorFolderLayoutTest < Plastic::TestCase
     put(OLD_FILES)
     outside = (MOVES.keys - %w[plan.md]).sort.join(", ")
 
-    assert_equal [[LABEL, "outside the layout: #{outside}; retired: delivery.lock, plan.md", REPAIR]], checks.map(&:to_a)
+    assert_equal [[LABEL, "outside the layout: #{outside}; retired: delivery.lock, plan.md", REPAIR]], checks(rebuild: true).map(&:to_a)
+  end
+
+  def test_with_the_rebuild_off_an_old_plan_names_the_setting_and_not_the_repair
+    put(OLD_FILES)
+    outside = (MOVES.keys - %w[plan.md]).sort.join(", ")
+
+    assert_equal [[LABEL, "outside the layout: #{outside}; retired: delivery.lock", REPAIR], [LABEL, LEFT, REBUILD]], checks.map(&:to_a)
   end
 
   def test_a_store_whose_folders_follow_the_layout_is_no_finding
@@ -38,7 +48,7 @@ class DoctorFolderLayoutTest < Plastic::TestCase
     put("plan.md" => "# Plan\n")
     folder.write("store/2--beta/revisions.md", REVISIONS)
 
-    assert_equal [[LABEL, "retired: plan.md", REPAIR], ["layout global 2--beta:", "revisions.md holds entries that belong in the work log", REPAIR]],
+    assert_equal [[LABEL, LEFT, REBUILD], ["layout global 2--beta:", "revisions.md holds entries that belong in the work log", REPAIR]],
       checks.map(&:to_a)
   end
 
