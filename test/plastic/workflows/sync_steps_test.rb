@@ -47,27 +47,27 @@ class SyncStepsTest < Plastic::TestCase
   def test_a_plain_sync_up_with_conflicts_is_refused_before_it_writes_and_ends_on_the_last_path
     error, _printed, calls = stop_sync(Plastic::Workflows::Code::Sync::Up, Plastic::Refused, plan: { conflicts: %w[a.md b.md] })
 
-    assert_equal [Plastic::Refused, UP_PLAIN, false], [error.class, error.message, calls.include?([:apply])]
+    assert_equal [Plastic::Refused, UP_PLAIN, false, true], [error.class, error.message, calls.include?([:apply]), error.owner?]
     assert_equal "b.md", error.message.split.last
   end
 
   def test_a_plain_sync_down_with_conflicts_is_refused_before_it_writes_and_ends_on_the_last_path
     error, _printed, calls = stop_sync(Plastic::Workflows::Code::Sync::Down, Plastic::Refused, plan: { conflicts: %w[a.md b.md] })
 
-    assert_equal [Plastic::Refused, DOWN_PLAIN, false], [error.class, error.message, calls.include?([:apply])]
+    assert_equal [Plastic::Refused, DOWN_PLAIN, false, true], [error.class, error.message, calls.include?([:apply]), error.owner?]
     assert_equal "b.md", error.message.split.last
   end
 
   def test_a_sync_up_merge_applies_then_refuses_on_the_conflicts_left
     error, printed, _calls = stop_sync(Plastic::Workflows::Code::Sync::Up, Plastic::Refused, plan: { conflicts: %w[a.md], merging: true })
 
-    assert_equal [Plastic::Refused, UP_LEFT, ["read a.md"]], [error.class, error.message, printed]
+    assert_equal [Plastic::Refused, UP_LEFT, ["read a.md"], true], [error.class, error.message, printed, error.owner?]
   end
 
   def test_a_sync_down_merge_applies_then_refuses_on_the_conflicts_left
     error, printed, _calls = stop_sync(Plastic::Workflows::Code::Sync::Down, Plastic::Refused, plan: { conflicts: %w[a.md], merging: true })
 
-    assert_equal [Plastic::Refused, DOWN_LEFT, ["read a.md"]], [error.class, error.message, printed]
+    assert_equal [Plastic::Refused, DOWN_LEFT, ["read a.md"], true], [error.class, error.message, printed, error.owner?]
   end
 
   def test_each_direction_names_what_it_settles

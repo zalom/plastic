@@ -170,7 +170,7 @@ class NodeClaimTest < Plastic::TestCase
   def test_a_claim_before_the_go_ahead_exits_3_and_names_the_approval
     result = unapproved_claim
 
-    assert_equal 3, result.code
+    assert_equal [3, true], [result.code, result.err.end_with?(OWNER_LINE)]
     assert_includes result.err, "intent 1 has no go-ahead; the owner approves it with plastic intent approve 1"
   end
 

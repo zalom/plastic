@@ -162,6 +162,7 @@ class IntentStartDriverTest < Plastic::TestCase
 
     assert_equal [3, "s-1"], [result.code, driver]
     assert_includes result.err, "intent 1 is driven by session s-1"
+    assert result.err.end_with?(OWNER_LINE), "a take-over is the owner's word"
   end
 
   def test_any_command_of_the_driver_session_renews_the_claim

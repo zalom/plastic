@@ -58,7 +58,7 @@ class ProjectNewTest < Plastic::TestCase
     before = File.binread(projects_file)
     result = make("blog", Dir.mktmpdir)
 
-    assert_equal 3, result.code
+    assert_equal [3, true], [result.code, result.err.end_with?(OWNER_LINE)]
     assert_equal before, File.binread(projects_file)
   end
 
