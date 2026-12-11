@@ -51,6 +51,13 @@ class ResourcesSortPlanTest < Plastic::TestCase
     assert_equal %w[reviews/r1.md resources/notes.md spec.md].map { |rel| "#{INTENT}/#{MOVES.fetch(rel, rel)}" }.sort, plan.rewrites.map(&:path).sort
   end
 
+  def test_the_files_that_are_not_text_of_every_folder_it_moves_are_named_as_unread
+    put(OLD_FILES.merge("resources/page.html" => PAGE))
+    @folder.write("store/2--b/notes/cache.md", CACHE)
+
+    assert_equal ["#{INTENT}/resources/page.html", "store/2--b/notes/cache.md"], SortPlan.new(@folder).unread
+  end
+
   def test_links_that_leave_the_intent_folder_are_recomputed
     put(OLD_FILES.merge("reviews/r1.md" => "[o](../../2--b/spec.md) [m](../../2--b/reviews/r2.md)\n"))
     @folder.write("store/2--b/spec.md", "# B\n")
