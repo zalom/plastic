@@ -40,7 +40,7 @@ module Plastic
       # because: is the line that says why; the reason serves when it is left out.
       def gate(reason, **rule)
         check_gate_rule(rule)
-        steps << Gate.new(reason, rule.fetch(:stops), rule.fetch(:pass), *rule.values_at(:offers, :because, :words), rule.fetch(:owner, false))
+        steps << Gate.new(reason, rule.fetch(:stops), rule.fetch(:pass), *rule.values_at(:offers, :because, :words, :owner))
       end
 
       # A step that changes nothing on disk. It runs on every call, rerun

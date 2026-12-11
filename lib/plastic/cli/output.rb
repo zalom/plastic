@@ -62,10 +62,9 @@ module Plastic
         "agent" => "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag."
       }.freeze
 
-      def refused(message, offer = Offer.none(message), owner: false)
-        step = owner ? "owner" : "agent"
+      def refused(message, offer = Offer.none(message), step: "agent")
         diagnose("plastic: refused, #{message}", STEP_LINES.fetch(step))
-        error_document(message, "refused", offer)
+        error_document(message, "refused", offer, step:)
       end
 
       def failed(message, offer = Offer.none(message), source: nil)
@@ -86,7 +85,7 @@ module Plastic
         @err.puts(*lines)
       end
 
-      def error_document(_message, _kind, offer) = offer.apply(self)
+      def error_document(_message, _kind, offer, **) = offer.apply(self)
     end
   end
 end

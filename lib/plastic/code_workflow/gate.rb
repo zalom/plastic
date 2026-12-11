@@ -9,7 +9,7 @@ module Plastic
     # its reason as a refusal, exit 3, or as a failure, exit 1. A refusal with
     # owner: true is the owner's step; any other refusal is the agent's.
     Gate = Data.define(:reason, :stops, :pass, :offers, :because, :words, :owner) do
-      def initialize(words: nil, owner: false, **rest) = super
+      def initialize(words: nil, owner: nil, **rest) = super
 
       def name = "gate"
 
