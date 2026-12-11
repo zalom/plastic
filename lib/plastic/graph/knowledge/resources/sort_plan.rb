@@ -47,6 +47,9 @@ module Plastic
 
           def changed = intents.flat_map(&:changed)
 
+          # The Markdown and HTML files of the folders it moves whose bytes are not text: their links are not read.
+          def unread = intents.flat_map(&:unread)
+
           def amendments = intents.flat_map(&:amendments).select { |amendment| @closed.include?(amendment.intent_id) }
 
           # One line for each report the sort moves out of resources/output/reports/.
