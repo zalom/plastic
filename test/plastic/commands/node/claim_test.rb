@@ -37,6 +37,13 @@ class NodeClaimCaseTest < Plastic::TestCase
       err: ["node n1 needs a node that is not done; plastic graph ready 1 lists the nodes to claim"]
   end
 
+  def test_claiming_a_node_whose_need_is_open_gives_the_step_to_the_agent
+    chained
+
+    assert_case line("node claim 1 n1 --agent tester"), code: 3, out: "",
+      err: "plastic: refused, node n1 needs a node that is not done; plastic graph ready 1 lists the nodes to claim\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
+  end
+
   def test_claiming_in_a_missing_intent_exits_1_and_names_it
     assert_case line("node claim 9 n1 --agent tester"), code: 1, out: "", err: ["no intent 9 in this store"]
   end

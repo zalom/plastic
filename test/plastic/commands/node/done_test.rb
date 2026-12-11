@@ -4,10 +4,12 @@ require_relative "../../../test_helper"
 require_relative "../../../../lib/plastic/commands/node/done"
 
 class NodeDoneCaseTest < Plastic::TestCase
-  def test_finishing_a_node_nobody_claimed_exits_3_and_names_its_status
-    alpha_with_node(approved: false)
+  def test_finishing_an_open_node_gives_the_agent_the_claim_as_its_next_step
+    alpha_with_node
 
-    assert_case line('node done 1 n1 "Example verification"'), code: 3, out: "", err: ["node n1 is open; it cannot move to done"]
+    assert_case line('node done 1 n1 "Example verification"'), code: 3,
+      out: "next: plastic node claim 1 n1 --agent NAME\nbecause: node n1 is open, and only a claimed node moves to done\n",
+      err: "plastic: refused, node n1 is open; it cannot move to done\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
   end
 end
 
