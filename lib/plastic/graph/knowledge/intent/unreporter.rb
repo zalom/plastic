@@ -27,11 +27,21 @@ module Plastic
           Removed = Data.define(:report, :outcome, :moved) do
             def words = moved ? "moved: #{report.path} to #{moved}" : "removed: #{report.path}"
 
-            # Whether the removal changed the outcome of an intent that is done or abandoned.
-            def amends? = !outcome.nil? && CLOSED.include?(report.intent.status)
+            # Whether the intent is done or abandoned: every removal from a closed folder is amended, as a repair is.
+            def amends? = CLOSED.include?(report.intent.status)
 
-            # The text of the `amended` line: the file, the report and the reason the layout gives.
-            def amendment = "#{FILE}: report #{report.path} removed; #{Layout.amendment_reason(:report)}"
+            # The text of the `amended` line: the outcome that lost the line of the report, or, when the outcome no
+            # longer listed it, the file itself and where it went; then the reason the layout gives.
+            def amendment
+              what = outcome ? "#{FILE}: report #{report.path} removed" : "#{report.path}: #{change}"
+              "#{what}; #{Layout.amendment_reason(:report)}"
+            end
+
+            # What happened to the file: moved to its path under resources/tmp/, or removed.
+            def change = moved ? "moved to #{moved}" : "removed"
+
+            # The other fields of the `amended` line: the outcome with its old and new text, or the report's own path.
+            def amended_fields = outcome ? { path: FILE, body: outcome, old_text: report.line(""), new_text: "" } : { path: report.path }
           end
 
           # Where `--to-tmp` moves the report, inside the intent folder: its path under resources/tmp/.

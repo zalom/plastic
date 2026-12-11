@@ -40,7 +40,17 @@ class IntentUnreportClosedTest < Plastic::TestCase
     text = store_database.rows("SELECT text FROM work_log WHERE kind = 'amended'").map { |row| row.fetch("text") }
 
     assert_equal [0, [[REPORT, "", nil, nil]], ["#{REPORT}: moved to resources/tmp/page.html; #{Plastic::Layout.amendment_reason(:report)}"]],
-                 [result.code, amended, text]
+      [result.code, amended, text]
+  end
+
+  def test_a_deleted_file_of_a_closed_intent_whose_outcome_no_longer_lists_it_is_amended_as_removed
+    write("#{dir}/outcome.md", OUTCOME)
+    sync_up
+    close("abandoned")
+    unreport
+
+    assert_equal ["#{REPORT}: removed; #{Plastic::Layout.amendment_reason(:report)}"],
+      store_database.rows("SELECT text FROM work_log WHERE kind = 'amended'").map { |row| row.fetch("text") }
   end
 
   def test_an_abandoned_intent_gets_an_amended_line_too

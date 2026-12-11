@@ -86,7 +86,7 @@ module Plastic
           @log.line(id, "removed", reason, path: report.path)
           return unless removed.amends?
 
-          @log.line(id, "amended", removed.amendment, path: Knowledge::Intent::Unreporter::FILE, body: removed.outcome, old_text: report.line(""), new_text: "")
+          @log.line(id, "amended", removed.amendment, **removed.amended_fields)
         end
 
         def noter = (@noter ||= Knowledge::Intent::Noter.new(@writers.databases, @writers.retrieval))
