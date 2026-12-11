@@ -14,6 +14,9 @@ module Plastic
 
       LEGACY_STORE = File.expand_path("../fixtures/legacy_store", __dir__)
       TWO_KEYED_CRITERIA = "# Spec\n\n## Done criteria\n\n- [ ] [it-is-done] it is done\n- [ ] [it-builds] it builds\n"
+      # The spec template an older plastic intent new wrote into every new intent, untouched: its placeholder marker,
+      # its headings and its placeholder lines, as the old store of the fixture still holds it.
+      UNWRITTEN_SPEC = File.read(File.join(LEGACY_STORE, "store/1--alpha-service/spec.md"))
 
       # One command line, called in the test's own process.
       def line(text, input: "") = plastic(*text.shellsplit, env: SESSION, input:, table: Plastic::CLI::TABLE)

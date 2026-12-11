@@ -32,6 +32,18 @@ class IntentBriefCaseTest < Plastic::TestCase
       "each written - [c1] text", *MAIN_SESSION, PLAN_STEP, "plastic node fail ID NODE TEXT is for work that was tried and failed."]
   end
 
+  def test_a_brief_of_an_untouched_spec_template_names_the_title_and_says_the_spec_is_not_written
+    alpha_specified(UNWRITTEN_SPEC)
+    ran("intent start 1")
+
+    result = line("intent brief 1")
+
+    assert_case result, code: 0, out: ["goal: Alpha\n",
+      'spec: none yet; the agent writes it with plastic intent spec 1 --from FILE, and the done criteria are the bullets under its "## Done criteria" heading, ' \
+      "each written - [c1] text", *MAIN_SESSION]
+    refute_match(/^(?:goal: \.\.\.|criterion: )/, result.out)
+  end
+
   def test_a_brief_with_a_spec_a_ruling_and_a_node_names_each_and_offers_the_claim
     alpha_specified("# Spec\n\n## Done criteria\n\n- [tests-pass] the CLI ships\n")
     ran("intent approve 1", "intent start 1", 'intent rule 1 "ship the CLI first"', "node add 1 Build --criterion tests-pass")
