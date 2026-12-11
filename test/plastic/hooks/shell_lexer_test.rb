@@ -1,0 +1,83 @@
+# frozen_string_literal: true
+
+require_relative "../../test_helper"
+require_relative "../../../lib/plastic/hooks/shell_lexer"
+
+# A shell command line read as the shell reads it: words with their quotes removed, operators, redirections and
+# here-document bodies.
+class ShellLexerTest < Minitest::Test
+  Word = Plastic::Hooks::ShellLexer::Word
+  Redirect = Plastic::Hooks::ShellLexer::Redirect
+
+  def tokens(line) = Plastic::Hooks::ShellLexer.tokens(line)
+
+  def texts(line) = tokens(line).map { |token| token.is_a?(Word) ? token.text : token }
+
+  def redirects(line) = tokens(line).grep(Redirect)
+
+  def test_quotes_and_escapes_are_removed_from_a_word
+    assert_equal ["echo", "a b", "c d", "e f", "g"], texts(%(echo 'a b' "c d" e\\ f g))
+  end
+
+  def test_an_operator_inside_quotes_stays_in_its_word
+    assert_equal ["grep", "a;b|c>d(e)&", "f"], texts("grep 'a;b|c>d(e)&' f")
+    assert_equal ["a", ";", "b", "|", "c", "&&", "d", "(", "e", ")"], texts("a; b | c && d (e)")
+  end
+
+  def test_a_redirection_names_its_operator_and_target
+    found = redirects("cmd 2>/dev/null >> out &> both >&2 >| forced")
+
+    assert_equal [">", ">>", "&>", ">&", ">|"], found.map(&:op)
+    assert_equal ["/dev/null", "out", "both", "2", "forced"], found.map { |redirect| redirect.target.text }
+  end
+
+  def test_a_here_document_body_is_kept_on_its_redirection_and_is_not_read_as_commands
+    line = "cat <<'EOF' > out\nrm spec.md\nEOF\necho done"
+
+    assert_equal ["cat", "out", "\n", "echo", "done"], texts(line).reject { |token| token.is_a?(Redirect) }
+    assert_equal "rm spec.md\n", redirects(line).first.body
+  end
+
+  def test_a_here_document_with_a_dash_ends_on_an_indented_delimiter
+    assert_equal "\trm spec.md\n", redirects("cat <<-EOF\n\trm spec.md\n\tEOF\nls").first.body
+  end
+
+  def test_a_here_document_with_no_end_runs_to_the_end_of_the_line
+    assert_equal "rm spec.md", redirects("ruby <<EOF\nrm spec.md").first.body
+  end
+
+  def test_a_here_string_gives_its_word_as_the_body
+    assert_equal "puts 1\n", redirects("ruby <<< 'puts 1'").first.body
+  end
+
+  def test_a_command_substitution_stands_in_its_word_and_keeps_its_text
+    word = tokens(%(R="$(cd .. && pwd)"/x)).first
+
+    assert_equal "R=$()/x", word.text
+    assert_equal ["cd .. && pwd"], word.inner
+  end
+
+  def test_a_backquoted_substitution_keeps_its_text
+    assert_equal ["date +%s"], tokens("echo `date +%s`").last.inner
+  end
+
+  def test_a_process_substitution_is_a_word_of_its_own
+    assert_equal ["tee spec.md"], tokens("echo x > >(tee spec.md)").last.inner
+  end
+
+  def test_an_arithmetic_expansion_holds_no_command
+    assert_equal [[], []], tokens("echo $((1 > 2))").map(&:inner)
+  end
+
+  def test_a_comment_ends_the_line_but_a_hash_inside_a_word_does_not
+    assert_equal %w[echo a#b], texts("echo a#b # rm spec.md")
+  end
+
+  def test_a_backslash_newline_joins_two_lines
+    assert_equal %w[rm spec.md], texts("rm \\\nspec.md")
+  end
+
+  def test_a_variable_stays_in_its_word
+    assert_equal ["echo", "$D/a", "${D}/b"], texts(%(echo "$D/a" ${D}/b))
+  end
+end
