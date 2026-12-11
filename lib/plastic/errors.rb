@@ -47,10 +47,21 @@ module Plastic
     def status = "failed"
   end
 
-  # The owner holds this step: a gate stopped the call as a refusal. Exit 3.
+  # A rule said no: a gate stopped the call as a refusal. Exit 3. The step is the
+  # owner's only when the refusal carries the owner mark; any other refusal is
+  # the agent's to meet.
   class Refused < Error
+    def initialize(message = nil, owner: false, **rest)
+      super(message, **rest)
+      @owner = owner
+    end
+
+    def owner? = @owner
+
     def exit_code = 3
 
-    def tell(output, offer) = output.refused(message, offer)
+    def rebuilt(message) = self.class.new(message, next_command:, because: @because, source:, owner: owner?)
+
+    def tell(output, offer) = output.refused(message, offer, owner: owner?)
   end
 end

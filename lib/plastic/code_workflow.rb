@@ -22,7 +22,7 @@ module Plastic
   class CodeWorkflow < Workflow
     # How a gate stops the call: exit 3 or exit 1.
     STOPS = %i[refusal failure].freeze
-    GATE_OPTIONS = %i[stops pass offers because words].freeze
+    GATE_OPTIONS = %i[stops pass offers because words owner].freeze
 
     extend OpenIntentGates
     extend CriteriaCoverageGate
@@ -33,19 +33,14 @@ module Plastic
       def steps = (@steps ||= [])
 
       # A check that stops the call when pass: is false, and prints `reason`.
-      # stops: :refusal ends in exit 3 and names an owner step. stops:
-      # :failure ends in exit 1 and names something the agent can fix: a missing record, a bad input, a file that
-      # cannot be read. A rule that says no (a closed intent, a blocked node, a missing go-ahead) is always :refusal.
-      # test/refusal_exit_guard_test.rb checks it.
+      # stops: :refusal ends in exit 3: a rule that says no (a closed intent, a blocked node, a missing go-ahead).
+      # stops: :failure ends in exit 1 and names something the agent can fix: a missing record, a bad input, a file
+      # that cannot be read. test/refusal_exit_guard_test.rb checks it. A refusal is the agent's step unless the gate
+      # carries owner: true, which only a step the owner decides takes.
       # because: is the line that says why; the reason serves when it is left out.
       def gate(reason, **rule)
-        unknown = rule.keys - GATE_OPTIONS
-        raise Invalid, "#{name}: unknown gate option #{unknown.join(", ")}" if unknown.any?
-
-        stops = rule.fetch(:stops)
-        raise Invalid, "#{name}: a gate stops as :refusal or :failure" unless STOPS.include?(stops)
-
-        steps << Gate.new(reason, stops, rule.fetch(:pass), *rule.values_at(:offers, :because, :words))
+        check_gate_rule(rule)
+        steps << Gate.new(reason, rule.fetch(:stops), rule.fetch(:pass), *rule.values_at(:offers, :because, :words), rule.fetch(:owner, false))
       end
 
       # A step that changes nothing on disk. It runs on every call, rerun
@@ -100,6 +95,17 @@ module Plastic
       def clear_declarations
         super
         steps.clear
+      end
+
+      private
+
+      def check_gate_rule(rule)
+        unknown = rule.keys - GATE_OPTIONS
+        raise Invalid, "#{name}: unknown gate option #{unknown.join(", ")}" if unknown.any?
+
+        stops = rule.fetch(:stops)
+        raise Invalid, "#{name}: a gate stops as :refusal or :failure" unless STOPS.include?(stops)
+        raise Invalid, "#{name}: only a refusal gate takes owner:" if rule[:owner] && stops != :refusal
       end
     end
 

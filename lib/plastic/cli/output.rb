@@ -56,8 +56,15 @@ module Plastic
         error_document(message, "usage", Offer.none(message))
       end
 
-      def refused(message, offer = Offer.none(message))
-        diagnose("plastic: refused, #{message}", "This step belongs to the owner. Stop and ask; do not retry with a flag.")
+      # The line under a refusal: whose step it is, and what to do about it.
+      STEP_LINES = {
+        "owner" => "This step belongs to the owner. Stop and ask; do not retry with a flag.",
+        "agent" => "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag."
+      }.freeze
+
+      def refused(message, offer = Offer.none(message), owner: false)
+        step = owner ? "owner" : "agent"
+        diagnose("plastic: refused, #{message}", STEP_LINES.fetch(step))
         error_document(message, "refused", offer)
       end
 

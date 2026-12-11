@@ -37,7 +37,7 @@ class NodeRemoveTest < Plastic::TestCase
 
     assert_equal 3, result.code
     assert_empty result.out
-    assert_equal "plastic: refused, node n1 is claimed; it cannot move to removed\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", result.err
+    assert_equal "plastic: refused, node n1 is claimed; it cannot move to removed\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", result.err
   end
 
   def test_removing_an_open_node_moves_it_to_removed
