@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 328" width="834" height="328" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 312" width="834" height="312" role="img" xml:space="preserve">
 <title>The events of one call of plastic project new, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -94,24 +94,23 @@
 <rect x="480" y="64" width="330" height="46" rx="6" class="stop-failure"/>
 <text x="492" y="82" class="tag tag-failure" text-anchor="start">STOPS, EXIT 1</text>
 <text x="492" y="100" class="t" text-anchor="start">Failed: &lt;path&gt; is not a directory.</text>
-<path d="M 424 90 L 438 90 L 438 149 L 480 149" class="wire-refusal"/>
-<path d="M 472 144 L 480 149 L 472 154 Z" class="head"/>
-<rect x="480" y="118" width="330" height="62" rx="6" class="stop-refusal"/>
+<path d="M 424 90 L 438 90 L 438 141 L 480 141" class="wire-refusal"/>
+<path d="M 472 136 L 480 141 L 472 146 Z" class="head"/>
+<rect x="480" y="118" width="330" height="46" rx="6" class="stop-refusal"/>
 <text x="492" y="136" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
-<text x="492" y="154" class="t" text-anchor="start">Refused: &lt;slug&gt; is registered at &lt;known&gt;, not</text>
-<text x="492" y="170" class="t" text-anchor="start">at &lt;path&gt;; edit projects.yml to move it.</text>
-<path d="M 424 104 L 432 104 L 432 219 L 480 219" class="wire-end"/>
-<path d="M 472 214 L 480 219 L 472 224 Z" class="head"/>
-<rect x="480" y="188" width="330" height="62" rx="6" class="stop-end"/>
-<text x="492" y="206" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="492" y="224" class="t" text-anchor="start">Offers the next command.</text>
-<text x="492" y="240" class="t" text-anchor="start">next: plastic intent new TITLE --project SLUG</text>
-<rect x="24" y="280" width="14" height="14" rx="3" class="card"/>
-<text x="44" y="292" class="k" text-anchor="start">Command</text>
-<rect x="116" y="280" width="14" height="14" rx="3" class="stop-failure"/>
-<text x="136" y="292" class="k" text-anchor="start">Stops with a failure</text>
-<rect x="252" y="280" width="14" height="14" rx="3" class="stop-refusal"/>
-<text x="272" y="292" class="k" text-anchor="start">Stops for the owner</text>
-<rect x="390" y="280" width="14" height="14" rx="3" class="stop-end"/>
-<text x="410" y="292" class="k" text-anchor="start">Ends</text>
+<text x="492" y="154" class="t" text-anchor="start">Refused.</text>
+<path d="M 424 104 L 432 104 L 432 203 L 480 203" class="wire-end"/>
+<path d="M 472 198 L 480 203 L 472 208 Z" class="head"/>
+<rect x="480" y="172" width="330" height="62" rx="6" class="stop-end"/>
+<text x="492" y="190" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="492" y="208" class="t" text-anchor="start">Offers the next command.</text>
+<text x="492" y="224" class="t" text-anchor="start">next: plastic intent new TITLE --project SLUG</text>
+<rect x="24" y="264" width="14" height="14" rx="3" class="card"/>
+<text x="44" y="276" class="k" text-anchor="start">Command</text>
+<rect x="116" y="264" width="14" height="14" rx="3" class="stop-failure"/>
+<text x="136" y="276" class="k" text-anchor="start">Stops with a failure</text>
+<rect x="252" y="264" width="14" height="14" rx="3" class="stop-refusal"/>
+<text x="272" y="276" class="k" text-anchor="start">Stops for the owner</text>
+<rect x="390" y="264" width="14" height="14" rx="3" class="stop-end"/>
+<text x="410" y="276" class="k" text-anchor="start">Ends</text>
 </svg>

@@ -128,7 +128,9 @@ under each finding that no command repairs, a `repair:` line under each finding 
   `deadline`. Plastic moves no node for it: the driver checks on the worker, and the owner decides
   whether to release the node.
 - Exit code 3 means Plastic refused the call, for example when another session took a lapsed
-  claim. Stop that node and do not retry with other options.
+  claim. The line under the refusal says whose step it is, and with `--json` the error row
+  carries `step`, `owner` or `agent`. On the owner's step, stop that node and report it. On the
+  agent's step, do what the refusal asks or run its `next:` line. Do not retry with other options.
 - After three runs of one node, the next claim moves it to `needs_info` with a question for the
   owner. The driver stops that node.
 - Run one driver for each intent. `plastic intent start` and `plastic intent auto` take a driver claim for the session, which lapses after 15 minutes without a renewal. A second session is refused with exit 3 and the name of the driver, unless it passes `--take-over REASON`.

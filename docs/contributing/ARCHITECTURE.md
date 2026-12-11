@@ -250,11 +250,20 @@ so no workflow picks a number.
 | `Finished` | The chain ended. | 0 |
 | `HandedOff` | The agent has steps to do. The next call picks up where this one stopped. | 0, or 1 when the handoff stops as a failure |
 | `Failed` | A step broke. | 1 |
-| `Refused` | A step belongs to the owner. | 3 |
+| `Refused` | A rule said no. The step belongs to the owner or to the agent. | 3 |
 
 A refusal is a rule that says no: a closed or wrong-state intent, a blocked, held or capped node, a missing
 go-ahead, a thing that already exists. Every refusal exits 3, and `test/refusal_exit_guard_test.rb` fails a gate
 that names one and stops as a failure. A missing record, a file that cannot be read and a broken database exit 1.
+
+A refusal is the agent's step unless its gate carries `owner: true`, or the code raises it with `owner: true`. The
+mark goes only on the steps the owner decides: the used review rounds, a pull request that waits for the person's
+approval, a node claimed three times, a claim before the go-ahead, a second live driver, a sync that finds a record
+changed on both sides, a config file edited by hand, an install over an installed Plastic, and a project registered
+at another folder. Such a refusal prints "This step belongs to the owner. Stop and ask; do not retry with a flag."
+Any other refusal prints "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not
+retry with a flag." With `--json`, the error row carries `step`, `owner` or `agent`.
+`test/refusal_owner_guard_test.rb` fails a refusal whose words name the owner and that lacks the mark.
 A usage error exits 2. A command raises, and the `run` method maps the error: `Failure`
 gives 1, `Usage` and an unknown project give 2, and `Refusal` gives 3.
 
