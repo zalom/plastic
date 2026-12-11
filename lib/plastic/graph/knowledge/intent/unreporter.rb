@@ -33,7 +33,8 @@ module Plastic
             # The text of the `amended` line: the outcome that lost the line of the report, or, when the outcome no
             # longer listed it, the file itself and where it went; then the reason the layout gives.
             def amendment
-              what = outcome ? "#{FILE}: report #{report.path} removed" : "#{report.path}: #{change}"
+              path = report.path
+              what = outcome ? "#{FILE}: report #{path} removed" : "#{path}: #{change}"
               "#{what}; #{Layout.amendment_reason(:report)}"
             end
 
