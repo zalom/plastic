@@ -36,7 +36,8 @@ module Plastic
       # stops: :refusal ends in exit 3: a rule that says no (a closed intent, a blocked node, a missing go-ahead).
       # stops: :failure ends in exit 1 and names something the agent can fix: a missing record, a bad input, a file
       # that cannot be read. test/refusal_exit_guard_test.rb checks it. A refusal is the agent's step unless the gate
-      # carries owner: true, which only a step the owner decides takes.
+      # carries owner: true, which only a step the owner decides takes. test/refusal_owner_guard_test.rb checks that a
+      # refusal whose words name the owner carries the mark.
       # because: is the line that says why; the reason serves when it is left out.
       def gate(reason, **rule)
         check_gate_rule(rule)
