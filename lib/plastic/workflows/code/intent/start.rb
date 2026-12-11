@@ -64,7 +64,7 @@ module Plastic
 
           # The refusal of a second live driver. The owner's word, `--take-over REASON`, takes the claim.
           gate "%{driver_problem}; on the owner's word, plastic %{start_words} %{intent_id} --take-over REASON takes it over",
-            stops: :refusal, words: "another session is the live driver of the intent and no take-over was named",
+            stops: :refusal, owner: true, words: "another session is the live driver of the intent and no take-over was named",
             pass: ->(context) { context.driver_problem.nil? || !context.take_over.to_s.strip.empty? }
 
           def self.delivery_started?(context) = context.retrieval.intent(context.intent_id).status == "in_progress"
@@ -77,7 +77,7 @@ module Plastic
             changes: { claims: "This session becomes the driver of the intent; a take-over or a lapsed claim leaves one work log line with the old and the new driver" } do |context|
             status, holder = context.work.drive_intent(intent_id: context.intent_id, by: context.session, take_over: context.take_over.to_s.strip,
               mode: context.delivery, agent: context.running_agent)
-            raise Refused, "intent #{context.intent_id} is driven by session #{holder}" if status == :held
+            raise Refused.new("intent #{context.intent_id} is driven by session #{holder}", owner: true) if status == :held
 
             context[:driver_status] = status
           end
