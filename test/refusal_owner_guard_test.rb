@@ -14,9 +14,12 @@ class RefusalOwnerGuardTest < Minitest::Test
 
   def self.gates
     workflow_files.each { |path| require path }
-    flows = ObjectSpace.each_object(Class).select { |flow| flow < Plastic::CodeWorkflow && flow.name }
+    flows = ObjectSpace.each_object(Class).select { |flow| flow < Plastic::CodeWorkflow && shipped?(flow) }
     flows.flat_map { |flow| flow.steps.grep(Plastic::CodeWorkflow::Gate).map { |gate| [flow.name, gate] } }
   end
+
+  # A workflow of lib/plastic, not one that a test defines.
+  def self.shipped?(flow) = flow.name && Object.const_source_location(flow.name)&.first.to_s.start_with?(LIB)
 
   def unmarked(gates) = gates.select { |_flow, gate| gate.stops == :refusal && !gate.owner && [gate.reason, gate.words, gate.because].join(" ").match?(OWNER_WORDS) }
 
