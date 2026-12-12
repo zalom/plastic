@@ -76,6 +76,16 @@ class IntentSpecTest < Plastic::TestCase
     refute_includes result.out, "open:"
     assert_includes result.out, "next: plastic intent spec #{intent.intent_id} --from FILE"
   end
+
+  def test_the_spec_of_a_future_intent_offers_its_start
+    intent = open_intent(status: "future")
+
+    result = call(intent.intent_id)
+
+    assert_equal [0, "# The grilling", ""], [result.code, result.out.lines.first.chomp, result.err]
+    assert_call result, code: 0, err: "", out: ["next: plastic intent start 1",
+      "because: intent 1 is future; its Why phase begins with plastic intent start 1, or with plastic intent auto 1 for agent delivery"]
+  end
 end
 
 class IntentSpecFromTest < Plastic::TestCase

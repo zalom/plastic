@@ -28,6 +28,7 @@ module Plastic
       def_delegator "@writers.revisions", :change, :revision
       def_delegator "Plastic::Graph::Knowledge::Intent::Noter", :problem, :note_problem
       def_delegator "@logged.reporter", :problem, :report_problem
+      def_delegator "@logged.reporter", :file, :report_file
       def_delegator "@logged.reporter", :state, :report_state
       def_delegator "@logged.reporter", :restate, :restate_report
       def_delegator "@logged.unreporter", :problem, :unreport_problem
@@ -37,6 +38,7 @@ module Plastic
       def_delegators "@writers.verdicts", :rounds_left?
       def_delegator "@logged.grants", :write, :grant_round
       def_delegator "@logged.handovers", :write, :hand_over
+      def_delegator "@logged.owner_closes", :write, :close_by_owner
       def_delegators "@writers.links", :add_link, :remove_link
       def_delegator "@writers.links", :target_problem, :link_target_problem
       def_delegator "@writers.links", :refusal, :link_refusal

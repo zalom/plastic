@@ -12,7 +12,7 @@ class NodeAddFoundInTest < Plastic::TestCase
   def setup
     super
     alpha_specified
-    ran("intent approve 1", "intent start 1", "node add 1 Build --criterion tests-pass")
+    ran("intent start 1", "intent approve 1", "node add 1 Build --criterion tests-pass")
   end
 
   def found = line("node add 1 Extra --criterion tests-pass --found-in n1")
@@ -63,7 +63,7 @@ end
 class NodeAddFoundInRemovedTest < Plastic::TestCase
   def test_a_removed_found_in_node_exits_1_names_it_and_adds_no_node
     alpha_specified
-    ran("intent approve 1", "intent start 1", "node add 1 Build --criterion tests-pass", "node remove 1 n1")
+    ran("intent start 1", "intent approve 1", "node add 1 Build --criterion tests-pass", "node remove 1 n1")
     result = line("node add 1 Extra --criterion tests-pass --found-in n1")
 
     assert_equal 3, result.code
@@ -74,7 +74,7 @@ end
 class NodeAddFoundInEdgeRemoveTest < Plastic::TestCase
   def test_edge_remove_leaves_the_found_in_link_in_place
     alpha_specified
-    ran("intent approve 1", "intent start 1", "node add 1 Build --criterion tests-pass", "node add 1 Extra --criterion tests-pass --found-in n1")
+    ran("intent start 1", "intent approve 1", "node add 1 Build --criterion tests-pass", "node add 1 Extra --criterion tests-pass --found-in n1")
     line("edge remove 1 n2 n1")
 
     assert_includes line("graph show 1").out, "node: n2 open Extra, found in n1"

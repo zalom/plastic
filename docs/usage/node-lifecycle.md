@@ -18,6 +18,9 @@ person talks to, moves a node. The agents it dispatches do the work and report b
 ## Added
 
 `plastic node add` writes an `open` node, keyed to one done criterion of `spec.md`.
+A second `--criterion` with another key exits 2 and adds no node, so a node is added for each
+criterion. Every switch that takes one value is refused the same way when it is given a second,
+different value.
 `plastic edge add ID FROM TO` says that one node needs another. A node is ready when every node
 it needs is done, and `plastic graph ready ID` lists the ready nodes, and for a failed, needs_info or impeded node a `repair:` line naming the nodes that wait on it, the region to re-plan. Only an `open` node can be
 removed.
@@ -54,6 +57,13 @@ The agent ends with its report. The main session judges the report and records i
 failure, a question or an impediment goes in with `plastic node fail`, `plastic node ask` or
 `plastic node impede` instead. `plastic node release` sets a claimed or failed node back to
 `open`, and `plastic node resolve` reopens a `needs_info` or `impeded` node with its answer.
+
+`plastic graph show ID` prints the findings of each done node on a `findings:` line under the
+node, after its `input:` lines. Each line after a line break in the findings is indented by two
+spaces, so no line of the text reads as a new label. A judge reads the findings there, not in
+`graph.json`. With `--json`, `result.nodes` holds every node with its `id`, `title`, `kind`,
+`criterion`, `state`, `claimed_by`, `found_in`, `deadline`, `inputs` and `findings`, which is null
+when the node has none, and `result.edges` holds the `from` and `to` of each need.
 
 Each of `node done`, `node fail`, `node ask` and `node impede` takes `--file PATH`, repeated for
 more than one file. The call reads the changed files of the intent folder, limited to the named

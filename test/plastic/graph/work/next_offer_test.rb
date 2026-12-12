@@ -49,6 +49,13 @@ class WorkNextOfferTest < Plastic::TestCase
     assert_equal ["plastic intent start 1", "intent 1 is open", nil], go_ahead(true)
   end
 
+  def test_a_future_intent_before_the_go_ahead_offers_its_start
+    command, why, handoff = Plastic::Graph::Work::NextOffer.go_ahead_offer(Reads.new(Approvals.new(nil)), "1", "future")
+
+    assert_equal ["plastic intent start 1", nil], [command, handoff]
+    assert_equal "intent 1 is future; its Why phase begins with plastic intent start 1, or with plastic intent auto 1 for agent delivery", why
+  end
+
   def test_an_open_intent_before_the_go_ahead_hands_the_owner_the_approve_command
     command, why, handoff = go_ahead(nil)
 

@@ -70,7 +70,8 @@ open, in_progress, parked, future, done or abandoned. The states fall in three g
 (open, in_progress and parked), future, and finished (done and abandoned). A parked intent holds the
 `reason` it waits. `plastic intent new` writes a future intent.
 `plastic intent start` or `plastic intent auto` sets it in progress, `plastic intent park` parks it
-with its reason, and `plastic intent end` or `plastic intent abandon` finishes it.
+with its reason, and `plastic intent end` or `plastic intent abandon` finishes it. The Why and the How
+of an intent begin when it starts, as the next section says.
 
 ## The components of the kernel
 
@@ -188,6 +189,16 @@ text that Plastic prints in the planning hand-off.
 
 ![What each delivery step does to the three graphs. A matrix of the steps against the work, knowledge and retrieval graphs and the files, marking each as a write, a read or a print.](figures/delivery-graphs.svg)
 
+The Why and the How begin at the start. A future intent refuses with exit 3 each command that writes them:
+`plastic intent rule`, `plastic intent spec --from`, `plastic intent approve`, `plastic node add`, `plastic edge add`,
+`plastic intent report`, `plastic intent judge`, `plastic intent verdict`, `plastic intent grant` and `plastic intent handover`.
+The refusal names `plastic intent start ID` as the next step, and `plastic intent auto ID` for agent delivery.
+It is the owner's step, because whether to start, and in which mode, is the owner's call.
+`plastic intent spec ID`, `plastic next` and `plastic graph resume` offer the same start on a future intent. The gate is `started_intent_gate` in
+`CodeWorkflow::OpenIntentGates`. A future intent still takes its What and its housekeeping:
+`plastic intent revise`, `plastic intent note`, `plastic intent link`, `plastic node remove`, `plastic edge remove`,
+`plastic intent abandon` and `plastic intent archive`. A ruling after the go-ahead is still recorded.
+
 `plastic intent start ID` and `plastic intent auto ID` set the intent in progress and print its worktree.
 They end on `plastic intent spec ID` for an open decision, no done criterion, or a missing go-ahead.
 They record the session as the driver of the intent, one row of `drivers`. The driver claim lapses after 900 seconds without a renewal, as a node claim does, and `hook stop` and each command of its agent renew it. The row keeps the `agent` that took it, from the environment variable `PLASTIC_AGENT`, or none for the session's own agent. While another session's claim is live, the call refuses with exit 3 and names the driver; `--take-over REASON` takes it on the owner's word, and the work log keeps the old and the new driver. `plastic intent end` releases the claim of the closed intent in the step that closes it and prints the session that held it. The row keeps the `mode` of the delivery: `guided` from `plastic intent start`, `auto` from `plastic intent auto`. `plastic graph lapsed` reads the rows of mode `auto` and lists each lapsed driver claim and each lapsed node claim of those intents, with the command that restarts the first. It renews no claim, so the session that runs it on a timer cannot hide a lapse.
@@ -207,14 +218,22 @@ the session works the nodes itself. After a node fails or waits on the owner, `p
 
 A driver outside the session can run the same steps. `Graph::Work::Packet` builds the claim's packet from the retrieval graph, and `Graph::Work::Schemas` finds the schema file of a node at `resources/tmp/schemas/NODE.json`. Plastic names the file and never checks JSON against it: the harness does. `Workflows::NodeOutput` reads the file that `plastic node done --output` stores. [Drive a graph from any harness](../usage/drive-from-any-harness.md) shows the loop.
 
-`plastic intent end ID` takes no options. It closes the intent when every live node is done,
+`plastic intent end ID` closes the intent when every live node is done,
 every criterion key of `spec.md` is covered by a done node, the latest verdict is `accept` and
 is newer than the last node change, and `outcome.md` has a `## Verification` section with one
 delivery line: `Merged:` for a merged pull request or `Committed:` for a direct commit, or
 `Delivered:` for files in the intent folder under `resources/output`. `Workflows::Agent::Intent::End::CheckDelivery` hands the
 agent the steps for a delivery line that is missing or refused. When review by pull request is on (the default is off), the section
 also has a `Pull request:` line, and an `Approved:` line once the owner approves. Closing
-hands the agent the wind-down steps in `Workflows::Agent::Shared::WindDownIntent`.
+hands the agent the wind-down steps in `Workflows::Agent::Shared::WindDownIntent`: stop what the
+intent started and, when the store's project names a repository, remove the code worktree and delete
+its branch once it is merged, in the words of `Workflows::WorktreeClose`. An abandon hands over the
+same worktree steps for an intent that started. `plastic worktree closed` lists the worktrees that
+closed intents left and hands over the same steps for each.
+Every intent has three review rounds, set in `lib/plastic/graph/rows/verdict.rb`. The third revise stops the intent for the owner, and
+`Workflows::ReviewRound` names the owner's four commands. One of them is `plastic intent end ID REASON --owner`, the owner's word
+that the work is done: `Graph::Work::OwnerClose` writes one `closed_by_owner` work log line, `Graph::Work::Completion::Review` reads it as the
+settled review, and the completion row names `owner` as its judge. Every other check of the close still holds.
 `plastic intent abandon ID` hands the agent the revert steps in `Workflows::Agent::Intent::Abandon`, then
 closes the intent as abandoned, with the disposition `superseded` when another intent supersedes it, or `cancelled`.
 
@@ -370,6 +389,8 @@ exits 1. A hand edit of the `spec.md` or the `outcome.md` of a done or abandoned
 exit 1, and `Graph::Knowledge::Sync::ClosedEdits` names it; a file whose hash matches an `amended` line of the work
 log passes. A command that declares `previews` takes `--dry-run`: `Graph::DisposableCopy` runs the
 whole chain against a temporary copy of the store and prints what the call would change.
+`previews paths: [:path]` names the arguments that may be an absolute path into the home: the
+preview reads each one as the same path in the copy, and its answer names the path as given.
 
 ### The layout of an intent folder
 

@@ -8,7 +8,7 @@ module Plastic
       # Writes spec.md from the file that --from names, then prints the grilling method and one intent's open decisions.
       class Spec < Routine
         intent_subject
-        option :from, switch: "--from FILE", text: "a file that holds the whole spec.md, written as its new revision; refused when it lacks a section of the layout or the intent is closed"
+        option :from, switch: "--from FILE", text: "a file that holds the whole spec.md, written as its new revision; refused when it lacks a section of the layout or the intent is future or closed"
         reads :work, :knowledge
         writes :knowledge, :retrieval
         prints :intent
@@ -19,6 +19,7 @@ module Plastic
         end
 
         workflow :code_show_spec do
+          on :future, next: :noop
           on :open, next: :noop
           on :no_criterion, next: :noop
           on :approved, next: :noop

@@ -28,10 +28,11 @@ module Plastic
         # Whether `rel` is a links file at the root of the reports folder.
         def self.links?(rel) = report?(rel) && Layout.links_file?(rel.delete_prefix(FOLDER))
 
-        # Why `rel` is no plain path inside resources/output/reports/, or nil. A plain path has no ., .. or empty part.
+        # Why `rel` is no plain path inside resources/output/reports/, or nil. A plain path has no ., .. or empty part, and
+        # an absolute path is judged by its parts first, so a path that would lead inside is not called outside.
         def self.path_problem(rel)
-          return "#{rel} is an absolute path; give the path inside the intent folder" if rel.start_with?("/")
-          return "#{rel} holds a . or .. part or an empty part; give the plain path inside the intent folder" if rel.split("/", -1).intersect?(PARTS)
+          return "#{rel} holds a . or .. part or an empty part; give the plain path inside the intent folder" if rel.delete_prefix("/").split("/", -1).intersect?(PARTS)
+          return "#{rel} is an absolute path outside the intent folder; give the path inside the intent folder" if rel.start_with?("/")
 
           "#{rel} is not in #{FOLDER}; a report lives there" unless report?(rel)
         end
