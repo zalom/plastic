@@ -34,7 +34,7 @@ class ShellLexerTest < Minitest::Test
   def test_a_here_document_body_is_kept_on_its_redirection_and_is_not_read_as_commands
     line = "cat <<'EOF' > out\nrm spec.md\nEOF\necho done"
 
-    assert_equal ["cat", "out", "\n", "echo", "done"], texts(line).reject { |token| token.is_a?(Redirect) }
+    assert_equal ["cat", "\n", "echo", "done"], texts(line).reject { |token| token.is_a?(Redirect) }
     assert_equal "rm spec.md\n", redirects(line).first.body
   end
 
