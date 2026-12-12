@@ -35,6 +35,14 @@ class RefusalOwnerGuardTest < Minitest::Test
     refute_empty self.class.gates
   end
 
+  # Node done inherits its gates from MoveNode, and the sync down preview from the sync up preview: their files hold
+  # no "< CodeWorkflow", and a run of this test alone must still read their gates.
+  def test_the_gates_of_a_workflow_that_inherits_another_are_found
+    flows = self.class.gates.map(&:first)
+
+    assert_equal [true, true], %w[Node::Done Sync::Down::Preview].map { |name| flows.include?("Plastic::Workflows::Code::#{name}") }
+  end
+
   def test_the_detector_catches_a_refusal_that_names_the_owner_without_the_mark
     refute_empty unmarked([["Sample", gate("the owner decides")]])
   end
