@@ -65,6 +65,26 @@ class DoctorCommandTest < Plastic::TestCase
     assert_includes result.out + result.err, "next: plastic intent repair --all --project #{SLUG}"
   end
 
+  def test_a_named_project_prints_the_store_rows_of_that_store_only
+    second_project("beta")
+    write(File.join(@plastic_home, "stores", "beta", "store", "1--beta", "plan.md"), "# Plan\n")
+    result = doctor("--project", SLUG)
+
+    assert_equal [0, ""], [result.code, result.err]
+    assert_match(/layout #{SLUG}:\s+ok/, result.out)
+    refute_match(/\b(?:store|AGENTS\.md|backups|search index|layout) (?:beta|global)\b/, result.out)
+  end
+
+  def test_with_no_named_project_every_store_is_checked
+    second_project("beta")
+    write(File.join(@plastic_home, "stores", "beta", "store", "1--beta", "plan.md"), "# Plan\n")
+    result = doctor
+
+    assert_equal [1, true], [result.code, result.err.include?(GATE)]
+    assert_match(/layout beta 1--beta:\s+outside the layout: plan\.md/, result.out)
+    assert_match(/search index global:\s+ok/, result.out)
+  end
+
   def test_a_second_doctor_run_changes_no_file_under_the_home
     File.delete(machine_path)
     FileUtils.rm_rf(store_dir)
