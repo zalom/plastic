@@ -44,6 +44,11 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal "'Abandoned: superseded by intent <id>' or 'Abandoned: dropped because <reason>'", Form.shown_forms("Abandoned")
   end
 
+  def test_the_note_commands_pass_the_text_without_its_label
+    assert_equal ["plastic intent note 5 'superseded by intent <id>' --kind Abandoned or plastic intent note 5 'dropped because <reason>' --kind Abandoned",
+      "plastic intent note 5 '<link or number>' --kind 'Pull request'"], [Form.note_commands("Abandoned", 5), Form.note_commands("Pull request", 5)]
+  end
+
   def test_the_path_of_delivered_files_is_read_without_its_code_marks
     assert_equal ["resources/output/files", "resources/output/files/a.pdf"],
       [Form.delivered_path("`resources/output/files` because x"), Form.delivered_path("resources/output/files/a.pdf because x")]
