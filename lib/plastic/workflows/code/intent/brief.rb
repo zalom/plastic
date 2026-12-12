@@ -12,7 +12,7 @@ module Plastic
       module Intent
         # Prints the goal, the done criteria, the rulings with superseded ones
         # marked, the ready nodes, the main session steps and the usage of the node
-        # and edge commands.
+        # and edge commands. A spec that is the untouched template reads as none yet.
         class Brief < CodeWorkflow
           clear_declarations
           summary "Prints the goal, the done criteria, the rulings and the ready nodes of the intent."
@@ -21,7 +21,7 @@ module Plastic
 
           def self.spec_line(context, spec)
             file = File.join(context.intent.dir, Plastic::Layout.name(:spec))
-            return "spec: #{file}; #{Lines::CRITERIA}" if spec.present?
+            return "spec: #{file}; #{Lines::CRITERIA}" if spec.written?
 
             "spec: none yet; the agent writes it with plastic intent spec #{context.intent_id} --from FILE, and #{Lines::CRITERIA}"
           end
