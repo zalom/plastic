@@ -89,7 +89,8 @@ It exits 0 when no shipped file changed or a line was added, and prints which. I
 shipped file changed and no line was added, and names each shipped file. It exits 2 on a usage
 error, an unknown base, or a `package.json` with no `files` list. CI runs it on every pull request
 against `origin/$GITHUB_BASE_REF`, and never on a push. No label or line in the pull request
-skips it. `bin/lib/changelog_guard.rb` holds the rule, and `bin/lib/changelog_check.rb` reads git.
+skips it. `bin/lib/changelog_guard.rb` holds the rule, `bin/lib/changelog_change.rb` reads git and
+the files, and `bin/lib/changelog_check.rb` prints the result and sets the exit code.
 
 ## The tests
 
