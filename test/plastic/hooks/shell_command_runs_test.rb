@@ -18,7 +18,7 @@ class ShellCommandRunsTest < Minitest::Test
   def test_find_runs_each_exec_up_to_its_end_and_ssh_runs_its_command
     assert_equal [%w[rm {}], %w[cat {}]], command("find . -exec rm {} ; -okdir cat {} + -print").runs
     assert_equal [["sh", "-c", "rm a b"]], command("ssh -p 22 -i key host rm a b").runs
-    assert_empty command("ls a").runs
+    ["ls a", "ssh -p 22 host"].each { |line| assert_empty command(line).runs, line }
   end
 
   def test_a_verb_the_words_do_not_show_writes_each_argument_and_a_home_folder_is_shown

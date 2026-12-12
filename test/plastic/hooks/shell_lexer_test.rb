@@ -108,6 +108,10 @@ class ShellLexerTest < Minitest::Test
     assert_equal "out", redirects(line).first.target.text
   end
 
+  def test_a_substitution_with_no_closing_parenthesis_runs_to_the_end_of_the_line
+    assert_equal ["echo a; rm f"], tokens('echo "$(echo a; rm f').last.inner
+  end
+
   def test_a_comment_inside_a_substitution_ends_at_its_line
     assert_equal ["echo a # it's\n"], tokens("x=$(echo a # it's\n) y").first.inner
   end

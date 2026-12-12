@@ -21,6 +21,15 @@ class ShellOutputTest < Minitest::Test
     end
   end
 
+  def test_printf_after_a_double_dash_prints_its_format
+    assert_equal "rm a", printed("printf -- 'rm %s' a")
+  end
+
+  def test_a_redirection_alone_prints_nothing_but_one_that_reads_a_file_prints_that_file
+    assert_equal "", printed("<<< 'rm a'")
+    assert_nil printed("< a.sh")
+  end
+
   def test_a_nested_substitution_prints_its_output_in_place
     assert_equal "rm a", printed(%(echo "$(echo rm) a"))
     assert_equal "rm a", printed("cat <<EOF\n$(echo rm) a\nEOF")
@@ -32,7 +41,7 @@ class ShellOutputTest < Minitest::Test
 
   def test_a_command_whose_output_the_words_do_not_show_prints_no_known_text
     ["cat a.sh", "curl -s https://example.org", "echo a | sed s/a/b/", "echo a || echo b", "echo a > f",
-      "cat a.sh <<< 'rm a'", "(echo a)", "echo a &"].each do |text|
+      "cat a.sh <<< 'rm a'", "(echo a)", "echo a &", "cat <", "printf -v x a"].each do |text|
       assert_nil printed(text), text
     end
   end

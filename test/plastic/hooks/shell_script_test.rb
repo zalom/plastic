@@ -110,7 +110,7 @@ class ShellScriptTest < Minitest::Test
   def test_a_script_with_no_substitution_in_it_is_read
     [script(["bash", "-c", "rm a"]), script(["bash", "#{SUBSTITUTED}/tool.sh"]),
       script(["ruby"], redirects: [["<<", "RUBY", "puts \"$()\"\n"]]), script(["ruby", "-wc", SUBSTITUTED]),
-      script(["awk", "-f", "a.awk"], redirects: [["<", PROCESS]]), script(["eval", "diff", PROCESS, PROCESS])].each do |given|
+      script(["awk", "-f", "a.awk"], redirects: [["<", PROCESS]]), script(["eval", "diff", PROCESS, PROCESS]), script(["bash"])].each do |given|
       refute_predicate given, :unread?
     end
   end
