@@ -34,6 +34,9 @@ jobs:
         env:
           HOME: ${{ runner.temp }}/suite-home
         run: ruby bin/test --e2e
+      - name: Check that a change to a shipped file adds a changelog line
+        if: github.event_name == 'pull_request'
+        run: ruby bin/changelog-check "origin/$GITHUB_BASE_REF"
       - name: Run the gate on the changed files
         if: github.event_name == 'pull_request'
         env:
