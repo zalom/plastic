@@ -323,15 +323,38 @@ when its text shows a write call, such as `File.write`, `open` with a write mode
 text, also inside `%q(...)` or `%w[...]`, the values of the variables it names, such as `F` in
 `F=spec.md ruby -e 'File.write(ENV["F"], 1)'`, and the command's own arguments.
 
-These are read as commands of their own: a script given to `sh` or `bash`, with the words after it
-as its arguments, the text that `echo` or `printf` pipes into a shell, and a command substitution,
-also one inside `${...}`, `$((...))` or the body of a here-document whose word is not quoted. The
-words of `eval`, and the standard input of `source` or `.`, are read as commands of the shell
-itself. A variable that the line assigns earlier is expanded, and a glob is read against the files
-on disk. A relative path is read from the folder that the `cd` words before it move to, and a `cd`
-inside a subshell, `( ... )`, ends with it. A read, such as `cat`, `grep`,
-`sed -n` or a script with no write call, passes. Only the `resources/` folder of an open intent, and
-any file under it, is open to the agent. The guard is on for every install and has no setting.
+These are read as commands of their own: a script given to a shell such as `sh`, `bash`, `zsh`,
+`dash`, `ksh`, `fish` or `tcsh`, the command after a wrapper such as `sudo`, `env`, `timeout`,
+`nice`, `xargs` or `busybox`, each command that `find -exec` runs, the command that `ssh` sends,
+and a command substitution, also one inside `${...}`, `$((...))` or the body of a here-document
+whose word is not quoted. A shell takes its script the way the shell itself does:
+
+- With `-c`, also after other flags or `--`, the first word after the options is the script, and
+  the words after it are `$0` and on.
+- With `-s`, or with no word after the options, the script comes on standard input, and the words
+  after the options are `$1` and on.
+- Otherwise the first word after the options is a program file, which the guard does not read,
+  unless it is `/dev/stdin`.
+
+Standard input is the body of a here-document, a here-string, or the text that `echo`, `printf`
+or `cat` with a here-document pipes into the command. A command substitution whose commands are
+only `echo`, `printf` or `cat` with a here-document shows what it prints, so that text is read in
+its place. The words of `eval`, and the standard input of `source` or `.`, are read as commands of
+the shell itself. A variable that the line assigns earlier is expanded, the default value in
+`${NAME:-value}` is read when the line does not assign `NAME`, and a glob is read against the files
+on disk. A command whose name holds a variable or a substitution that the line does not show may be
+any command, so each of its arguments counts as written. A relative path is read from the folder
+that the `cd` words before it move to, and a `cd` inside a subshell, `( ... )`, ends with it. A
+read, such as `cat`, `grep`, `sed -n` or a script with no write call, passes. Only the `resources/`
+folder of an open intent, and any file under it, is open to the agent. The guard is on for every
+install and has no setting.
+
+The guard also denies a command that runs a script made from output it cannot see, whatever the
+command names, because that script may write any file. Such output comes from a command
+substitution that runs any other command, as in `eval "$(ssh-agent -s)"` or
+`bash -c "$(cat tool.sh)"`, and from a process substitution, as in `bash <(curl -s URL)` or
+`source <(tool)`. Run the command inside the substitution on its own first, then pass the script
+as text.
 
 The guard reads the words of a command and runs nothing, so it cannot see:
 
@@ -339,7 +362,8 @@ The guard reads the words of a command and runs nothing, so it cannot see:
 - a path held in a variable that the line does not assign, other than `HOME` and `PLASTIC_HOME`, or
   built by the shell at run time
 - a relative path after a `cd` to such a variable, `cd -` or `popd`
-- a write by a command that another command starts, such as `xargs`, `find -exec` or `make`
+- a write by a command that another command starts from text it reads at run time, such as `xargs`
+  with its paths on standard input, or `make`
 - which argument a script that writes only reads: a core file given to it counts as written, so copy
   the file to `resources/` first
 
