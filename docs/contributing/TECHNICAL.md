@@ -70,6 +70,27 @@ Use the merge base with the target branch as the base commit. An older base make
 measure lines that the branch did not change. For a branch of `main`, the base is
 `origin/main`, and for a branch of `alpha`, the base is `origin/alpha`.
 
+## The changelog check
+
+```bash
+ruby bin/changelog-check <base branch>
+```
+
+`bin/changelog-check` checks that a change to a file the release ships adds a line under
+`## Unreleased` in `CHANGELOG.md`. The release ships `install.sh` and each file that the `files`
+list in `package.json` names, the same list the release archive reads.
+
+It finds the merge base of the branch and HEAD, and lists the files changed since then, with what
+is not committed yet. A moved file counts at its old path and at its new one. A line counts as
+added when the `## Unreleased` section of the checkout holds it and the same section at the merge
+base does not. A line added under a version heading does not count.
+
+It exits 0 when no shipped file changed or a line was added, and prints which. It exits 1 when a
+shipped file changed and no line was added, and names each shipped file. It exits 2 on a usage
+error, an unknown base, or a `package.json` with no `files` list. CI runs it on every pull request
+against `origin/$GITHUB_BASE_REF`, and never on a push. No label or line in the pull request
+skips it. `bin/lib/changelog_guard.rb` holds the rule, and `bin/lib/changelog_check.rb` reads git.
+
 ## The tests
 
 The patterns and the rules for every test are in

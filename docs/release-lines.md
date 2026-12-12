@@ -57,6 +57,12 @@ every push to the three branches and on every pull request into them, so a direc
 10. **The shared checkout stays on `main`.** The shared checkout of the repository stays on
     `main` and is fast-forwarded after each merge, so a session reads the `AGENTS.md` of the
     trunk. Work on any other branch runs in a worktree.
+11. **A change to what ships adds its changelog line.** A pull request that changes a file the
+    release ships adds one line under `## Unreleased` in `CHANGELOG.md`, so the release lists
+    every change that merged. `bin/changelog-check` refuses the pull request in CI when the line
+    is missing, and nothing skips the check. A release cut changes no shipped file, so it passes.
+    The merge of `main` into `alpha` and `beta` is a push, where the check does not run.
+    [Add a changelog line](../CONTRIBUTING.md#add-a-changelog-line) says which files ship.
 
 A clean install and an update from the previous release prove each release, as the section
 [Prove a release before the push](#prove-a-release-before-the-push) says.

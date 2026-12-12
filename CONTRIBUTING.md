@@ -76,6 +76,25 @@ request is created, run the full suite one time with `ruby bin/test` and fix wha
 the pull request exists, CI takes over: read its failures and fix those, with no more full runs
 on your machine.
 
+## Add a changelog line
+
+A pull request that changes a file the release ships adds one line under `## Unreleased` in
+`CHANGELOG.md`. The release ships `install.sh` and each file that the `files` list in
+`package.json` names, such as every file under `lib/`, `exe/`, `hooks/` and `agents/`, and
+`PLASTIC.md`. Write the line for a user of Plastic: say what changes for them, in the style of
+the lines already there. A pull request that changes only tests, `bin/`, `tools/`, the CI files
+or the docs outside `docs/help/` needs no line, and may still add one.
+
+CI runs the check on every pull request, and no label or line in the description skips it. Run
+it before the push, against the branch the pull request goes into:
+
+```sh
+ruby bin/changelog-check origin/main
+```
+
+It exits 1 and names the shipped files when the change needs a line and adds none.
+[TECHNICAL.md](docs/contributing/TECHNICAL.md#the-changelog-check) says how it reads the change.
+
 ## Change search ranking
 
 A change to how `plastic search` ranks, tokenizes or weights reports the hits before and after. Run
