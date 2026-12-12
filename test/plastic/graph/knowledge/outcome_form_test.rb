@@ -13,6 +13,17 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal [true, false], [Form.in_form?("Approved", "Jev on 2026-11-14"), Form.in_form?("Approved", "<person> on <YYYY-MM-DD>")]
   end
 
+  def test_text_that_starts_with_its_own_label_is_out_of_form_for_every_label
+    values = { "Merged" => "alpha into main at 4f2a9c1", "Committed" => "main at 4f2a9c1",
+      "Delivered" => "resources/output/files because x", "Approved" => "the owner on 2026-12-12", "Abandoned" => "superseded by intent 12" }
+
+    assert_equal [[true, false]] * 5, values.map { |label, text| [Form.in_form?(label, text), Form.in_form?(label, "#{label}: #{text}")] }
+  end
+
+  def test_an_approval_that_starts_with_its_label_in_another_case_or_spacing_is_out_of_form
+    assert_equal [false, false], [Form.in_form?("Approved", "approved: the owner on 2026-12-12"), Form.in_form?("Approved", "Approved : the owner on 2026-12-12")]
+  end
+
   def test_the_form_shown_for_a_label_is_its_template
     assert_equal "Approved: <person> on <YYYY-MM-DD>", Form.shown("Approved")
   end
