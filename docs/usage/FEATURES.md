@@ -291,21 +291,37 @@ and Codex. It denies the call, with a reason that names the command to run, when
 - a file in an intent folder that no intent owns, such as a folder made by hand
 - an intent record under `docs/plans/` or `docs/specs/` in the project tree
 
-It reads the path of a file tool, the files of a patch, and the write forms of a shell command:
-a redirection, `tee`, `rm`, `mv`, `cp`, `touch`, `sed -i`, `dd of=` and an inline script. An inline
-script is the code an interpreter such as `ruby`, `python3`, `node`, `perl` or `bash` is given with
-`-e`, `-c` or `--eval`, on standard input or in a here-document; every word of such a command counts
-as a path it may write. A relative path is read from the folder that the `cd` words before it move
-to, and a `cd` inside a subshell, `( ... )`, ends with it. A read, such as `cat` or `grep`, passes.
-Only the `resources/` folder of an open intent is open to the agent. The guard is on for every
-install and has no setting.
+It reads the path of a file tool, the files of a patch, and the write forms of a shell command.
+It reads a command line as the shell does: words, quotes, operators, redirections, here-documents
+and command substitutions, so a `cd` word, a `>` or `;` inside quotes, or the body of a
+here-document given to `cat` names no path. The write forms of a shell command are:
+
+- an output redirection, such as `>`, `>>`, `>|` or `&>`
+- the files of `rm`, `mv`, `cp`, `tee`, `touch`, `mkdir`, `ln`, `chmod` and `dd of=`
+- an editor, such as `vi`, `vim`, `nano`, `emacs` or `ed`
+- an edit in place by `sed -i`, `perl -i` or `ruby -i`
+- a script that shows a write call
+
+A script is the code an interpreter such as `ruby`, `python3`, `node`, `perl` or `awk` is given
+with `-e`, `-c` or `--eval`, on standard input, in a here-document or through a pipe. It writes only
+when its text shows a write call, such as `File.write`, `open` with a write mode, `FileUtils`,
+`os.remove`, `fs.writeFile`, `system` or backticks; then the paths in its text and the command's own
+arguments count as written. A script given to `sh` or `bash`, and a command substitution, are read
+as commands of their own. A variable that the line assigns earlier is expanded, and a glob is read
+against the files on disk. A relative path is read from the folder that the `cd` words before it
+move to, and a `cd` inside a subshell, `( ... )`, ends with it. A read, such as `cat`, `grep`,
+`sed -n` or a script with no write call, passes. Only the `resources/` folder of an open intent, and
+any file under it, is open to the agent. The guard is on for every install and has no setting.
 
 The guard reads the words of a command and runs nothing, so it cannot see:
 
 - what a program file opens, such as `ruby tool.rb` or `bin/build`
-- a path held in a variable other than `HOME` and `PLASTIC_HOME`, or built by the shell at run time
-- a `cd` to a variable, `cd -`, `pushd` and `popd`
+- a path held in a variable that the line does not assign, other than `HOME` and `PLASTIC_HOME`, or
+  built by the shell at run time
+- a relative path after a `cd` to such a variable, `cd -` or `popd`
 - a write by a command that another command starts, such as `xargs`, `find -exec` or `make`
+- which argument a script that writes only reads: a core file given to it counts as written, so copy
+  the file to `resources/` first
 
 ## The resources layout
 

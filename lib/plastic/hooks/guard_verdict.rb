@@ -8,13 +8,15 @@ require_relative "shell_writes"
 module Plastic
   module Hooks
     # Whether the guard refuses one tool call of an agent, and why. The call is refused when it writes a file of a
-    # store that is not in the resources folder of an open intent, or an intent record in the project tree. The paths
-    # come from the file tools, from a patch, or from the write forms of a shell command.
+    # store that is not the resources folder of an open intent or under it, or an intent record in the project tree.
+    # The paths come from the file tools, from a patch, or from the write forms of a shell command, and a glob is read
+    # against the files on disk.
     class GuardVerdict
       FILE_TOOLS = %w[Write Edit MultiEdit NotebookEdit].freeze
       FILE_KEYS = %i[file_path notebook_path path].freeze
       PATCH = /^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/
       CLOSED = %w[done abandoned].freeze
+      GLOB = /[*?]/
       SAID = {
         record: "%{path} is an intent record in the project tree; intents live in the store, and plastic intent new makes one.",
         store: "%{path} belongs to the store, and only Plastic commands write it.",
@@ -51,17 +53,20 @@ module Plastic
       # The reason the call is refused, or nil when it passes.
       def reason(tool, input)
         paths = self.class.paths(tool, Hash(input).transform_keys(&:to_sym))
-        found = paths.filter_map { |path| absolute(path) }.lazy.filter_map { |full| refusal(full) }.first
+        found = paths.flat_map { |path| absolute(path) }.lazy.filter_map { |full| refusal(full) }.first
         found && "Plastic: #{found} #{SAID.fetch(:open)}"
       end
 
       private
 
+      # The full paths a word names: a glob read against the files on disk, or the word itself when no file matches.
       def absolute(word)
         expanded = word.sub(%r{\A(?:~|\$HOME|\$\{HOME\})(?=/|\z)}, @user_home).sub(%r{\A\$\{?PLASTIC_HOME\}?(?=/|\z)}, @home)
-        File.expand_path(expanded, @cwd)
+        full = File.expand_path(expanded, @cwd)
+        matched = full.match?(GLOB) ? Dir.glob(full.gsub("**", "*")) : []
+        matched.empty? ? [full] : matched
       rescue ArgumentError
-        nil
+        []
       end
 
       def refusal(path)
@@ -93,7 +98,7 @@ module Plastic
         status = intent["status"]
         return said(:closed, path:, id: intent["intent_id"], status:) if CLOSED.include?(status)
 
-        said(:core, path:, writer: self.class.writer(inside.join("/"))) unless inside.first == Layout.resources_root && inside.size > 1
+        said(:core, path:, writer: self.class.writer(inside.join("/"))) unless inside.first == Layout.resources_root
       end
 
       # The intents of the store at `root` by folder name, read from store/index.json once.
