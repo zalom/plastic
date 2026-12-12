@@ -19,6 +19,7 @@ class IntentApproveCaseTest < Plastic::TestCase
 
   def test_approving_an_intent_whose_spec_is_the_untouched_template_exits_1_and_offers_the_spec
     alpha_specified(UNWRITTEN_SPEC)
+    ran("intent start 1")
 
     assert_case line("intent approve 1"), code: 1, out: ["next: plastic intent spec 1 --from FILE"], err: ["intent 1 names no done criterion"]
   end
