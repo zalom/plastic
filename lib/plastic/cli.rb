@@ -88,8 +88,9 @@ module Plastic
     end
     private_class_method :dispatch
 
+    # The shell passes a quoted name such as "node add" as one word, so each word is split at white space.
     def self.help(argv, context)
-      words = argv.drop(1)
+      words = argv.drop(1).flat_map(&:split)
       return list(argv, context) if argv.one? || words.all? { |word| %w[--json --help -h].include?(word) }
 
       topic_or_help(words, context)
