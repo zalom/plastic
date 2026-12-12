@@ -10,7 +10,7 @@ require_relative "../../../lib/plastic/doctor/folder_layout"
 class DoctorFolderLayoutTest < Plastic::TestCase
   include ResourcesHomes
 
-  Scope = Struct.new(:plastic_home, :projects)
+  Scope = Struct.new(:plastic_home, :projects, :named_slug)
   REPAIR = "plastic intent repair --all --project global"
   LABEL = "layout global 1--alpha:"
   REVISIONS = "# Revisions\n\n## Revision v1 - 2026-08-30\n\nThe first change.\n"
@@ -56,6 +56,18 @@ class DoctorFolderLayoutTest < Plastic::TestCase
 
     assert_includes found.value, "#{INTENT}/revisions.md holds no revision entry the repair can read"
     assert_equal "fix #{INTENT}/revisions.md by hand, then run plastic doctor again", found.repair
+  end
+
+  def test_a_revisions_md_whose_bytes_are_not_text_is_the_unreadable_finding
+    put("spec.md" => "# Spec\n", "revisions.md" => CACHE)
+
+    assert_equal ["#{INTENT}/revisions.md #{Plastic::Graph::Knowledge::Repair::Plan::UNREADABLE}"], checks.map(&:value)
+  end
+
+  def test_files_that_are_not_text_are_judged_by_their_place_alone
+    put("spec.md" => "# Spec\n", "resources/page.html" => PAGE, "resources/output/files/fit/cache/a.bin" => CACHE)
+
+    assert_equal [[LABEL, "outside the layout: resources/page.html", REPAIR]], checks.map(&:to_a)
   end
 
   def test_the_retired_entries_of_the_store_folder_name_the_repair
@@ -114,6 +126,13 @@ class DoctorFolderLayoutTest < Plastic::TestCase
     assert_equal ["layout global:", "layout beta:"], found.map(&:label)
   end
 
+  def test_a_named_store_is_the_only_store_checked
+    FileUtils.mkdir_p(File.join(@plastic_home, "stores", "beta"))
+    found = Plastic::Doctor::FolderLayout.checks(Scope.new(@plastic_home, { "beta" => {} }, "beta"))
+
+    assert_equal ["layout beta:"], found.map(&:label)
+  end
+
   def test_the_check_changes_no_file
     put(OLD_FILES)
     before = snapshot(@plastic_home)
@@ -129,7 +148,7 @@ class DoctorFolderLayoutReportsTest < Plastic::TestCase
 
   fixtures :alpha_synced
 
-  Scope = Struct.new(:plastic_home, :projects)
+  Scope = Struct.new(:plastic_home, :projects, :named_slug)
   Reports = Plastic::Graph::Knowledge::Reports
   FOLDER = "resources/output/reports"
 
@@ -166,6 +185,22 @@ class DoctorFolderLayoutReportsTest < Plastic::TestCase
     assert_nil alpha
   end
 
+  def test_the_parts_in_the_folder_of_a_recorded_report_and_a_links_file_are_in_the_layout
+    write("#{INTENT}/#{FOLDER}/study/page.html", "<p>study</p>\n")
+    write("#{INTENT}/#{FOLDER}/study/figures/flow.svg", "<svg/>\n")
+    write("#{INTENT}/#{FOLDER}/links.md", "# Published\n")
+    record("#{FOLDER}/study/page.html")
+
+    assert_equal "outside the layout: #{FOLDER}/page.html", alpha.value
+  end
+
+  def test_a_part_beside_a_report_at_the_root_of_the_reports_folder_is_outside_the_layout
+    write("#{INTENT}/#{FOLDER}/build.rb", "puts 1\n")
+    record("#{FOLDER}/page.html")
+
+    assert_equal "outside the layout: #{FOLDER}/build.rb", alpha.value
+  end
+
   def test_a_removed_report_is_outside_the_layout_again
     record("#{FOLDER}/page.html")
     record("#{FOLDER}/page.html", kind: "removed", position: 2)
@@ -175,5 +210,13 @@ class DoctorFolderLayoutReportsTest < Plastic::TestCase
 
   def test_a_report_the_setting_names_is_in_the_layout
     assert_nil alpha(mandatory: ["page.html"])
+  end
+
+  def test_a_recorded_or_mandatory_report_whose_bytes_are_not_text_is_in_the_layout
+    write("#{INTENT}/#{FOLDER}/page.html", PAGE)
+    mandatory = alpha(mandatory: ["page.html"])
+    record("#{FOLDER}/page.html")
+
+    assert_equal [nil, nil], [mandatory, alpha]
   end
 end
