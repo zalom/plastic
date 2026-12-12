@@ -193,7 +193,8 @@ The Why and the How begin at the start. A future intent refuses with exit 3 each
 `plastic intent rule`, `plastic intent spec --from`, `plastic intent approve`, `plastic node add`, `plastic edge add`,
 `plastic intent report`, `plastic intent judge`, `plastic intent verdict`, `plastic intent grant` and `plastic intent handover`.
 The refusal names `plastic intent start ID` as the next step, and `plastic intent auto ID` for agent delivery.
-`plastic intent spec ID` on a future intent offers the same start. The gate is `started_intent_gate` in
+It is the owner's step, because whether to start, and in which mode, is the owner's call.
+`plastic intent spec ID`, `plastic next` and `plastic graph resume` offer the same start on a future intent. The gate is `started_intent_gate` in
 `CodeWorkflow::OpenIntentGates`. A future intent still takes its What and its housekeeping:
 `plastic intent revise`, `plastic intent note`, `plastic intent link`, `plastic node remove`, `plastic edge remove`,
 `plastic intent abandon` and `plastic intent archive`. A ruling after the go-ahead is still recorded.

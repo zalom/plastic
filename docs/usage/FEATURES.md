@@ -57,7 +57,9 @@ link. With no ready intent, both name the first active intent instead.
 `plastic intent new` writes a future intent. Its Why and its How begin when it starts: a future intent
 refuses with exit 3 each command that writes them, such as `plastic intent rule`, `plastic intent spec --from`,
 `plastic intent approve`, `plastic node add` and `plastic intent report`, and names `plastic intent start ID`
-as the next step, or `plastic intent auto ID` for agent delivery. `plastic intent spec ID` offers the same start.
+as the next step, or `plastic intent auto ID` for agent delivery. The refusal is the owner's step: the owner
+decides whether to start, and in which mode. `plastic intent spec ID`, `plastic next` and `plastic graph resume`
+offer the same start.
 `plastic intent start` and `plastic intent auto` run no version control command: they print the
 worktree, and the agent makes it. They end on `plastic intent spec ID` while the spec is unsettled or
 the go-ahead that `plastic intent approve ID` writes is missing, and on `plastic intent brief ID`
