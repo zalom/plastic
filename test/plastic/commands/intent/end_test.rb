@@ -97,6 +97,28 @@ class IntentEndTest < Plastic::TestCase
     assert_match(/stop/i, finish.out)
   end
 
+  def test_the_close_of_an_intent_in_a_repository_hands_over_the_removal_of_its_worktree_and_of_its_merged_branch
+    accepted_intent
+    review_off
+    repo = register_repo
+    worktree = File.join(repo, ".claude", "worktrees", "1--alpha")
+
+    assert_call finish, code: 0, err: "", out: ["2. Remove the worktree of intent 1 at #{worktree} from the repository at #{repo}. " \
+      "Version control refuses a worktree with uncommitted changes: keep it, never force the removal, and name it to the owner as a stop.\n",
+      "3. Delete the branch plastic/1--alpha of the repository at #{repo} once it is merged. " \
+      "Version control refuses a branch that is not merged: keep it, never force the deletion, and name it to the owner as a stop."]
+  end
+
+  def test_the_close_of_an_intent_in_a_store_with_no_repository_hands_over_the_stop_step_alone
+    accepted_intent
+    review_off
+
+    result = finish
+
+    assert_call result, code: 0, err: "", out: ["1. Stop the processes and the agents that intent 1 started"]
+    refute_match(/^2\. /, result.out)
+  end
+
   def test_a_second_end_exits_0_says_the_intent_is_already_done_and_keeps_one_completion_row
     closed_intent
 

@@ -98,12 +98,33 @@ class IntentAbandonTest < Plastic::TestCase
 
     refute_includes result.out, "your own"
     assert_call result, code: 0, out: [
-      "Use version control, such as Git, as the project's AGENTS.md or CLAUDE.md defines it, or as the project's history shows when neither does: undo what intent 1 changed, close or delete its branch and worktree, and revert any commit that reached the base.",
+      "Use version control, such as Git, as the project's AGENTS.md or CLAUDE.md defines it, or as the project's history shows when neither does: undo what intent 1 changed and revert any commit that reached the base.",
       "Plastic runs no version control command; it records what you write.",
       "Write why the intent is dropped with plastic intent outcome 1 --from FILE.",
       "Record the reason with plastic intent note 1 'superseded by intent <id>' --kind Abandoned, or plastic intent note 1 'dropped because <reason>' --kind Abandoned, " \
       "and the revert with plastic intent note 1 '<what was undone, or nothing delivered>' --kind Reverted. Then run plastic intent abandon 1 again."
     ]
+  end
+
+  def test_abandoning_a_started_intent_in_a_repository_hands_over_its_worktree_and_keeps_a_branch_that_is_not_merged
+    droppable(status: "in_progress")
+    repo = register_repo
+    worktree = File.join(repo, ".claude", "worktrees", "1--alpha")
+
+    assert_call abandon, code: 0, err: "", out: ["intent: 1 abandoned\n",
+      "2. Remove the worktree of intent 1 at #{worktree} from the repository at #{repo}. ",
+      "3. Delete the branch plastic/1--alpha of the repository at #{repo} once it is merged. " \
+      "Version control refuses a branch that is not merged: keep it, never force the deletion, and name it to the owner as a stop."]
+  end
+
+  def test_abandoning_an_unstarted_intent_in_a_repository_hands_over_no_worktree_step
+    droppable(reverted: false, status: "future")
+    register_repo
+
+    result = abandon
+
+    assert_call result, code: 0, err: "", out: ["intent: 1 abandoned\n", "1. Stop the processes and the agents that intent 1 started"]
+    refute_includes result.out, "Remove the worktree"
   end
 
   def test_with_the_reverted_bullet_it_closes_cancelled_with_no_completion

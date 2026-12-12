@@ -66,4 +66,22 @@ class CloseIntentTest < Plastic::TestCase
 
     assert_equal ["intent: 1 done"], context.printed
   end
+
+  def test_the_close_of_an_intent_in_a_repository_names_its_worktree_and_branch_for_the_tail
+    ready
+    repo = register_repo
+
+    _, context = close
+
+    assert_equal [repo, File.join(repo, ".claude", "worktrees", "1--alpha"), "plastic/1--alpha"],
+      [context.worktree_repo, context.worktree_path, context.worktree_branch]
+  end
+
+  def test_the_close_of_an_intent_in_a_store_with_no_repository_names_no_worktree
+    ready
+
+    _, context = close
+
+    assert_nil context.worktree_path
+  end
 end
