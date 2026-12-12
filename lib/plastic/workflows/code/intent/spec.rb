@@ -2,6 +2,7 @@
 
 require_relative "../../../code_workflow"
 require_relative "../../../graph/knowledge/spec"
+require_relative "../../../graph/work/next_offer"
 require_relative "../../lines"
 
 module Plastic
@@ -39,8 +40,7 @@ module Plastic
           end
 
           outcome :future, if: ->(context) { context.intent.status == "future" }, offers: "plastic intent start %{intent_id}",
-            because: "intent %{intent_id} is future; its Why phase begins with plastic intent start %{intent_id}, " \
-                     "or with plastic intent auto %{intent_id} for agent delivery"
+            because: Plastic::Graph::Work::NextOffer::FUTURE
           outcome :open, if: ->(context) { context.decisions.any? }, offers: "plastic intent rule %{intent_id} TEXT",
             because: "an open decision is still unrecorded"
           outcome :no_criterion, if: ->(context) { context.criteria.empty? }, offers: "plastic intent spec %{intent_id} --from FILE",
