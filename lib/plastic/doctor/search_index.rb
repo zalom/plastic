@@ -4,6 +4,7 @@ require "shellwords"
 require_relative "check"
 require_relative "../graph"
 require_relative "../scope"
+require_relative "stores"
 
 module Plastic
   module Doctor
@@ -13,11 +14,8 @@ module Plastic
     class SearchIndex
       OPEN = ->(home, slug) { Graph.open(home:, store: slug).retrieval }
 
-      # The checks of the global store and of each project store.
-      def self.checks(scope, opener: OPEN)
-        slugs = [Scope::GLOBAL, *scope.projects.keys].uniq
-        slugs.filter_map { |slug| new(scope.plastic_home, slug, opener:).check }
-      end
+      # The checks of the stores the doctor covers: the one --project names, else the global store and each project store.
+      def self.checks(scope, opener: OPEN) = Doctor.stores(scope).filter_map { |slug| new(scope.plastic_home, slug, opener:).check }
 
       def initialize(home, slug, opener: OPEN)
         @home = home

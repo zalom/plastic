@@ -25,4 +25,10 @@ class RetrievalEvidenceIntegrityRecordsTest < Plastic::TestCase
   def test_a_document_gives_one_search_row_per_passage
     assert_equal [["Body\n", 1]], document.fts_rows("o").map { |row| row.values_at(:body, :position) }
   end
+
+  def test_the_passage_and_search_rows_of_a_document_come_from_one_split_of_its_text
+    split = document
+
+    assert_same split.passage_rows("o").first.fetch(:body), split.fts_rows("o").first.fetch(:body)
+  end
 end

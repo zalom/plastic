@@ -9,6 +9,7 @@ require_relative "instruction_line"
 require_relative "store_backups"
 require_relative "../installations/home_ignore"
 require_relative "installation_health"
+require_relative "stores"
 
 module Plastic
   module Doctor
@@ -41,7 +42,7 @@ module Plastic
         @now = now
       end
 
-      def checks = [version, *release, sqlite, machine_database, *former_database, config_file, home_ignore, global_store, plastic_md, *scope.projects.flat_map { |slug, path| project(slug, path) }, *backups]
+      def checks = [version, *release, sqlite, machine_database, *former_database, config_file, home_ignore, global_store, plastic_md, *projects, *backups]
 
       private
 
@@ -95,9 +96,10 @@ module Plastic
         Check.new("PLASTIC.md:", path, "plastic install --reinstall").judged(File.file?(path) ? nil : "#{path} is missing")
       end
 
-      def backups = [Scope::GLOBAL, *scope.projects.keys].map { |slug| StoreBackups.new(File.join(home, "stores", slug), slug, now:).check }
+      def backups = Doctor.stores(scope).map { |slug| StoreBackups.new(File.join(home, "stores", slug), slug, now:).check }
 
-      def project(slug, path) = [store(slug, path), Core.agents(slug, path)]
+      # The store and AGENTS.md checks of each project store the doctor covers.
+      def projects = scope.projects.slice(*Doctor.stores(scope)).flat_map { |slug, path| [store(slug, path), Core.agents(slug, path)] }
 
       def store(slug, path)
         Check.new("store #{slug}:", "#{STORE.size} databases, every table present", "plastic project new #{slug} #{Shellwords.escape(path)}")

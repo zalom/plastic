@@ -88,6 +88,16 @@ module WholeHome
     write(File.join(project_dir, "CLAUDE.md"), "# Alpha\n\n@AGENTS.md\n")
   end
 
+  # A second project with its store and an AGENTS.md that names Plastic.
+  def second_project(slug)
+    path = File.join(@home, "projects", slug)
+    projects = YAML.safe_load_file(File.join(@plastic_home, "projects.yml"))
+    projects.fetch("projects")[slug] = { "path" => path }
+    write(File.join(@plastic_home, "projects.yml"), YAML.dump(projects))
+    write(File.join(path, "AGENTS.md"), "# Beta\n\nPlastic's instructions are in ~/.plastic/PLASTIC.md.\n")
+    Plastic::Graph.create(home: @plastic_home, store: slug)
+  end
+
   def drop_table(path, table)
     connection = SQLite3::Database.new(path)
     connection.execute("DROP TABLE #{table}")
