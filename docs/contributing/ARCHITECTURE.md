@@ -324,6 +324,12 @@ print, so no sync sees a command halfway. The lock is an exclusive file lock on
 then fails with exit 1 and names the lock file. A dry run takes no lock, and the
 operating system frees the lock when its holder ends. No setting turns the lock off.
 
+The hand-edit check of a command that prints covers every file it would print. With
+`sync.keep_resources_edits` on, `Graph::Knowledge::Sync::HandEdits` leaves out each file under
+`resources/`, and `Graph::GraphWriter#print_intent` does not print over such a file when it changed
+since its last print. Its `printed` hash stays as it was, so the next sync up reads the file. The
+setting is off by default, and with it off every file keeps the check.
+
 A sync reads only the files that `Graph::Knowledge::SyncSelection` selects. Other files stay on
 disk and get no rows.
 

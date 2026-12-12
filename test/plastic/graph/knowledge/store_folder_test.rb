@@ -41,7 +41,7 @@ class KnowledgeStoreFolderTest < Plastic::TestCase
   end
 
   def test_intent_files_list_every_kept_file_of_every_intent_folder
-    folder = StoreFolder.new(@root, sync: Plastic::Graph::Knowledge::SyncSettings.new(selection: Plastic::Graph::Knowledge::SyncSelection.new(types: %w[md bin], references: true, asked: []), remove_after_import: false))
+    folder = StoreFolder.new(@root, sync: Plastic::Graph::Knowledge::SyncSettings.new(selection: Plastic::Graph::Knowledge::SyncSelection.new(types: %w[md bin], references: true, asked: []), remove_after_import: false, keep_resources_edits: false))
     %w[store/1--a/spec.md store/1--a/resources/references/.hidden store/1--a/delivery.lock store/1--a/.DS_Store store/2--b/resources/output/files/y.bin
       store/notes.md].each { |rel| folder.write(rel, "x") }
 
@@ -64,7 +64,7 @@ class KnowledgeStoreFolderTest < Plastic::TestCase
   end
 
   def test_content_lock_files_are_kept_when_documents_are_read
-    folder = StoreFolder.new(@root, sync: Plastic::Graph::Knowledge::SyncSettings.new(selection: Plastic::Graph::Knowledge::SyncSelection.new(types: %w[lock], references: false, asked: []), remove_after_import: false))
+    folder = StoreFolder.new(@root, sync: Plastic::Graph::Knowledge::SyncSettings.new(selection: Plastic::Graph::Knowledge::SyncSelection.new(types: %w[lock], references: false, asked: []), remove_after_import: false, keep_resources_edits: false))
     folder.write("store/1--a/resources/output/files/Gemfile.lock", "dependency versions")
 
     assert_includes folder.intent_files, "store/1--a/resources/output/files/Gemfile.lock"

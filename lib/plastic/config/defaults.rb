@@ -16,7 +16,7 @@ module Plastic
         "review" => { "pull_request" => "off" },
         "search" => { "source_projects" => "" },
         "migrate" => { "remove_after_import" => false },
-        "sync" => { "types" => SyncTypes::DEFAULT, "references" => false, "asked" => [] },
+        "sync" => { "types" => SyncTypes::DEFAULT, "references" => false, "asked" => [], "keep_resources_edits" => false },
         "reports" => { "mandatory" => [] },
         "advisor" => { "enabled" => true },
         "backup" => { "daily" => false },
