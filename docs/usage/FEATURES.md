@@ -310,7 +310,8 @@ and command substitutions, so a `cd` word, a `>` or `;` inside quotes, or the bo
 here-document given to `cat` names no path. The write forms of a shell command are:
 
 - an output redirection, such as `>`, `>>`, `>|` or `&>`
-- the files of `rm`, `mv`, `cp`, `tee`, `touch`, `mkdir`, `ln`, `chmod` and `dd of=`
+- the files of `rm`, `mv`, `cp`, `tee`, `touch`, `mkdir`, `chmod` and `dd of=`
+- both paths of `ln`, the link and the path it links to
 - an editor, such as `vi`, `vim`, `nano`, `emacs` or `ed`
 - an edit in place by `sed -i`, `perl -i` or `ruby -i`
 - a script that shows a write call
@@ -318,11 +319,17 @@ here-document given to `cat` names no path. The write forms of a shell command a
 A script is the code an interpreter such as `ruby`, `python3`, `node`, `perl` or `awk` is given
 with `-e`, `-c` or `--eval`, on standard input, in a here-document or through a pipe. It writes only
 when its text shows a write call, such as `File.write`, `open` with a write mode, `FileUtils`,
-`os.remove`, `fs.writeFile`, `system` or backticks; then the paths in its text and the command's own
-arguments count as written. A script given to `sh` or `bash`, and a command substitution, are read
-as commands of their own. A variable that the line assigns earlier is expanded, and a glob is read
-against the files on disk. A relative path is read from the folder that the `cd` words before it
-move to, and a `cd` inside a subshell, `( ... )`, ends with it. A read, such as `cat`, `grep`,
+`os.remove`, `fs.writeFile`, `system` or backticks. Then these count as written: the paths in its
+text, also inside `%q(...)` or `%w[...]`, the values of the variables it names, such as `F` in
+`F=spec.md ruby -e 'File.write(ENV["F"], 1)'`, and the command's own arguments.
+
+These are read as commands of their own: a script given to `sh` or `bash`, with the words after it
+as its arguments, the text that `echo` or `printf` pipes into a shell, and a command substitution,
+also one inside `${...}`, `$((...))` or the body of a here-document whose word is not quoted. The
+words of `eval`, and the standard input of `source` or `.`, are read as commands of the shell
+itself. A variable that the line assigns earlier is expanded, and a glob is read against the files
+on disk. A relative path is read from the folder that the `cd` words before it move to, and a `cd`
+inside a subshell, `( ... )`, ends with it. A read, such as `cat`, `grep`,
 `sed -n` or a script with no write call, passes. Only the `resources/` folder of an open intent, and
 any file under it, is open to the agent. The guard is on for every install and has no setting.
 
