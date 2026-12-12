@@ -106,27 +106,6 @@ class IntentAbandonTest < Plastic::TestCase
     ]
   end
 
-  def test_abandoning_a_started_intent_in_a_repository_hands_over_its_worktree_and_keeps_a_branch_that_is_not_merged
-    droppable(status: "in_progress")
-    repo = register_repo
-    worktree = File.join(repo, ".claude", "worktrees", "1--alpha")
-
-    assert_call abandon, code: 0, err: "", out: ["intent: 1 abandoned\n",
-      "2. Remove the worktree of intent 1 at #{worktree} from the repository at #{repo}. ",
-      "3. Delete the branch plastic/1--alpha of the repository at #{repo} once it is merged. " \
-      "Version control refuses a branch that is not merged: keep it, never force the deletion, and name it to the owner as a stop."]
-  end
-
-  def test_abandoning_an_unstarted_intent_in_a_repository_hands_over_no_worktree_step
-    droppable(reverted: false, status: "future")
-    register_repo
-
-    result = abandon
-
-    assert_call result, code: 0, err: "", out: ["intent: 1 abandoned\n", "1. Stop the processes and the agents that intent 1 started"]
-    refute_includes result.out, "Remove the worktree"
-  end
-
   def test_with_the_reverted_bullet_it_closes_cancelled_with_no_completion
     droppable
     result = abandon
@@ -239,5 +218,32 @@ class IntentAbandonReasonTest < Plastic::TestCase
     droppable(reason: "- Abandoned: superseded by intent 2\n")
 
     assert_equal [0, "abandoned"], [abandon.code, retrieval.intent("1").status]
+  end
+end
+
+# The tail of an abandon hands over the worktree and the branch of an intent that started.
+class IntentAbandonWorktreeTest < Plastic::TestCase
+  include LifecycleHelper
+  include IntentAbandonFixture
+
+  def test_abandoning_a_started_intent_in_a_repository_hands_over_its_worktree_and_keeps_a_branch_that_is_not_merged
+    droppable(status: "in_progress")
+    repo = register_repo
+    worktree = File.join(repo, ".claude", "worktrees", "1--alpha")
+
+    assert_call abandon, code: 0, err: "", out: ["intent: 1 abandoned\n",
+      "2. Remove the worktree of intent 1 at #{worktree} from the repository at #{repo}. ",
+      "3. Delete the branch plastic/1--alpha of the repository at #{repo} once it is merged. " \
+      "Version control refuses a branch that is not merged: keep it, never force the deletion, and name it to the owner as a stop."]
+  end
+
+  def test_abandoning_an_unstarted_intent_in_a_repository_hands_over_no_worktree_step
+    droppable(reverted: false, status: "future")
+    register_repo
+
+    result = abandon
+
+    assert_call result, code: 0, err: "", out: ["intent: 1 abandoned\n", "1. Stop the processes and the agents that intent 1 started"]
+    refute_includes result.out, "Remove the worktree"
   end
 end
