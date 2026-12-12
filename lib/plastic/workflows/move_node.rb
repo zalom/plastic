@@ -133,10 +133,13 @@ module Plastic
 
       def self.settle(context, moved, state)
         context[:problem] = moved ? nil : refusal(context, state)
-        context[:held_elsewhere] = !moved && held_elsewhere?(context)
-        context[:unclaimed] = !moved && context.retrieval.node(context.intent_id, context.id)&.open? == true
+        stuck = !moved
+        context[:held_elsewhere] = stuck && held_elsewhere?(context)
+        context[:unclaimed] = stuck && open?(context)
         context[:moved] = !context.problem
       end
+
+      def self.open?(context) = context.retrieval.node(context.intent_id, context.id)&.open? == true
 
       def self.fields(context, shape) = shape.fetch(:fields).to_h { |name, source| [name, context.public_send(source || name)] }
 

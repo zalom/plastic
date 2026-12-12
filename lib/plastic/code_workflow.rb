@@ -39,10 +39,7 @@ module Plastic
       # carries owner: true, which only a step the owner decides takes. test/refusal_owner_guard_test.rb checks that a
       # refusal whose words name the owner carries the mark.
       # because: is the line that says why; the reason serves when it is left out.
-      def gate(reason, **rule)
-        check_gate_rule(rule)
-        steps << Gate.new(reason, rule.fetch(:stops), rule.fetch(:pass), *rule.values_at(:offers, :because, :words, :owner))
-      end
+      def gate(reason, **rule) = steps << Gate.declared(name, reason, rule)
 
       # A step that changes nothing on disk. It runs on every call, rerun
       # included, because doing it twice changes nothing.
@@ -96,17 +93,6 @@ module Plastic
       def clear_declarations
         super
         steps.clear
-      end
-
-      private
-
-      def check_gate_rule(rule)
-        unknown = rule.keys - GATE_OPTIONS
-        raise Invalid, "#{name}: unknown gate option #{unknown.join(", ")}" if unknown.any?
-
-        stops = rule.fetch(:stops)
-        raise Invalid, "#{name}: a gate stops as :refusal or :failure" unless STOPS.include?(stops)
-        raise Invalid, "#{name}: only a refusal gate takes owner:" if rule[:owner] && stops != :refusal
       end
     end
 
