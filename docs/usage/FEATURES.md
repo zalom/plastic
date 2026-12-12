@@ -249,7 +249,9 @@ person: its repair says to move it out of the store folder by hand. An entry at 
 store, beside `store/`, that the layout does not name, such as a `REVIEWS.md` a person left there,
 gets a `layout NAME ENTRY:` row whose repair says to move it out of the store by hand. The entries
 the layout names there are listed in [the store folder section of the intent folder page](../help/intent-folder.md#the-store-folder). A
-`revisions.md` that the repair cannot read gets the same kind of repair by hand. A done or abandoned intent whose folder lacks a
+`revisions.md` that the repair cannot read gets the same kind of repair by hand. Each conflict that
+would stop the repair, such as two files with different bytes bound for one target, gets a
+`layout NAME:` row of its own. A done or abandoned intent whose folder lacks a
 file that the layout requires in its state, such as `outcome.md`, gets a `layout NAME ID--SLUG:` row
 that names the files and has no repair, so the doctor lists it and does not fail on it.
 
@@ -366,10 +368,16 @@ counted apart, the links that change, the `amended` lines and the links left as 
 prints its totals first and `--dry-run` prints them last. The links left as they are print only as
 a count unless `--links-left` lists each one. `--dry-run` writes nothing. A target that holds other
 bytes than the file that would move onto it stops the call with exit 3 and names the
-target. Each done or abandoned intent whose folder lacks a file that the layout requires in its
-state, such as `outcome.md`, gets one `missing` line in the run and in `--dry-run`. The repair
-lists it only and writes no such file, since the work of a closed intent is not written again. A
-second run changes nothing: it says `repaired: nothing to change`, or lists the missing files again.
+target. Two or more files with different bytes that would move to one target stop the call too,
+such as `resources/a.md` and `resources/output/a.md`, which both belong in `resources/tmp/a.md`.
+The refusal names the target and each file, and it names every such conflict of the call, one per
+line, before anything changes. Files with the same bytes that would move to one target leave one
+copy there. The repair moves one of them and removes the others with their rows, as it removes a
+file whose target already holds its bytes, and the links to each of them point at the target.
+Each done or abandoned intent whose folder lacks a file that the layout requires in its state, such
+as `outcome.md`, gets one `missing` line in the run and in `--dry-run`. The repair lists it only
+and writes no such file, since the work of a closed intent is not written again. A second run
+changes nothing: it says `repaired: nothing to change`, or lists the missing files again.
 
 ## Help that costs nothing
 
