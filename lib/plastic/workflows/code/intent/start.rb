@@ -84,7 +84,7 @@ module Plastic
 
           read "name the code worktree" do |context|
             context[:start_command] = "plastic #{context.start_words}"
-            name_worktree(context, Worktree.of(context.scope, context.intent))
+            name_worktree(context, Workflows::Worktree.of(context.scope, context.intent))
           end
 
           def self.name_worktree(context, worktree)

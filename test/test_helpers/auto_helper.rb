@@ -26,11 +26,6 @@ module Plastic
         intent
       end
 
-      def register_repo(path = File.join(@home, "repo"))
-        File.write(File.join(@plastic_home, "projects.yml"), "projects:\n  global:\n    path: #{path}\n")
-        path
-      end
-
       def next_line(result) = result.out.lines(chomp: true).find { |line| line.start_with?("next: ") }
 
       def claim_rows = store_graphs.databases.fetch(:store).rows("SELECT * FROM nodes WHERE state = 'claimed'")
