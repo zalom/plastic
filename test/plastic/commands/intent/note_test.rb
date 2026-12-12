@@ -150,9 +150,9 @@ class IntentNoteTest < Plastic::TestCase
   end
 end
 
-class IntentNoteVerificationTest < Plastic::TestCase
+# The outcome a Verification note is written into, and the command that writes it.
+module IntentNoteVerificationCase
   OUTCOME = "# Outcome\n\nDelivered.\n"
-  MERGED = "plastic/1 into alpha at pull request 5 (merge commit abc1234)"
 
   def call(*args) = plastic("intent", "note", *args, table: Plastic::CLI::TABLE)
 
@@ -164,6 +164,12 @@ class IntentNoteVerificationTest < Plastic::TestCase
     sync_up
     intent
   end
+end
+
+class IntentNoteVerificationTest < Plastic::TestCase
+  include IntentNoteVerificationCase
+
+  MERGED = "plastic/1 into alpha at pull request 5 (merge commit abc1234)"
 
   def test_a_merged_note_lands_under_a_verification_heading
     with_outcome
@@ -251,17 +257,6 @@ class IntentNoteVerificationTest < Plastic::TestCase
     assert_equal ["", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"], [result.out, result.err]
   end
 
-  def test_an_approval_that_opens_with_its_label_word_in_any_other_way_fails_and_leaves_the_outcome
-    with_outcome
-
-    results = ["Approved by the owner on 2026-12-12", "Approved\t: the owner on 2026-12-12", "Approved - the owner on 2026-12-12"].map do |text|
-      call("1", text, "--kind", "Approved")
-    end
-
-    assert_equal [[1, "", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"]] * 3, results.map { |result| [result.code, result.out, result.err] }
-    assert_equal OUTCOME, body
-  end
-
   def test_a_commit_note_not_in_its_form_fails_and_names_the_form
     with_outcome
 
@@ -300,5 +295,50 @@ class IntentNoteVerificationTest < Plastic::TestCase
     result = call("1", "nothing delivered", "--kind", "Reverted")
 
     assert_equal [0, true], [result.code, body.include?("- Reverted: nothing delivered\n")]
+  end
+end
+
+# A Verification note read as outcome.md reads it: a text that opens with its label word, in asterisks or not, and a
+# text with a line break fail and write nothing.
+class IntentNoteReadBackTest < Plastic::TestCase
+  include IntentNoteVerificationCase
+
+  def test_an_approval_that_opens_with_its_label_word_in_any_other_way_fails_and_leaves_the_outcome
+    with_outcome
+
+    results = ["Approved by the owner on 2026-12-12", "Approved\t: the owner on 2026-12-12", "Approved - the owner on 2026-12-12"].map do |text|
+      call("1", text, "--kind", "Approved")
+    end
+
+    assert_equal [[1, "", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"]] * 3, results.map { |result| [result.code, result.out, result.err] }
+    assert_equal OUTCOME, body
+  end
+
+  def test_a_label_word_in_asterisks_fails_as_outcome_md_would_read_it_and_leaves_the_outcome
+    with_outcome
+    texts = { "Approved" => "**Approved** by the owner on 2026-12-12", "Merged" => "**Merged** into main at 4f2a9c1",
+              "Committed" => "**Committed** at 4f2a9c1" }
+
+    results = [*texts, %w[Approved **Approved:**\ the\ owner\ on\ 2026-12-12]].map { |kind, text| call("1", text, "--kind", kind) }
+
+    assert_equal [[1, ""]] * 4, results.map { |result| [result.code, result.out] }
+    assert_equal ["Approved", "Merged", "Committed", "Approved"], results.map { |result| result.err[/the (\w+) line takes the form/, 1] }
+    assert_equal OUTCOME, body
+  end
+
+  def test_an_approval_with_asterisks_that_is_written_is_also_counted
+    with_outcome
+
+    result = call("1", "**the owner** on 2026-12-12", "--kind", "Approved")
+
+    assert_equal [0, true], [result.code, Plastic::Graph::Knowledge::Outcome.new(retrieval, "1").approved?]
+  end
+
+  def test_a_note_with_a_carriage_return_fails_and_leaves_the_outcome
+    with_outcome
+
+    result = call("1", "Approved\r: the owner on 2026-12-12", "--kind", "Approved")
+
+    assert_equal [1, "", "plastic: the note is one line; it holds a line break\n", OUTCOME], [result.code, result.out, result.err, body]
   end
 end

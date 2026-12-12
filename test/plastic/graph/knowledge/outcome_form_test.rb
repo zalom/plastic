@@ -55,6 +55,10 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal [true] * 4, values.map { |label, text| Form.in_form?(label, text) }
   end
 
+  def test_a_text_reads_as_outcome_md_reads_it_with_every_asterisk_deleted
+    assert_equal "Approved by the owner on 2026-12-12", Form.unmarked("**Approved** by *the owner* on 2026-12-12")
+  end
+
   def test_the_form_shown_for_a_label_is_its_template
     assert_equal "Approved: <person> on <YYYY-MM-DD>", Form.shown("Approved")
   end
