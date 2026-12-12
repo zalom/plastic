@@ -46,7 +46,7 @@ class IntentBriefCaseTest < Plastic::TestCase
 
   def test_a_brief_with_a_spec_a_ruling_and_a_node_names_each_and_offers_the_claim
     alpha_specified("# Spec\n\n## Done criteria\n\n- [tests-pass] the CLI ships\n")
-    ran("intent approve 1", "intent start 1", 'intent rule 1 "ship the CLI first"', "node add 1 Build --criterion tests-pass")
+    ran("intent start 1", "intent approve 1", 'intent rule 1 "ship the CLI first"', "node add 1 Build --criterion tests-pass")
 
     assert_case line("intent brief 1"), code: 0, out: ["goal: Alpha",
       'spec: store/1--alpha/spec.md; the done criteria are the bullets under its "## Done criteria" heading, each written - [c1] text',

@@ -12,6 +12,7 @@ class IntentUnreportPreviewTest < Plastic::TestCase
     folder = Dir.glob(File.join(home, "stores", "global", "store", "1--*")).first
     FileUtils.mkdir_p(File.join(folder, File.dirname(REPORT)))
     File.write(File.join(folder, REPORT), "<p>page</p>\n")
+    start_in(home)
     call_in(home, "intent", "report", "1", REPORT)
   end
 

@@ -7,11 +7,14 @@ module Plastic
   module Graph
     module Work
       # The next command of one store for the intent its pick names: the
-      # start of an approved open intent, the spec, the go-ahead, the brief, a failed node, the check or the ready
+      # start of a future or approved open intent, the spec, the go-ahead, the brief, a failed node, the check or the ready
       # list. Several candidates hand the choice to the agent; none offers
       # nothing. `plastic next` and `plastic graph resume` both read it.
       class NextOffer
         CHOOSE = "Inspect plastic status, choose an intent ID, and run plastic intent brief ID."
+        # Why a future intent offers its start: it refuses its Why and its How, the go-ahead among them, until it starts.
+        FUTURE = "intent %{intent_id} is future; its Why phase begins with plastic intent start %{intent_id}, " \
+                 "or with plastic intent auto %{intent_id} for agent delivery"
 
         # What the spec still lacks, or nil when it is clear.
         def self.spec_gap(spec)
@@ -20,9 +23,11 @@ module Plastic
           "no done criteria" if spec.done_criteria.empty?
         end
 
-        # The offer for an open intent: intent start after the go-ahead row, the owner instruction before it.
+        # The offer for an unstarted intent: intent start after the go-ahead row, and for a future intent without one,
+        # which refuses the go-ahead until it starts; the owner instruction for an open intent without one.
         def self.go_ahead_offer(retrieval, id, status = "open")
           return ["plastic intent start #{id}", "intent #{id} is #{status}", nil] if retrieval.structure.approval(id)
+          return ["plastic intent start #{id}", format(FUTURE, intent_id: id), nil] if status == "future"
 
           [nil, "the owner must give the go-ahead for intent #{id}", "Ask the owner for the go-ahead. " \
             "Only after the owner gives it, record it with plastic intent approve #{id}."]
