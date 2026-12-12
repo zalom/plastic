@@ -85,6 +85,13 @@ class DoctorCommandTest < Plastic::TestCase
     assert_match(/search index global:\s+ok/, result.out)
   end
 
+  def test_the_help_says_that_a_named_project_limits_the_store_checks
+    help = call("doctor", "--help").out
+
+    assert_includes help, "--project SLUG checks the store of that project only"
+    assert_includes help, "Without --project, it checks the global store and every registered project's store."
+  end
+
   def test_a_second_doctor_run_changes_no_file_under_the_home
     File.delete(machine_path)
     FileUtils.rm_rf(store_dir)
