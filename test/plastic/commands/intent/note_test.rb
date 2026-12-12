@@ -204,7 +204,25 @@ class IntentNoteVerificationTest < Plastic::TestCase
     result = call("1", "pending", "--kind", "Merged")
 
     assert_equal [1, OUTCOME], [result.code, body]
-    assert_includes result.err, "the Merged line takes the form 'Merged: <branch> into <base> at <commit or pull request>'"
+    assert_equal ["", "plastic: the Merged line takes the form '<branch> into <base> at <commit or pull request>'\n"], [result.out, result.err]
+  end
+
+  def test_a_delivered_note_not_in_its_form_shows_the_text_without_its_label
+    with_outcome
+
+    result = call("1", "resume.pdf because it is a document", "--kind", "Delivered")
+
+    assert_equal [1, OUTCOME], [result.code, body]
+    assert_equal ["", "plastic: the Delivered line takes the form 'resources/output/<path> because <reason>'\n"], [result.out, result.err]
+  end
+
+  def test_a_note_that_carries_its_own_label_fails_and_shows_the_text_without_it
+    with_outcome
+
+    result = call("1", "Merged: #{MERGED}", "--kind", "Merged")
+
+    assert_equal [1, OUTCOME], [result.code, body]
+    assert_equal ["", "plastic: the Merged line takes the form '<branch> into <base> at <commit or pull request>'\n"], [result.out, result.err]
   end
 
   def test_an_approval_in_its_form_is_written
@@ -215,10 +233,31 @@ class IntentNoteVerificationTest < Plastic::TestCase
     assert_equal [0, true], [result.code, body.include?("- Approved: the owner on 2026-11-24\n")]
   end
 
-  def test_an_approval_not_in_its_form_fails
+  def test_an_approval_not_in_its_form_fails_and_names_the_form
     with_outcome
 
-    assert_equal [1, OUTCOME], [call("1", "not yet", "--kind", "Approved").code, body]
+    result = call("1", "not yet", "--kind", "Approved")
+
+    assert_equal [1, OUTCOME], [result.code, body]
+    assert_equal ["", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"], [result.out, result.err]
+  end
+
+  def test_an_approval_that_carries_its_own_label_fails_and_shows_the_text_without_it
+    with_outcome
+
+    result = call("1", "Approved: the owner on 2026-12-12", "--kind", "Approved")
+
+    assert_equal [1, OUTCOME], [result.code, body]
+    assert_equal ["", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"], [result.out, result.err]
+  end
+
+  def test_a_commit_note_not_in_its_form_fails_and_names_the_form
+    with_outcome
+
+    result = call("1", "plastic/1 at the last commit", "--kind", "Committed")
+
+    assert_equal [1, OUTCOME], [result.code, body]
+    assert_equal ["", "plastic: the Committed line takes the form '<branch> at <commit>'\n"], [result.out, result.err]
   end
 
   def test_an_abandon_reason_naming_the_superseding_intent_is_written
@@ -241,7 +280,7 @@ class IntentNoteVerificationTest < Plastic::TestCase
     result = call("1", "no longer needed", "--kind", "Abandoned")
 
     assert_equal [1, OUTCOME], [result.code, body]
-    assert_includes result.err, "'Abandoned: superseded by intent <id>' or 'Abandoned: dropped because <reason>'"
+    assert_equal ["", "plastic: the Abandoned line takes the form 'superseded by intent <id>' or 'dropped because <reason>'\n"], [result.out, result.err]
   end
 
   def test_a_reverted_line_takes_any_text

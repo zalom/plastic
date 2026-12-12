@@ -25,20 +25,35 @@ module Plastic
         }.freeze
         PLACEHOLDER = /<(?:branch|base|commit or pull request|commit|path|reason|person|YYYY-MM-DD|id)>/
 
-        def self.in_form?(label, value) = !NEGATIVE.match?(value.sub(MARKS, "")) && FORMS.fetch(label).match?(value) && !PLACEHOLDER.match?(value)
+        def self.in_form?(label, value)
+          words = value.sub(MARKS, "")
+          !NEGATIVE.match?(words) && !labelled?(label, words) && FORMS.fetch(label).match?(value) && !PLACEHOLDER.match?(value)
+        end
+
+        # Text that starts with its own label, such as 'Approved: the owner on <date>', is out of form, because the note
+        # command writes the label itself.
+        def self.labelled?(label, words) = words.match?(/\A#{Regexp.escape(label)} *:/i)
+        private_class_method :labelled?
 
         def self.shown(label) = Array(SHOWN.fetch(label)).first
 
         def self.formed?(label) = FORMS.key?(label)
 
-        # Every form of the line, quoted and joined by or.
+        # Every form of the line, as a line of outcome.md holds it, quoted and joined by or.
         def self.shown_forms(label) = Array(SHOWN.fetch(label)).map { |form| "'#{form}'" }.join(" or ")
+
+        # Every form of the text that plastic intent note takes, without the label it writes itself, quoted and
+        # joined by or.
+        def self.text_forms(label) = texts(label).map { |text| "'#{text}'" }.join(" or ")
 
         # The commands that write the line of `label` in each of its forms, joined by or.
         def self.note_commands(label, intent_id)
           kind = label.include?(" ") ? "'#{label}'" : label
-          Array(SHOWN.fetch(label)).map { |form| "plastic intent note #{intent_id} '#{form.delete_prefix("#{label}: ")}' --kind #{kind}" }.join(" or ")
+          texts(label).map { |text| "plastic intent note #{intent_id} '#{text}' --kind #{kind}" }.join(" or ")
         end
+
+        def self.texts(label) = Array(SHOWN.fetch(label)).map { |form| form.delete_prefix("#{label}: ") }
+        private_class_method :texts
 
         # The path a Delivered line in its form names, read without its code marks, else nil.
         def self.delivered_path(value) = value[FORMS.fetch("Delivered"), 1]
