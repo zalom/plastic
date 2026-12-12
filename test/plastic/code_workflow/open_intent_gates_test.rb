@@ -26,12 +26,19 @@ class FutureIntentRefusalTest < Plastic::TestCase
     2.times { store_graphs.work.add_node(intent_id: "1", title: "Build", criterion: "done") }
   end
 
+  # Whether to start, and in which mode, is the owner's call (ruling D3), so each refusal is the owner's step.
   def assert_refused(*args)
     before = counts
     result = call(*args)
 
-    assert_equal [3, REFUSAL, before], [result.code, result.err.lines.first, counts]
+    assert_equal [3, REFUSAL, before, OWNER_LINE], [result.code, result.err.lines.first, counts, result.err.lines.last]
     assert_match(/^next: plastic intent start 1$/, result.out)
+  end
+
+  def test_the_refusal_in_json_names_the_owners_step
+    result = call("intent", "rule", "1", "Ship it", "--json")
+
+    assert_equal [3, "owner"], [result.code, JSON.parse(result.out).dig("result", "error", "step")]
   end
 
   def test_a_ruling_is_refused
