@@ -72,6 +72,22 @@ class IntentReportAbsolutePathTest < Plastic::TestCase
     assert_includes result.out + result.err, "resources/output/reports/../../../outcome.md holds a . or .. part"
   end
 
+  def test_a_double_slash_after_the_folder_exits_1_and_names_the_path_as_given
+    given = "#{File.join(store_root, dir)}//#{REPORT}"
+    result = call(given)
+
+    assert_equal [1, []], [result.code, reported]
+    assert_includes result.out + result.err, "#{given} holds a . or .. part or an empty part"
+  end
+
+  def test_an_absolute_path_with_a_dot_dot_part_is_refused_for_its_part_not_as_outside
+    given = File.join(store_root, "elsewhere/..", dir, REPORT)
+    result = call(given)
+
+    assert_equal [1, []], [result.code, reported]
+    assert_includes result.out + result.err, "#{given} holds a . or .. part or an empty part"
+  end
+
   def test_a_place_outside_the_reports_folder_after_the_folder_exits_1
     write("#{dir}/resources/tmp/page.html", "<p>page</p>\n")
     result = call(absolute("resources/tmp/page.html"))
