@@ -215,9 +215,9 @@ delivery line: `Merged:` for a merged pull request or `Committed:` for a direct 
 agent the steps for a delivery line that is missing or refused. When review by pull request is on (the default is off), the section
 also has a `Pull request:` line, and an `Approved:` line once the owner approves. Closing
 hands the agent the wind-down steps in `Workflows::Agent::Shared::WindDownIntent`.
-Every intent has three review rounds, `Graph::Rows::Verdict::ROUNDS`. The third revise stops the intent for the owner, and
+Every intent has three review rounds, set in `lib/plastic/graph/rows/verdict.rb`. The third revise stops the intent for the owner, and
 `Workflows::ReviewRound` names the owner's four commands. One of them is `plastic intent end ID REASON --owner`, the owner's word
-that the work is done: `Graph::Work::OwnerClose` writes one `closed_by_owner` work log line, `Completion::Review` reads it as the
+that the work is done: `Graph::Work::OwnerClose` writes one `closed_by_owner` work log line, `Graph::Work::Completion::Review` reads it as the
 settled review, and the completion row names `owner` as its judge. Every other check of the close still holds.
 `plastic intent abandon ID` hands the agent the revert steps in `Workflows::Agent::Intent::Abandon`, then
 closes the intent as abandoned, with the disposition `superseded` when another intent supersedes it, or `cancelled`.
