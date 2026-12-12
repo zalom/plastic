@@ -49,7 +49,8 @@ with `plastic intent note ID TEXT --kind Commit`, a line under Notes in `outcome
 
 `plastic intent end` closes an intent once outcome.md records how its work was delivered. The
 Verification section holds one of three delivery lines, each written with `plastic intent note ID TEXT
---kind KIND`, where the kind is `Merged`, `Committed` or `Delivered`:
+--kind KIND`, where the kind is `Merged`, `Committed` or `Delivered`. TEXT is the line without its label,
+such as `alpha into main at 4f2a9c1`, because the command writes the label itself:
 
 | Line | Records | Also needs |
 | --- | --- | --- |
