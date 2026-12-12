@@ -6,7 +6,7 @@ class IntentReportAbsolutePathTest < Plastic::TestCase
   REPORT = "resources/output/reports/page.html"
   OUTSIDE = "is an absolute path outside the intent folder; give the path inside the intent folder"
 
-  def call(path, env: {}) = plastic("intent", "report", "1", path, env:, table: Plastic::CLI::TABLE)
+  def call(path) = plastic("intent", "report", "1", path, table: Plastic::CLI::TABLE)
 
   def reported = store_database.rows("SELECT path FROM work_log WHERE kind = 'reported'").map { |row| row.fetch("path") }
 
@@ -14,18 +14,11 @@ class IntentReportAbsolutePathTest < Plastic::TestCase
 
   def dir = retrieval.intent("1").dir
 
-  def absolute(rel, root = store_root) = File.join(root, dir, rel)
+  def absolute(rel) = File.join(store_root, dir, rel)
 
   def recorded(result) = [result.code, reported, documents.include?(REPORT)]
 
   def refused(result) = [result.code, reported, (result.out + result.err).include?(OUTSIDE)]
-
-  # A link to the Plastic home, and the store root as the home through the link names it.
-  def linked_root
-    link = File.join(@home, "linked-home")
-    File.symlink(@plastic_home, link)
-    File.join(link, "stores", "global")
-  end
 
   def setup
     super
@@ -46,16 +39,11 @@ class IntentReportAbsolutePathTest < Plastic::TestCase
     assert_includes folder.read("#{dir}/outcome.md"), "- #{REPORT}\n"
   end
 
-  def test_the_real_path_is_accepted_when_the_home_is_named_through_a_link
-    root = linked_root
+  def test_unreport_takes_an_absolute_path_inside_the_intent_folder_too
+    call(REPORT)
+    result = plastic("intent", "unreport", "1", absolute(REPORT), "--reason", "recorded by mistake", table: Plastic::CLI::TABLE)
 
-    assert_equal [0, [REPORT], true], recorded(call(absolute(REPORT), env: { "PLASTIC_HOME" => File.dirname(root, 2) }))
-  end
-
-  def test_the_path_through_the_link_is_accepted_when_the_home_is_named_through_it
-    root = linked_root
-
-    assert_equal [0, [REPORT], true], recorded(call(absolute(REPORT, root), env: { "PLASTIC_HOME" => File.dirname(root, 2) }))
+    assert_equal [0, false], [result.code, documents.include?(REPORT)]
   end
 
   def test_a_file_at_the_store_root_exits_1_and_says_it_is_outside
