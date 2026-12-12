@@ -326,6 +326,16 @@ class IntentNoteReadBackTest < Plastic::TestCase
     assert_equal OUTCOME, body
   end
 
+  def test_a_label_word_with_a_dash_right_after_it_fails_and_leaves_the_outcome
+    with_outcome
+    texts = dashed_texts
+
+    results = texts.map { |kind, text| call("1", text, "--kind", kind) }
+
+    assert_equal texts.map { |kind, _| [1, "", kind] }, results.map { |result| [result.code, result.out, result.err[/the (\w+) line takes the form/, 1]] }
+    assert_equal OUTCOME, body
+  end
+
   def test_an_approval_with_asterisks_that_is_written_is_also_counted
     with_outcome
 
@@ -340,5 +350,14 @@ class IntentNoteReadBackTest < Plastic::TestCase
     result = call("1", "Approved\r: the owner on 2026-12-12", "--kind", "Approved")
 
     assert_equal [1, "", "plastic: the note is one line; it holds a line break\n", OUTCOME], [result.code, result.out, result.err, body]
+  end
+
+  private
+
+  # The label word with a hyphen, an en dash or an em dash right after it, then the rest of a text in form, and
+  # one with an em dash and nothing more.
+  def dashed_texts
+    rests = { "Approved" => " the owner on 2026-12-12", "Merged" => " into main at 4f2a9c1", "Committed" => " at 4f2a9c1" }
+    rests.to_a.product(%w[- – —]).map { |(kind, rest), dash| [kind, "#{kind}#{dash}#{rest}"] } << %w[Merged Merged—]
   end
 end

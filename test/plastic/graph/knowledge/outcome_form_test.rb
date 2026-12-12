@@ -37,9 +37,15 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
       "Approved" => "by the owner on 2026-12-12",
       "Abandoned" => "superseded by intent 12"
     }
-    openings = ["\t: ", " ", " - ", " — ", "\t"]
+    openings = ["\t: ", " ", " - ", " — ", "\t", "- ", "– ", "— "]
 
     assert_equal [[false] * openings.size] * 5, texts.map { |label, text| openings.map { |opening| Form.in_form?(label, "#{label}#{opening}#{text}") } }
+  end
+
+  def test_the_label_word_with_a_dash_right_after_it_and_nothing_more_is_out_of_form
+    labels = %w[Merged Committed Delivered Approved Abandoned]
+
+    assert_equal [false] * 15, labels.product(%w[- – —]).map { |label, dash| Form.in_form?(label, "#{label}#{dash}") }
   end
 
   def test_the_three_approvals_the_review_found_are_out_of_form
