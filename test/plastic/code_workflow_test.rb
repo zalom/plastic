@@ -86,6 +86,12 @@ class CodeWorkflowTest < Plastic::TestCase
     assert_includes error.message, "only a refusal gate takes owner:"
   end
 
+  def test_a_refusal_gate_takes_the_owner_mark
+    flow = code { gate "held", stops: :refusal, owner: true, pass: ->(_c) { false } }
+
+    assert flow.steps.first.owner
+  end
+
   def test_a_failure_gate_returns_a_failed_value
     error = assert_raises(Plastic::Failed) { Flows::Hold.call(context(facts: { mode: "break" })) }
 
