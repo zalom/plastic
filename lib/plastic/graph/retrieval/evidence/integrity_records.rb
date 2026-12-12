@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "digest"
+require "forwardable"
 require_relative "../../evidence/text"
 
 module Plastic
@@ -10,17 +11,16 @@ module Plastic
         # A current document that supplies its head, passage and FTS rows. It extracts and splits its text once, when the
         # first of those rows needs its passages, so the passage rows and the FTS rows share one split.
         class IntegrityDocument
-          attr_reader :intent_id, :path, :body, :updated_at, :digest
+          extend Forwardable
 
-          def self.from_row(row, digester: Digest::SHA256) = new(**row.transform_keys(&:to_sym), digest: digester.hexdigest(row.fetch("body")))
+          # The columns of one document row and the digest of its body.
+          Fields = Data.define(:intent_id, :path, :body, :updated_at, :digest)
 
-          def initialize(intent_id:, path:, body:, updated_at:, digest:)
-            @intent_id = intent_id
-            @path = path
-            @body = body
-            @updated_at = updated_at
-            @digest = digest
-          end
+          def_delegators :@fields, :intent_id, :path, :body, :updated_at, :digest
+
+          def self.from_row(row, digester: Digest::SHA256) = new(Fields.new(**row.transform_keys(&:to_sym), digest: digester.hexdigest(row.fetch("body"))))
+
+          def initialize(fields) = @fields = fields
 
           def passages = (@passages ||= Evidence::Text.passages(Evidence::Text.extract_with_lines(path, body)))
           def head_values = [intent_id, path, digest]

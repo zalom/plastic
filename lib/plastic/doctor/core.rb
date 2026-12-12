@@ -99,9 +99,7 @@ module Plastic
       def backups = Doctor.stores(scope).map { |slug| StoreBackups.new(File.join(home, "stores", slug), slug, now:).check }
 
       # The store and AGENTS.md checks of each project store the doctor covers.
-      def projects = scope.projects.slice(*Doctor.stores(scope)).flat_map { |slug, path| project(slug, path) }
-
-      def project(slug, path) = [store(slug, path), Core.agents(slug, path)]
+      def projects = scope.projects.slice(*Doctor.stores(scope)).flat_map { |slug, path| [store(slug, path), Core.agents(slug, path)] }
 
       def store(slug, path)
         Check.new("store #{slug}:", "#{STORE.size} databases, every table present", "plastic project new #{slug} #{Shellwords.escape(path)}")
