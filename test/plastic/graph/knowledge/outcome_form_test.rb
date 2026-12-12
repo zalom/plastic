@@ -48,6 +48,13 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal [false, false, false], values.map { |value| Form.in_form?("Approved", value) }
   end
 
+  def test_text_that_carries_its_label_word_later_or_a_name_that_starts_with_it_stays_in_form
+    values = [["Approved", "the owner on 2026-12-12, Approved: in person"], ["Approved", "approved-by-board on 2026-12-12"],
+      ["Merged", "merged-fix into main at 4f2a9c1"], ["Committed", "committed/v2 at 4f2a9c1"]]
+
+    assert_equal [true] * 4, values.map { |label, text| Form.in_form?(label, text) }
+  end
+
   def test_the_form_shown_for_a_label_is_its_template
     assert_equal "Approved: <person> on <YYYY-MM-DD>", Form.shown("Approved")
   end
