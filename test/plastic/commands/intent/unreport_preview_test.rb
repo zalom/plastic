@@ -20,6 +20,9 @@ class IntentUnreportPreviewTest < Plastic::TestCase
   # The unreport call of each home, with the report named by `spelling` from the intent folder of that home.
   def unreport_at(spelling) = ->(home) { ["intent", "unreport", "1", spelling.call(folder_of(home)), "--reason", "recorded by mistake"] }
 
+  # The exit code and the error of the preview and of the call, each with its own home read as HOME.
+  def answers(twin) = [[twin.previewed, twin.first], [twin.applied, twin.second]].map { |result, home| [result.code, result.err.gsub(home, "HOME")] }
+
   def test_the_dry_run_with_an_absolute_path_answers_as_the_call_does
     twin = twin_run_in(unreport_at(->(folder) { File.join(folder, REPORT) })) { |home| seed_report(home) }
 
@@ -34,12 +37,12 @@ class IntentUnreportPreviewTest < Plastic::TestCase
     assert_preview_matches_apply(twin)
   end
 
-  def test_the_dry_run_refuses_a_double_slash_after_the_folder_in_the_words_of_the_call
+  def test_the_dry_run_names_a_double_slash_path_as_given_in_the_words_of_the_call
     twin = twin_run_in(unreport_at(->(folder) { "#{File.realpath(folder)}//#{REPORT}" })) { |home| seed_report(home) }
+    previewed, applied = answers(twin)
 
-    assert_equal 1, twin.applied.code
-    assert_includes twin.applied.err, "//#{REPORT} holds a . or .. part or an empty part"
-    assert_preview_matches_apply(twin)
+    assert_equal [1, applied, []], [applied.first, previewed, twin.changed_paths]
+    assert_includes applied.last, "//#{REPORT} is no recorded report of intent 1"
   end
 
   def test_the_dry_run_changes_nothing_and_answers_as_the_call_does
