@@ -45,6 +45,14 @@ class KnowledgeResourcesConflictsTest < Plastic::TestCase
     assert_empty refusals(moves(FIRST, SECOND))
   end
 
+  def test_an_empty_placeholder_is_left_out_of_the_check
+    empty = "#{DIR}/resources/.gitkeep"
+    full = "#{DIR}/resources/output/.gitkeep"
+    put(empty => "", full => "keep\n")
+
+    assert_empty refusals(moves(empty, full, to: "#{DIR}/resources/output/files/.gitkeep"))
+  end
+
   def test_a_target_on_disk_with_other_bytes_is_the_line_of_its_move
     put(FIRST => "one\n", TARGET => "other\n")
     move = Resources::Move.new(FIRST, TARGET)

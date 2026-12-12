@@ -73,6 +73,24 @@ class ResourcesSortPlanTest < Plastic::TestCase
     assert_equal ["#{INTENT}/resources/tmp/a.md"] * 2, SortPlan.new(@folder).moves.map(&:to)
   end
 
+  def test_two_files_with_different_bytes_whose_targets_differ_only_in_letter_case_are_refused
+    put("resources/A.md" => "one\n", "resources/output/a.md" => "two\n")
+
+    assert_includes refusal, shared("resources/A.md", "resources/output/a.md", "resources/tmp/A.md")
+  end
+
+  def test_targets_that_differ_only_in_letter_case_take_the_spelling_of_the_first
+    put("resources/A.md" => "same\n", "resources/output/a.md" => "same\n")
+
+    assert_equal ["#{INTENT}/resources/tmp/A.md"] * 2, SortPlan.new(@folder).moves.map(&:to)
+  end
+
+  def test_a_target_takes_the_spelling_of_a_file_that_stays_and_differs_from_it_only_in_letter_case
+    put("resources/A.md" => "one\n", "resources/tmp/a.md" => "other\n")
+
+    assert_includes refusal, "#{INTENT}/resources/tmp/a.md already holds other bytes than #{INTENT}/resources/A.md"
+  end
+
   def test_a_target_with_the_same_bytes_is_a_move_that_replaces_it
     put("reviews/r1.md" => "same\n", "resources/tmp/reviews/r1.md" => "same\n")
 
