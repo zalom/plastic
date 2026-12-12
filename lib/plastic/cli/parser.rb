@@ -1,14 +1,17 @@
 # frozen_string_literal: true
 
 require "optparse"
+require_relative "command/option"
 
 module Plastic
   class CLI
     # Reads one call's argv against the arguments and options a command
-    # declares. A missing required argument or switch, an extra word or an unknown
-    # switch is a Usage error: exit 2. --json and --project belong
-    # to every command.
+    # declares. A missing required argument or switch, an extra word, an unknown
+    # switch or a second, different value of a switch that takes one is a Usage
+    # error: exit 2. --json and --project belong to every command.
     class Parser
+      PROJECT = Command::Option.new(name: :project, switch: "--project SLUG", text: "the store", default: nil, repeatable: false, required: false)
+
       def initialize(arguments:, options:, banner:)
         @arguments = arguments
         @options = options
@@ -24,17 +27,21 @@ module Plastic
         values.merge(positional(words))
       end
 
-      # Every tool takes --json and --project.
-      def self.common_switches(banner, values)
+      # Every tool takes --json and --project. `given` holds the values one
+      # parse has read so far, shared with the command's own switches.
+      def self.common_switches(banner, values, given)
         OptionParser.new(banner).tap do |parser|
           parser.on("--json") { values[:json] = true }
-          parser.on("--project SLUG") { |slug| values[:project] = slug }
+          PROJECT.add_to(parser, values, given)
         end
       end
 
       private
 
-      def switches(values) = @options.each_with_object(self.class.common_switches(@banner, values)) { |option, parser| option.add_to(parser, values) }
+      def switches(values)
+        given = {}
+        @options.each_with_object(self.class.common_switches(@banner, values, given)) { |option, parser| option.add_to(parser, values, given) }
+      end
 
       def positional(words)
         refuse_extra(words)
