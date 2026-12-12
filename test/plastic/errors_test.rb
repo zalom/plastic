@@ -34,6 +34,14 @@ class ErrorsTest < Plastic::TestCase
     assert_equal "broke", Plastic::Refused.new("broke").because
   end
 
+  def test_a_refusal_is_the_agents_step_unless_it_carries_the_owner_mark
+    assert_equal [false, true], [Plastic::Refused.new("x").owner?, Plastic::Refused.new("x", owner: true).owner?]
+  end
+
+  def test_a_rebuilt_refusal_keeps_the_owner_mark
+    assert_predicate Plastic::Refused.new("x", owner: true).rebuilt("y"), :owner?
+  end
+
   def test_a_failed_error_made_from_a_raised_error_names_its_class
     error = Plastic::Failed.raised(:code_a, "step", ArgumentError.new("bad"))
 

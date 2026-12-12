@@ -63,7 +63,7 @@ module Plastic
             "intent #{id} has no go-ahead; the owner approves it with plastic intent approve #{id}"
           end
 
-          gate "%{approval_problem}", stops: :refusal,
+          gate "%{approval_problem}", stops: :refusal, owner: true,
             words: "the intent has no go-ahead",
             pass: ->(context) { context.approval_problem.nil? }
 
@@ -110,9 +110,12 @@ module Plastic
             end
           end
 
+          gate "%{problem}", stops: :refusal, owner: true,
+            words: "the node ran three times and the owner decides",
+            pass: ->(context) { context.result != :capped }
           gate "%{problem}", stops: :refusal,
-            words: "the node ran three times and the owner decides, or another session holds it",
-            pass: ->(context) { !%w[capped held].include?(context.result.to_s) }
+            words: "another session holds the claim of the node",
+            pass: ->(context) { context.result != :held }
           gate "%{problem}", stops: :failure,
             words: "the node is not in the intent",
             pass: ->(context) { !(context.result == :refused && context.node.nil?) }

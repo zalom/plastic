@@ -15,7 +15,7 @@ module Plastic
           CLOSED = %w[done abandoned].freeze
           MANDATORY = Plastic::Graph::Knowledge::Intent::Reporter::MANDATORY
 
-          sets :intent, :status, :problem, :state, :reference, :restated
+          sets :intent, :status, :report, :problem, :state, :reference, :restated
 
           read "find the intent" do |context|
             context[:intent] = context.retrieval.intent(context.intent_id)
@@ -29,7 +29,8 @@ module Plastic
             pass: ->(context) { !CLOSED.include?(context.status) }
 
           read "check the report" do |context|
-            context[:problem] = context.work.report_problem(Report.of(context), context.settings.selection)
+            context[:report] = context.work.report_file(context.intent, context.path)
+            context[:problem] = context.work.report_problem(context.report, context.settings.selection)
           end
 
           gate "%{problem}", stops: :failure,
@@ -37,7 +38,7 @@ module Plastic
             pass: ->(context) { context.problem.nil? }
 
           read "find an earlier record" do |context|
-            context[:state] = context.work.report_state(Report.of(context))
+            context[:state] = context.work.report_state(context.report)
           end
 
           step "record the report", done: ->(context) { !context.reference.nil? || !context.restated.nil? },
@@ -46,22 +47,25 @@ module Plastic
           end
 
           read "say what was recorded" do |context|
-            context.print(context.restated ? Report.restated_words(context.path) : Report.words(context.state, context.path))
+            context.print(Report.said(context))
           end
 
           outcome :done, offers: "plastic next", because: "the outcome lists the report and the sync reads it"
-
-          # The file of the report the command names.
-          def self.of(context) = Plastic::Graph::Knowledge::Intent::ReportFile.new(context.intent, context.path)
 
           # A new or changed report is recorded in full; an unchanged one only has its outcome line rewritten, no row and no log line.
           def self.record(context)
             (context.state.kind == :unchanged) ? restate(context) : write(context)
           end
 
-          def self.restate(context) = (context[:restated] = context.work.restate_report(of(context), text(context)))
+          def self.restate(context) = (context[:restated] = context.work.restate_report(context.report, text(context)))
 
-          def self.write(context) = (context[:reference] = context.work.report_intent(of(context), text(context)))
+          def self.write(context) = (context[:reference] = context.work.report_intent(context.report, text(context)))
+
+          # What the command says it did, naming the report by its path inside the intent folder.
+          def self.said(context)
+            path = context.report.path
+            context.restated ? restated_words(path) : words(context.state, path)
+          end
 
           # What the command says: a first record, a record again of a changed file, or that nothing was written.
           def self.words(state, path)
@@ -76,7 +80,7 @@ module Plastic
           def self.restated_words(path) = "unchanged: #{path} is already recorded with this sha256; outcome line rewritten, no row and no log line"
 
           # The text of the log line: MANDATORY for a path the setting reports.mandatory names, else none.
-          def self.text(context) = context.settings.selection.reports.mandatory?(context.path) ? MANDATORY : ""
+          def self.text(context) = context.settings.selection.reports.mandatory?(context.report.path) ? MANDATORY : ""
         end
       end
     end
