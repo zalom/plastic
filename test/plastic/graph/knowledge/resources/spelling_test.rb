@@ -4,7 +4,7 @@ require_relative "../../../../test_helper"
 require_relative "../../../../../lib/plastic/graph/knowledge/resources/spelling"
 
 # One spelling for the paths that name one file on a Mac's default disk: the first of them given. They differ in letter
-# case, in Unicode normalization or in full case folding.
+# case, in Unicode normalization or under Unicode's full case rules.
 class KnowledgeResourcesSpellingTest < Plastic::TestCase
   Spelling = Plastic::Graph::Knowledge::Resources::Spelling
 

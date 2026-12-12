@@ -389,9 +389,10 @@ file whose target already holds its bytes, and the links to each of them point a
 Targets that a Mac's default disk holds as one file are one target on every disk: targets that
 differ only in letter case, such as `resources/tmp/A.md` and `resources/tmp/a.md`, the NFC and NFD
 spellings of one name, such as `café.md` with an accented `é` or with an `e` and a separate accent,
-and names that match under full case folding, such as a capital and a final sigma, or `SS` and
-`ß`. The repair spells such a target as the file already there or as the first of them. A path
-whose bytes are not valid UTF-8 matches only the same bytes. An empty `.gitkeep` is never part of such a conflict, since the repair removes it.
+and names that differ only under Unicode's full case rules, such as a capital and a final sigma, or
+`SS` and `ß`. The repair spells such a target as the file already there or as the first of them. A
+path whose bytes are not valid UTF-8 matches only the same bytes. An empty `.gitkeep` is never part
+of such a conflict, since the repair removes it.
 Each done or abandoned intent whose folder lacks a file that the layout requires in its state, such
 as `outcome.md`, gets one `missing` line in the run and in `--dry-run`. The repair lists it only
 and writes no such file, since the work of a closed intent is not written again. A second run
