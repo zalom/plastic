@@ -22,6 +22,13 @@ class IntentJudgeTest < Plastic::TestCase
     assert_includes result.out, "plastic intent verdict 1 accept|revise TEXT"
   end
 
+  def test_a_call_says_the_third_revise_stops_for_the_owner_and_names_the_owner_close
+    out = judge.out
+
+    assert_includes out, "the third revise stops the intent for the owner"
+    assert_includes out, "plastic intent end 1 REASON --owner"
+  end
+
   def test_a_call_names_no_kind_of_judge
     out = judge.out.downcase
 
