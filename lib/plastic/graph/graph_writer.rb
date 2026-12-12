@@ -68,7 +68,7 @@ module Plastic
       def print_intent(intent_id)
         @folder.ignore_databases
         intent = @retrieval.intent(intent_id)
-        @writers.sync.printer.print([Prints.index(@retrieval), *Prints.of_intent(@retrieval, intent)])
+        @writers.sync.print_kept([Prints.index(@retrieval), *Prints.of_intent(@retrieval, intent)])
       end
 
       # The snapshot restores exact bytes; the work.log it holds lacks the line this call just wrote, so that one file is printed again.
