@@ -9,11 +9,22 @@ class CommandReferenceBuildTest < Minitest::Test
     assert_equal CommandReferenceHelper.files, CommandReference::Build.new(CommandReferenceHelper::ROOT).files
   end
 
+  # A directory counts only as a whole path, so a checkout at /work does not match the words commands/worktree.
+  def whole_path(directory) = %r{(?<![\w.-])#{Regexp.escape(directory)}(?![\w-]|\.\w)}
+
   def test_no_built_text_holds_the_root_or_the_home_directory
     CommandReferenceHelper.files.each do |path, body|
-      refute_includes body, CommandReferenceHelper::ROOT, path
-      refute_includes body, Dir.home, path
+      refute_match whole_path(CommandReferenceHelper::ROOT), body, path
+      refute_match whole_path(Dir.home), body, path
     end
+  end
+
+  def test_a_directory_matches_as_a_whole_path
+    assert_equal [true, true], ["see /work/lib/plastic.rb", "the root is /work."].map { |text| text.match?(whole_path("/work")) }
+  end
+
+  def test_a_directory_does_not_match_inside_a_longer_name
+    assert_equal [false, false], ["commands/worktree/closed.rb", "/work.rb"].map { |text| text.match?(whole_path("/work")) }
   end
 
   def test_the_build_holds_a_page_per_command_and_the_index
