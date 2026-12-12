@@ -17,7 +17,7 @@ module Plastic
           # Reads what closing an intent needs: the rows, the judge's verdict, outcome.md and, by the review setting, the pull request.
           class Prepare < CodeWorkflow
             summary "Reads what closing the intent needs: the rows, the verdict, outcome.md and the review."
-            sets :intent, :closed, :problem, :requirements, :judged, :used_up, :awaiting_approval, :intent_folder, :delivery_recorded, :delivery_found, :approval_found, :template_found, :missing
+            sets :intent, :closed, :problem, :requirements, :judged, :used_up, :rounds_open, :awaiting_approval, :intent_folder, :delivery_recorded, :delivery_found, :approval_found, :template_found, :missing
 
             read "read the intent" do |context|
               context[:intent] = context.retrieval.intent(context.intent_id)
@@ -41,6 +41,7 @@ module Plastic
               context[:requirements] = []
               context[:judged] = true
               context[:used_up] = false
+              context[:rounds_open] = false
               context[:awaiting_approval] = false
               context[:delivery_recorded] = false
               context[:missing] = ""
@@ -75,12 +76,18 @@ module Plastic
               found ? "outcome.md says '#{found}', which is not an approval in the form 'Approved: <person> on <YYYY-MM-DD>'; " : ""
             end
 
+            # The owner's word stands in for the verdict once the review rounds are used.
             def self.review_facts(context)
               review = Plastic::Graph::Work::Completion::Review.of(context)
-              context[:judged] = review.settled?
-              context[:missing] = (context.requirements + (context.judged ? [] : [NOT_JUDGED])).join(" ")
-              context[:used_up] = review.used_up? && !review.handed_over?
+              used_up = review.used_up?
+              owner_close = context.owner && used_up
+              context[:rounds_open] = !used_up
+              context[:judged] = owner_close || review.settled?
+              context[:used_up] = used_up && !owner_close && !review.handed_over?
+              context[:missing] = missing(context)
             end
+
+            def self.missing(context) = (context.requirements + (context.judged ? [] : [NOT_JUDGED])).join(" ")
 
             def self.review_required?(context)
               context.settings.config.choice(%w[review pull_request], default: "off", allowed: %w[required off]) == "required"
@@ -92,6 +99,8 @@ module Plastic
 
             def self.ready_for_approval?(context) = context.requirements.empty? && context.judged
 
+            gate "intent %{intent_id} still has a review round left or holds an accepted review; the owner's close needs the rounds used", stops: :refusal, owner: true,
+              pass: ->(context) { !context.owner || !context.rounds_open }
             gate ReviewRound::MESSAGE, stops: :refusal, owner: true,
               pass: ->(context) { !context.used_up }
             gate "the pull request of intent %{intent_id} waits for the person's approval; %{approval_found}record it with plastic intent note %{intent_id} '<person> on <YYYY-MM-DD>' --kind Approved once they approve",

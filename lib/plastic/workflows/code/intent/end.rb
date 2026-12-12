@@ -2,19 +2,26 @@
 
 require_relative "../../../code_workflow"
 require_relative "../../../harnesses/cost_fill"
+require_relative "../../../graph/work/completion/review"
 require_relative "../../worktree_close"
 
 module Plastic
   module Workflows
     module Code
       module Intent
-        # A close that stopped after the status write can be retried. The files of the intent print after the close.
+        # A close that stopped after the status write can be retried. The files of the intent print after the close. The owner's
+        # close writes its work log line first, so the completion names the owner as its judge.
         class End < CodeWorkflow
           summary "Closes the intent and ends its run of work."
           sets :ended, :costs_filled, *WorktreeClose::FACTS
 
           read("forget the close of an earlier call") { |context| context[:ended] = false }
           read("name the code worktree") { |context| WorktreeClose.read(context, Workflows::Worktree.of(context.scope, context.retrieval.intent(context.intent_id))) }
+
+          step "record the owner's close", done: ->(context) { !context.owner || Plastic::Graph::Work::Completion::Review.of(context).closed_by_owner? },
+            changes: { work: "The owner's close is written to the work log as one `closed_by_owner` line with the reason" } do |context|
+            context.work.close_by_owner(context.intent_id, context.reason)
+          end
 
           step "close the intent", done: ->(context) { context.ended == true },
             changes: { work: "The intent is marked done, its completion is saved and its driver claim is released" } do |context|

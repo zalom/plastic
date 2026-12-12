@@ -5,9 +5,16 @@ require_relative "../../../../../lib/plastic/workflows/code/intent/note"
 
 class NoteIntentTest < Plastic::TestCase
   def test_the_outcome_offers_plastic_next_and_says_the_outcome_holds_the_note
-    outcome = Plastic::Workflows::Code::Intent::Note.outcomes.first
+    outcome = Plastic::Workflows::Code::Intent::Note.outcomes.find { |each| each.name == :done }
 
     assert_equal [:done, "plastic next", "the outcome holds the note"], [outcome.name, outcome.offers, outcome.because]
+  end
+
+  def test_the_stopped_outcome_offers_nothing_and_names_the_review_round_stop
+    outcome = Plastic::Workflows::Code::Intent::Note.outcomes.find { |each| each.name == :stopped }
+
+    assert_nil outcome.offers
+    assert_includes outcome.because, "waits on the owner because the review rounds of intent %{intent_id} are used"
   end
 
   def test_a_note_with_a_line_break_stops_the_call_naming_the_problem
