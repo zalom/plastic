@@ -6,8 +6,9 @@ module Plastic
       # The form a Verification line must take to count: a word that does not deny it, the parts of its label filled in.
       module OutcomeForm
         NEGATIVE = %r{\A(?:\z|(?:no|not|none|pending|n/a|tbd|false|rejected|awaiting|waiting|requested|changes|declined|denied|never|unapproved)[[:punct:]]*(?:\s|\z))}i
-        # The marks a person writes before a word in Markdown or plain text, and the spaces between them, read past before the first word is judged.
-        MARKS = /\A[\s\x60"'(\[{_~“‘«<>\\\-–—]+/
+        # The marks a person writes before a word in Markdown or plain text, and the spaces between them, read past before
+        # the first word is judged. Every Unicode white space counts, such as a non-breaking or an ideographic space.
+        MARKS = /\A[[:space:]\x60"'(\[{_~“‘«<>\\\-–—]+/
         FORMS = {
           "Merged" => /\A(?:\S+ +into +)?\S+ +at +(?:\D*\d|\x60?\h{7,40}\b)/,
           "Committed" => /\A\S+ +at +\x60?\h{7,40}\x60?(?![\w#])/,

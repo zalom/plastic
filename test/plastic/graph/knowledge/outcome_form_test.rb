@@ -110,7 +110,7 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
   end
 
   def test_the_label_word_wrapped_in_marks_is_out_of_form
-    wrapped = ["_Merged_ into main at 4f2a9c1", "`Merged` into main at 4f2a9c1", "\"Merged\" into main at 4f2a9c1", "*_Merged_* into main at 4f2a9c1"]
+    wrapped = ["_Merged_ into main at 4f2a9c1", "`Merged` into main at 4f2a9c1", "\"Merged\" into main at 4f2a9c1", "(`Merged`) into main at 4f2a9c1"]
 
     assert_equal [false] * 4, wrapped.map { |value| Form.in_form?("Merged", value) }
   end
