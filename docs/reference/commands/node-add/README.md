@@ -10,7 +10,7 @@ plastic node add ID TITLE --criterion KEY [--kind KIND] [--found-in NODE] [--inp
 | --- | --- | --- |
 | `ID` | the intent | |
 | `TITLE` | what the node is for | |
-| `--criterion KEY` | the key of the spec done criterion this node serves |  |
+| `--criterion KEY` | the key of the spec done criterion this node serves; a node serves one, so add a node for each criterion |  |
 | `--kind KIND` | orchestrator, work or retrieval; work when left out |  |
 | `--found-in NODE` | the node of this intent where the new work was found; it orders nothing |  |
 | `--input PATH` | a file the node reads; repeat for more, kept in the order given | `[]` |

@@ -5,6 +5,8 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 
 ## Unreleased
 
+- A switch that takes one value refuses a second, different value with exit 2 and names the switch and both values. Before, the last value won without a word, so `plastic node add ID TITLE --criterion c1 --criterion c2` wrote a node that served only c2. A node serves one done criterion, so a node is added for each. `--project` follows the same rule. The same value given twice, a flag given twice and every value of a repeatable switch such as `--input PATH` are taken as before.
+
 ## 3.0.1
 
 Release 3.0.1 fixes 10 defects of 3.0.0. The newest change comes first.
