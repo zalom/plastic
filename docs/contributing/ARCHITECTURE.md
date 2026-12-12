@@ -263,7 +263,8 @@ changed on both sides, a config file edited by hand, an install over an installe
 at another folder. Such a refusal prints "This step belongs to the owner. Stop and ask; do not retry with a flag."
 Any other refusal prints "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not
 retry with a flag." With `--json`, the error row carries `step`, `owner` or `agent`.
-`test/refusal_owner_guard_test.rb` fails a refusal whose words name the owner and that lacks the mark.
+`test/refusal_owner_guard_test.rb` fails a refusal whose words name the owner and that lacks the mark. It loads
+every workflow file under `lib/plastic`, so it fails when it runs alone too.
 A usage error exits 2. A command raises, and the `run` method maps the error: `Failure`
 gives 1, `Usage` and an unknown project give 2, and `Refusal` gives 3.
 
@@ -279,7 +280,7 @@ call ends.
 | `running` | The process is inside the chain, or it died there. | Starts again at the first workflow. |
 | `handed_off` | The agent has steps to do. | Reads the saved facts and checks the steps again. |
 | `failed` | A step broke. | Retries the workflow that broke. |
-| `refused` | The owner holds a step. | Asks again. |
+| `refused` | A rule said no. The step is the owner's only when the refusal carries the owner mark, else the agent's. | Asks again. |
 | `finished` | The chain ended. | Starts a new command run. |
 
 A step that changes state has a done check, so a change that already happened is skipped and
