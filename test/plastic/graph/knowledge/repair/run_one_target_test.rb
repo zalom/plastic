@@ -53,6 +53,6 @@ class RepairRunOneTargetTest < Plastic::TestCase
   def test_the_links_to_each_file_point_at_its_target
     repair
 
-    assert_equal spec(SAME.values), files["spec.md"]
+    assert_equal spec(SAME.values).b, files["spec.md"]
   end
 end

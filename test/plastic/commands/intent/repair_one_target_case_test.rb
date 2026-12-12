@@ -28,14 +28,21 @@ class IntentRepairOneTargetCaseTest < Plastic::TestCase
 
   def put(pair, first, second) = PAIRS.fetch(pair).first(2).zip([first, second]).each { |rel, text| write("#{INTENT}/#{rel}", text) }
 
+  # The exit code, the output and the first line of the errors of `result`.
+  def outcome(result) = [result.code, result.out, result.err.lines(chomp: true).first]
+
+  # The first line of the refusal for `pair`.
+  def refusal(pair)
+    one, two, target = PAIRS.fetch(pair).map { |rel| "#{INTENT}/#{rel}" }
+    "plastic: refused, #{one} and #{two} would move to #{target}, and their bytes differ; #{ASK}"
+  end
+
   def refused(pair)
     put(pair, "# First\n", "# Second\n")
     before = [files, row_digest]
     results = [repair("1", "--dry-run"), repair("1")]
-    one, two, target = PAIRS.fetch(pair)
-    line = "plastic: refused, #{INTENT}/#{one} and #{INTENT}/#{two} would move to #{INTENT}/#{target}, and their bytes differ; #{ASK}"
 
-    assert_equal [[3, "", line]] * 2, results.map { |result| [result.code, result.out, result.err.lines(chomp: true).first] }
+    assert_equal [[3, "", refusal(pair)]] * 2, results.map { |result| outcome(result) }
     assert_equal before, [files, row_digest]
   end
 
