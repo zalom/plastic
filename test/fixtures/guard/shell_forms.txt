@@ -804,3 +804,108 @@ cat ${D:-{S}/spec.md}
 pass
 unknown variable verb on resources
 $X {S}/resources/tmp/a.md
+
+---
+refuse
+assignment of a cat here-document, not split, then bash -c
+cmd=$(cat <<'EOF'
+rm {S}/spec.md
+EOF
+); bash -c "$cmd"
+---
+refuse
+assignment of a cat here-document, not split, then eval
+cmd=$(cat <<'EOF'
+rm {S}/spec.md
+EOF
+)
+eval "$cmd"
+---
+refuse
+assignment of printf, not split, then sh -c
+cmd=$(printf 'rm %s' {S}/spec.md); sh -c "$cmd"
+---
+refuse
+assignment with backquotes, not split, then eval
+cmd=`echo rm {S}/spec.md`; eval "$cmd"
+---
+refuse
+assignment of echo, not split, then bash -c
+cmd=$(echo rm {S}/spec.md); bash -c "$cmd"
+---
+refuse
+assignment after export, not split, then eval
+export cmd=$(echo rm {S}/spec.md); eval "$cmd"
+---
+refuse
+prefix assignment of echo read by a ruby script
+F=$(echo {S}/resources/tmp/a.md {S}/spec.md) ruby -e 'File.write(ENV["F"].split.last, "x")'
+---
+refuse
+dollar-quote with a newline escape given to bash -c
+bash -c $'true\nrm {S}/spec.md'
+---
+refuse
+dollar-quote with a tab escape given to eval
+eval $'rm\t{S}/spec.md'
+---
+refuse
+echo -e with a newline escape piped into sh
+echo -e 'true\nrm {S}/spec.md' | sh
+---
+refuse
+echo with a newline escape piped into sh, as zsh decodes it
+echo 'true\nrm {S}/spec.md' | sh
+---
+refuse
+echo with an escape in a substitution given to eval
+eval "$(echo 'true\nrm {S}/spec.md')"
+---
+refuse
+printf with a tab escape piped into sh
+printf 'rm\t%s' {S}/spec.md | sh
+---
+refuse
+alias whose value redirects into a core file
+alias w='echo x > {S}/spec.md'
+w
+---
+refuse
+alias whose value removes a core file
+alias r='rm {S}/spec.md'; r
+---
+pass
+assignment of echo, not split, then cat
+X=$(echo {S}/spec.md); cat $X
+---
+pass
+assignment of git log, then echo
+msg=$(git log -1 --format=%s); echo "$msg"
+---
+pass
+assignment of echo for a path under resources, then eval
+cmd=$(echo rm {S}/resources/tmp/a.md); eval "$cmd"
+---
+pass
+dollar-quote with an escape in a read
+cat $'{S}/spec.md'; grep $'a\tb' {S}/spec.md
+---
+pass
+dollar-quote with an escape given to echo
+echo $'a\nb' > {S}/resources/tmp/a.md
+---
+pass
+echo with an escape piped into a read
+echo 'a\nb' | grep a
+---
+pass
+printf with an escape piped into a read
+printf 'a\tb' | cat
+---
+pass
+alias of a read
+alias ll='ls -l {S}/spec.md'; ll
+---
+pass
+alias with no value
+alias ll
