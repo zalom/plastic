@@ -80,7 +80,7 @@ resources:
   folders:
     reports:
       path: resources/output/reports/
-      purpose: A report that `plastic intent report` recorded, or one that the setting reports.mandatory names.
+      purpose: A report that `plastic intent report` recorded, or one that the setting reports.mandatory names. Every file in the subfolder that holds such a report, and below it, is a part of that report, such as its build script, figures and published copy. At the root of this folder only the reports, the files they link to and a links file stay. A links file has a name that ends in `links.md` and lists where the reports were published.
       sync: recorded
     files:
       path: resources/output/files/
@@ -96,6 +96,8 @@ resources:
       sync: never
   scratch: '\.(?:last|out|tmp)\z'
   tmp_types: [md, html]
+  # A links file, by the path inside its folder: a name that ends in links.md, directly in the folder.
+  links: '\A[^/]*links\.md\z'
 
 # The folders of a project tree that once held intent records. Intents live in the store, so the guard hook refuses
 # an agent write under them.

@@ -67,6 +67,10 @@ module Plastic
 
     def self.tmp_types = data.fetch("resources").fetch("tmp_types")
 
+    # Whether `rel`, a path inside a folder, is a links file directly in it: a file whose name ends in links.md, which
+    # lists where the reports were published.
+    def self.links_file?(rel) = rel.match?(Regexp.new(data.fetch("resources").fetch("links")))
+
     # The folders of a project tree that once held intent records, such as docs/specs/.
     def self.project_records = data.fetch("project_records")
 
