@@ -74,6 +74,14 @@ read the graph again.
   reach it, and its claim lapses while it waits. It runs each check in the foreground and reads the result itself.
   When one run would pass the time limit of the tool, it splits a long suite into its layers, such as the
   unit layer, the end-to-end layer and the gate. This holds for you and for each worker you start.
+- Each worker works in the worktree of the intent through absolute paths, such as `git -C WORKTREE` or
+  `cd WORKTREE && CMD` in one shell call. You and the workers never switch the session's worktree: where agents
+  share one session, a switch moves the session and every other agent with it.
+- No agent judges its own work. When the nodes are done, run `plastic intent judge ID` and start a separate
+  judge agent that ran no node of the intent, never a worker, with `PLASTIC_AGENT` set to its own name:
+  `plastic intent verdict` refuses a verdict under the name of an agent that ran a node.
+- Close each judge or helper as soon as its result is recorded and nothing waits on it, so idle agents do not
+  pile up. A later review round gets a fresh judge.
 - One driver for each intent. Two drivers on one intent claim nodes against each other. Give your
   session its own `PLASTIC_SESSION` when you run next to another one.
 - Exit code 3 means Plastic refused the call. When the refusal says the step belongs to the

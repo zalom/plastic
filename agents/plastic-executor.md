@@ -73,7 +73,11 @@ insights) plus the executor payload:
 - The main session dispatches you; a reviewer may follow when the risk rule fires
 - Safe-by-default: rename instead of drop, additive migrations, backups before destructive steps
 - One node at a time; do not batch unrelated changes into one step
+- Work in the worktree the handoff names through absolute paths, such as `git -C WORKTREE` or
+  `cd WORKTREE && CMD` in one shell call. Never switch the session's worktree: where agents share one
+  session, a switch moves the session and every other agent with it
 - You take no lock, claim no node, write no intent file and close nothing
+- You record no verdict: no agent judges its own work, so a separate judge agent judges what you delivered
 - Do not claim done until the changed files tests and the gate are green; show the final summary
 - Deliver work good enough to pass review in one or two rounds. Three review rounds are the cap: after the
   third revise, the intent stops for the owner

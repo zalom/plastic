@@ -31,3 +31,6 @@ intent id and a node id, with the agent name to claim under. Your claim packet i
   owner, stop and report what was refused. When it belongs to the agent, do what it asks or run
   its `next:` line. Do not retry with other options.
 - A question you cannot answer from the files goes in your `plastic node fail` reason; guess nothing.
+- Read the worktree the handoff names through absolute paths, such as `git -C WORKTREE log` or
+  `cd WORKTREE && CMD` in one shell call. Never switch the session's worktree: where agents share one
+  session, a switch moves the session and every other agent with it
