@@ -34,9 +34,8 @@ class NodeAddTest < Plastic::TestCase
 
     result = call("1", "do the thing", "--criterion", KEY, "--criterion", "other")
 
-    assert_equal [2, ""], [result.code, result.out]
-    assert_includes result.err, %(plastic: --criterion takes one value, and this call gives two: "#{KEY}" and "other")
-    assert_includes result.err, "plastic node add ID TITLE --criterion KEY"
+    assert_call result, code: 2, err: [%(plastic: --criterion takes one value, and this call gives two: "#{KEY}" and "other"),
+      "plastic node add ID TITLE --criterion KEY"]
     assert_empty nodes
   end
 
