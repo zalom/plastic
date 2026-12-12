@@ -2,6 +2,7 @@
 
 require_relative "../../../code_workflow"
 require_relative "../../../harnesses/cost_fill"
+require_relative "../../worktree_close"
 
 module Plastic
   module Workflows
@@ -10,9 +11,10 @@ module Plastic
         # A close that stopped after the status write can be retried. The files of the intent print after the close.
         class End < CodeWorkflow
           summary "Closes the intent and ends its run of work."
-          sets :ended, :costs_filled
+          sets :ended, :costs_filled, *WorktreeClose::FACTS
 
           read("forget the close of an earlier call") { |context| context[:ended] = false }
+          read("name the code worktree") { |context| WorktreeClose.read(context, Worktree.of(context.scope, context.retrieval.intent(context.intent_id))) }
 
           step "close the intent", done: ->(context) { context.ended == true },
             changes: { work: "The intent is marked done, its completion is saved and its driver claim is released" } do |context|
