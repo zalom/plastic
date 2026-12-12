@@ -9,7 +9,7 @@ module Plastic
   module Workflows
     module Code
       module Intent
-        # Writes the verdict row of the next review round. A second revise ends the call as the owner's step.
+        # Writes the verdict row of the next review round. The third revise ends the call as the owner's step.
         class Verdict < CodeWorkflow
           summary "Writes the verdict row of the next review round."
           extend ReviewRound

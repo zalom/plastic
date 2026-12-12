@@ -65,21 +65,31 @@ class IntentVerdictTest < Plastic::TestCase
     assert_match(/^next: plastic node add 1/, result.out)
   end
 
-  def test_a_second_revise_is_written_and_refused_with_exit_3
+  def test_a_second_revise_is_written_and_offers_a_new_node
     verdict("revise", "one")
     result = verdict("revise", "two")
 
     assert_equal [1, 2], verdicts.map { |row| row.fetch("round") }
-    assert_call result, code: 3, out: ["verdict: revise round 2"], err: ["the judge's review round of intent 1 is used; the owner decides between abandoning the intent with plastic intent abandon 1, a follow-up intent with plastic intent handover 1 FOLLOW_UP REASON --owner, and one more round with plastic intent grant 1 REASON --owner", OWNER_LINE.chomp]
+    assert_call result, code: 0, out: ["verdict: revise round 2", "next: plastic node add 1 TITLE --criterion KEY"], err: ""
+  end
+
+  def test_a_third_revise_is_written_and_refused_with_exit_3
+    verdict("revise", "one")
+    verdict("revise", "two")
+    result = verdict("revise", "three")
+
+    assert_equal [1, 2, 3], verdicts.map { |row| row.fetch("round") }
+    assert_call result, code: 3, out: ["verdict: revise round 3"], err: ["the review rounds of intent 1 are used; the owner decides between closing the intent as done with plastic intent end 1 REASON --owner, abandoning it with plastic intent abandon 1, a follow-up intent with plastic intent handover 1 FOLLOW_UP REASON --owner, and one more round with plastic intent grant 1 REASON --owner", OWNER_LINE.chomp]
     refute_match(/^next:/, result.out)
   end
 
-  def test_a_third_verdict_is_refused_with_two_rows
+  def test_a_fourth_verdict_is_refused_with_three_rows
     verdict("revise", "one")
     verdict("revise", "two")
-    result = verdict("accept", "three")
+    verdict("revise", "three")
+    result = verdict("accept", "four")
 
-    assert_equal [3, 2], [result.code, verdicts.size]
+    assert_equal [3, 3], [result.code, verdicts.size]
   end
 
   def test_a_judge_call_then_a_verdict_call_writes_the_row

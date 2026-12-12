@@ -207,7 +207,7 @@ the session works the nodes itself. After a node fails or waits on the owner, `p
 
 A driver outside the session can run the same steps. `Graph::Work::Packet` builds the claim's packet from the retrieval graph, and `Graph::Work::Schemas` finds the schema file of a node at `resources/tmp/schemas/NODE.json`. Plastic names the file and never checks JSON against it: the harness does. `Workflows::NodeOutput` reads the file that `plastic node done --output` stores. [Drive a graph from any harness](../usage/drive-from-any-harness.md) shows the loop.
 
-`plastic intent end ID` takes no options. It closes the intent when every live node is done,
+`plastic intent end ID` closes the intent when every live node is done,
 every criterion key of `spec.md` is covered by a done node, the latest verdict is `accept` and
 is newer than the last node change, and `outcome.md` has a `## Verification` section with one
 delivery line: `Merged:` for a merged pull request or `Committed:` for a direct commit, or
@@ -215,6 +215,10 @@ delivery line: `Merged:` for a merged pull request or `Committed:` for a direct 
 agent the steps for a delivery line that is missing or refused. When review by pull request is on (the default is off), the section
 also has a `Pull request:` line, and an `Approved:` line once the owner approves. Closing
 hands the agent the wind-down steps in `Workflows::Agent::Shared::WindDownIntent`.
+Every intent has three review rounds, set in `lib/plastic/graph/rows/verdict.rb`. The third revise stops the intent for the owner, and
+`Workflows::ReviewRound` names the owner's four commands. One of them is `plastic intent end ID REASON --owner`, the owner's word
+that the work is done: `Graph::Work::OwnerClose` writes one `closed_by_owner` work log line, `Graph::Work::Completion::Review` reads it as the
+settled review, and the completion row names `owner` as its judge. Every other check of the close still holds.
 `plastic intent abandon ID` hands the agent the revert steps in `Workflows::Agent::Intent::Abandon`, then
 closes the intent as abandoned, with the disposition `superseded` when another intent supersedes it, or `cancelled`.
 
