@@ -61,13 +61,13 @@ module Plastic
       def follow(command, script)
         @values.merge!(command.assignments)
         record(command.written)
-        script.shell? ? run(script) : record(script.written(@values.merge(command.environment)))
+        script.shell? ? read_scripts(script) : record(script.written(@values.merge(command.environment)))
         @folder.change(known(command.folder)) if command.cd?
       end
 
       # Reads the scripts given to a shell: in the shell itself for eval and source, else each in a subshell with its
       # positional parameters.
-      def run(script)
+      def read_scripts(script)
         script.texts.each { |text| script.current? ? read(text) : subshell(text, script.positional) }
       end
 
