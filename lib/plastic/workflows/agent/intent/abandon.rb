@@ -12,7 +12,7 @@ module Plastic
           step "revert what intent %{intent_id} changed", done: ->(context) { context.reverted },
             say: "Use version control, such as Git, as the project's AGENTS.md or CLAUDE.md defines it, " \
               "or as the project's history shows when neither does: " \
-              "undo what intent %{intent_id} changed, close or delete its branch and worktree, " \
+              "undo what intent %{intent_id} changed " \
               "and revert any commit that reached the base. " \
               "Plastic runs no version control command; it records what you write."
           step "record the revert", done: ->(context) { context.reverted },
