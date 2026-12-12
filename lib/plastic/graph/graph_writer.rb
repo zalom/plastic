@@ -28,6 +28,7 @@ module Plastic
       def_delegator "@writers.revisions", :change, :revision
       def_delegator "Plastic::Graph::Knowledge::Intent::Noter", :problem, :note_problem
       def_delegator "@logged.reporter", :problem, :report_problem
+      def_delegator "@logged.reporter", :file, :report_file
       def_delegator "@logged.reporter", :state, :report_state
       def_delegator "@logged.reporter", :restate, :restate_report
       def_delegator "@logged.unreporter", :problem, :unreport_problem
