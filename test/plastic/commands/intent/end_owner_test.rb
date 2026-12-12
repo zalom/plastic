@@ -81,7 +81,7 @@ class IntentEndOwnerTest < Plastic::TestCase
     cli("intent", "verdict", "1", "revise", "two")
     result = owner_close(REASON, "--owner")
 
-    assert_call result, code: 3, out: "", err: [ROUND_LEFT]
+    assert_call result, code: 3, out: "", err: [ROUND_LEFT, OWNER_LINE.chomp]
     assert_equal ["in_progress", []], [status, closed_by_owner_lines]
   end
 
@@ -90,7 +90,7 @@ class IntentEndOwnerTest < Plastic::TestCase
     put_verdict(1, "accept", LATE)
     result = owner_close(REASON, "--owner")
 
-    assert_call result, code: 3, out: "", err: [ROUND_LEFT]
+    assert_call result, code: 3, out: "", err: [ROUND_LEFT, OWNER_LINE.chomp]
     assert_equal ["in_progress", []], [status, closed_by_owner_lines]
   end
 
@@ -138,6 +138,6 @@ class IntentEndOwnerChecksTest < Plastic::TestCase
 
     assert_call result, code: 3, out: "", err: ["the review rounds of intent 1 are used; the owner decides between closing the intent as done with " \
       "plastic intent end 1 REASON --owner, abandoning it with plastic intent abandon 1, a follow-up intent with plastic intent handover 1 FOLLOW_UP " \
-      "REASON --owner, and one more round with plastic intent grant 1 REASON --owner"]
+      "REASON --owner, and one more round with plastic intent grant 1 REASON --owner", OWNER_LINE.chomp]
   end
 end
