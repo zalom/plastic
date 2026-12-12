@@ -3,6 +3,7 @@
 require_relative "check"
 require_relative "../errors"
 require_relative "../scope"
+require_relative "stores"
 require_relative "../graph"
 require_relative "../graph/knowledge/store_folder"
 require_relative "../graph/knowledge/reports"
@@ -25,10 +26,8 @@ module Plastic
       OPEN = ->(home, slug) { Graph.open(home:, store: slug).databases.fetch(:store) }
       INTENTS = "SELECT intent_id, status FROM intents"
 
-      def self.checks(scope, reports: nil)
-        slugs = [Scope::GLOBAL, *scope.projects.keys].uniq
-        slugs.flat_map { |slug| new(scope.plastic_home, slug, reports).checks }
-      end
+      # The checks of the stores the doctor covers: the one --project names, else the global store and each project store.
+      def self.checks(scope, reports: nil) = Doctor.stores(scope).flat_map { |slug| new(scope.plastic_home, slug, reports).checks }
 
       def initialize(home, slug, reports)
         @home = home
