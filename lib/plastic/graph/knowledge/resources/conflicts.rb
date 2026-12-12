@@ -9,7 +9,8 @@ module Plastic
         # The conflicts among the moves of a repair, read from the store folder `folder`: files with different bytes that
         # would move to one target, and a target on disk that holds other bytes than the file that would move onto it.
         # Each conflict is one line of the refusal. Files with the same bytes that would move to one target are no
-        # conflict: one of them moves and the others merge into it.
+        # conflict: one of them moves and the others merge into it. An empty .gitkeep placeholder is no conflict either: the
+        # repair removes it and never moves it.
         class Conflicts
           ASK = "move all but one of them away, then run plastic intent repair again"
 
@@ -18,7 +19,7 @@ module Plastic
 
           def initialize(folder, moves)
             @folder = folder
-            @moves = moves
+            @moves = moves.reject { |move| move.placeholder?(folder) }
           end
 
           # One line for each conflict, the moves of each target in turn.
