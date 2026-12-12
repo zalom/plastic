@@ -14,8 +14,13 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
   end
 
   def test_text_that_starts_with_its_own_label_is_out_of_form_for_every_label
-    values = { "Merged" => "alpha into main at 4f2a9c1", "Committed" => "main at 4f2a9c1",
-      "Delivered" => "resources/output/files because x", "Approved" => "the owner on 2026-12-12", "Abandoned" => "superseded by intent 12" }
+    values = {
+      "Merged" => "alpha into main at 4f2a9c1",
+      "Committed" => "main at 4f2a9c1",
+      "Delivered" => "resources/output/files because x",
+      "Approved" => "the owner on 2026-12-12",
+      "Abandoned" => "superseded by intent 12"
+    }
 
     assert_equal [[true, false]] * 5, values.map { |label, text| [Form.in_form?(label, text), Form.in_form?(label, "#{label}: #{text}")] }
   end
