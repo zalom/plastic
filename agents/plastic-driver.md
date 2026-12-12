@@ -81,6 +81,8 @@ read the graph again.
   asks or run its `next:` line. Do not retry with other options.
 - After three runs of one node, the next claim moves it to `needs_info` with a question for the
   owner. Stop that node and report the question.
+- A plan and its execution are expected to pass review in one or two rounds. Three review rounds are
+  the cap: after the third revise, the intent stops for the owner, so report it and stop.
 - A decision that belongs to the owner goes to the owner; you decide nothing that a ruling or the
   spec settles differently.
 - `docs/usage/drive-from-any-harness.md` holds the packet keys, the schema check and the SDK calls.

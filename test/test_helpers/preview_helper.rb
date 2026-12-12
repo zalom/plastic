@@ -103,10 +103,14 @@ module Plastic
 
       def seed_intents(home, *titles) = titles.each { |title| call_in(home, "intent", "new", title) }
 
+      # Starts intent 1 of the home, the step before its nodes and reports, in a session of its own.
+      def start_in(home) = plastic("intent", "start", "1", env: { "PLASTIC_HOME" => home, "PLASTIC_SESSION" => "seed" }, table: Plastic::CLI::TABLE)
+
       def seed_nodes(home, *titles)
         folder = Dir.glob(File.join(home, "stores", "global", "store", "1--*")).first
         File.write(File.join(folder, "spec.md"), "# Spec\n\n## Done criteria\n- [ ] [done] it is done\n")
         call_in(home, "store", "sync", "up")
+        start_in(home)
         titles.each { |title| call_in(home, "node", "add", "1", title, "--criterion", "done") }
       end
 

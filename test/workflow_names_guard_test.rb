@@ -110,7 +110,9 @@ module WorkflowNameTable
     code_resolve_node: "Code::Node::Resolve",
     code_park_intent: "Code::Intent::Park",
     code_grant_round: "Code::Intent::Grant",
-    code_hand_over_gap: "Code::Intent::Handover"
+    code_hand_over_gap: "Code::Intent::Handover",
+    code_list_closed_worktrees: "Code::Worktree::Closed",
+    agent_close_worktrees: "Agent::Worktree::Closed"
   }.freeze
 end
 
@@ -137,8 +139,8 @@ class WorkflowNamesTest < Minitest::Test
 
   def file_of(path) = File.join(WORKFLOWS, *path.split("::").map { |segment| Plastic::Inflector.underscore(segment) }) + ".rb"
 
-  def test_the_registry_holds_the_ninety_nine_keys_in_order
-    assert_equal 99, MAPPING.size
+  def test_the_registry_holds_the_hundred_and_one_keys_in_order
+    assert_equal 101, MAPPING.size
     assert_equal MAPPING.keys, registry.keys
   end
 

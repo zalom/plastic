@@ -10,7 +10,7 @@ require_relative "../../../lib/plastic/workflows/code/intent/end/prepare"
 
 # Each agent workflow of intent end is entered by an edge of the chain whose condition leaves a step of the workflow to do, so its done ending cannot be reached.
 class UnreachableEndingsTest < Minitest::Test
-  Facts = Struct.new(:requirements, :judged, :delivery_recorded)
+  Facts = Struct.new(:requirements, :judged, :delivery_recorded, :worktree_path)
 
   FINISH = Plastic::Workflows::Agent::Intent::End
   CHECK_DELIVERY = Plastic::Workflows::Agent::Intent::End::CheckDelivery

@@ -15,12 +15,12 @@ class IntentStartTest < Plastic::TestCase
     assert_equal "in_progress", status_of("1")
   end
 
-  def test_a_future_intent_goes_in_progress
-    clear_intent(status: "future")
+  def test_a_future_intent_goes_in_progress_and_offers_its_spec
+    write_spec(open_intent(status: "future"), CLEAR_SPEC)
 
     result = start("1")
 
-    assert_call result.with(out: next_line(result)), code: 0, err: "", out: "next: plastic intent brief 1"
+    assert_call result.with(out: next_line(result)), code: 0, err: "", out: "next: plastic intent spec 1"
     assert_equal "in_progress", status_of("1")
   end
 

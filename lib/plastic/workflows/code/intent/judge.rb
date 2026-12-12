@@ -8,7 +8,7 @@ module Plastic
   module Workflows
     module Code
       module Intent
-        # Reads the intent and its judge rounds: a missing or closed intent fails, both rounds used is the owner's step.
+        # Reads the intent and its judge rounds: a missing or closed intent fails, and used review rounds are the owner's step.
         class Judge < CodeWorkflow
           summary "Checks that the intent can take a verdict."
           extend ReviewRound
