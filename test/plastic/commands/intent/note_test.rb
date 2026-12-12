@@ -399,6 +399,26 @@ class IntentNoteReadBackTest < Plastic::TestCase
     assert_equal [1, "", "plastic: the note is one line; it holds a line break\n", OUTCOME], [result.code, result.out, result.err, body]
   end
 
+  def test_a_label_word_in_marks_after_a_comma_or_after_a_unicode_space_fails_and_leaves_the_outcome
+    with_outcome
+    texts = ["_Approved_ by the owner on 2026-12-12", "`Approved` by the owner on 2026-12-12", "\"Approved\" by the owner on 2026-12-12",
+      "Approved, by the owner on 2026-12-12", "Approved.—the owner on 2026-12-12", " Approved by the owner on 2026-12-12",
+      " Approved by the owner on 2026-12-12", "　Approved by the owner on 2026-12-12"]
+
+    results = texts.map { |text| call("1", text, "--kind", "Approved") }
+
+    assert_equal [[1, "", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"]] * 8, results.map { |result| [result.code, result.out, result.err] }
+    assert_equal OUTCOME, body
+  end
+
+  def test_a_name_that_only_starts_with_the_label_word_is_written
+    with_outcome
+
+    result = call("1", "merged-fix into main at 4f2a9c1", "--kind", "Merged")
+
+    assert_equal [0, true], [result.code, body.include?("- Merged: merged-fix into main at 4f2a9c1\n")]
+  end
+
   private
 
   # The label word with a hyphen, an en dash or an em dash right after it, then the rest of a text in form, and

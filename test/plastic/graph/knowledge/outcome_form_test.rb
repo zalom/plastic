@@ -101,6 +101,34 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
       "plastic intent note 5 '<link or number>' --kind 'Pull request'"], [Form.note_commands("Abandoned", 5), Form.note_commands("Pull request", 5)]
   end
 
+  def test_the_label_word_followed_by_any_character_that_does_not_continue_a_name_is_out_of_form
+    texts = { "Merged" => "into main at 4f2a9c1", "Committed" => "at 4f2a9c1", "Delivered" => "resources/output/files because x",
+              "Approved" => "by the owner on 2026-12-12", "Abandoned" => "superseded by intent 12" }
+    endings = ["_ ", "` ", "\" ", "’ ", ", ", ". ", "; ", "–", "—", "- ", ": "]
+
+    assert_equal [[false] * endings.size] * 5, texts.map { |label, text| endings.map { |ending| Form.in_form?(label, "#{label}#{ending}#{text}") } }
+  end
+
+  def test_the_label_word_wrapped_in_marks_is_out_of_form
+    wrapped = ["_Merged_ into main at 4f2a9c1", "`Merged` into main at 4f2a9c1", "\"Merged\" into main at 4f2a9c1", "*_Merged_* into main at 4f2a9c1"]
+
+    assert_equal [false] * 4, wrapped.map { |value| Form.in_form?("Merged", value) }
+  end
+
+  def test_the_label_word_after_any_leading_unicode_white_space_is_out_of_form
+    spaces = [" ", " ", "　", " ", "   "]
+
+    assert_equal [false] * 5, spaces.map { |space| Form.in_form?("Approved", "#{space}Approved by the owner on 2026-12-12") }
+  end
+
+  def test_a_name_that_only_starts_with_the_label_word_stays_in_form
+    values = [["Merged", "merged-fix into main at 4f2a9c1"], ["Merged", "merged_code_paths into main at 4f2a9c1"],
+      ["Merged", "merged.v2 into main at 4f2a9c1"], ["Merged", "mergedfix into main at 4f2a9c1"], ["Committed", "committed/v2 at 4f2a9c1"],
+      ["Merged", "`merged-fix` into main at 4f2a9c1"], ["Approved", "Merged code paths on 2026-12-12"]]
+
+    assert_equal [true] * 7, values.map { |label, text| Form.in_form?(label, text) }
+  end
+
   def test_the_path_of_delivered_files_is_read_without_its_code_marks
     assert_equal ["resources/output/files", "resources/output/files/a.pdf"],
       [Form.delivered_path("`resources/output/files` because x"), Form.delivered_path("resources/output/files/a.pdf because x")]
