@@ -13,7 +13,7 @@ require_relative "../../../../lib/plastic/commands/edge/add"
 class NodeClaimCaseTest < Plastic::TestCase
   def chained
     alpha_specified(TWO_CRITERIA)
-    ran("intent approve 1", "intent start 1", "node add 1 Build --criterion tests-pass", "node add 1 Test --criterion suite-green", "edge add 1 n2 n1")
+    ran("intent start 1", "intent approve 1", "node add 1 Build --criterion tests-pass", "node add 1 Test --criterion suite-green", "edge add 1 n2 n1")
   end
 
   def test_claiming_a_ready_node_prints_it_with_its_criterion_and_offers_done

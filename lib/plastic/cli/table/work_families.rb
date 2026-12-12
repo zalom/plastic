@@ -2,7 +2,7 @@
 
 module Plastic
   class CLI
-    # The families of the work graph and the hooks: the commands that start with node, edge, graph or hook.
+    # The families of the work graph and the hooks: the commands that start with node, edge, graph, worktree, chat or hook.
     # The table in table.rb adds them to the other families, in this order.
     WORK_FAMILIES = {
       "node" => {
@@ -26,7 +26,10 @@ module Plastic
         "graph lapsed" => ["Commands::Graph::Lapsed", "List the agent deliveries whose claims lapsed and the command that restarts each"],
         "graph ready" => ["Commands::Graph::Ready", "List the nodes ready to claim"],
         "graph resume" => ["Commands::Graph::Resume", "Say where each named store's work stopped and what runs next"],
-        "graph show" => ["Commands::Graph::Show", "Print every node, with the node it was found in, and every need of an intent"]
+        "graph show" => ["Commands::Graph::Show", "Print every node of an intent, with its findings and the node it was found in, and every need"]
+      },
+      "worktree" => {
+        "worktree closed" => ["Commands::Worktree::Closed", "List the worktrees that done or abandoned intents left, with the steps that close each"]
       },
       "chat" => {
         "chat list" => ["Commands::Chat::List", "List the recorded chat messages of every store in time order, from a day on with --since"]

@@ -11,10 +11,12 @@ class CommandOptionTest < Plastic::TestCase
   def parse(option, argv)
     values = { tag: option.default }
     parser = OptionParser.new
-    option.add_to(parser, values)
+    option.add_to(parser, values, {})
     parser.parse(argv)
     values[:tag]
   end
+
+  def flag = Plastic::CLI::Command::Option.new(name: :tag, switch: "--tag", text: "a flag", default: false, repeatable: false, required: false)
 
   def test_the_usage_brackets_an_optional_switch_only
     assert_equal ["[--tag TAG]", "--tag TAG"], [option.usage, option(required: true).usage]
@@ -26,8 +28,24 @@ class CommandOptionTest < Plastic::TestCase
     assert_equal %w[a b], [parse(spelled, %w[-t a]), parse(spelled, %w[--tag b])]
   end
 
-  def test_a_switch_given_twice_keeps_the_last_value
-    assert_equal "b", parse(option, %w[--tag a --tag b])
+  def test_a_switch_given_a_second_value_is_a_usage_error_that_names_both_values
+    error = assert_raises(Plastic::Usage) { parse(option, %w[--tag a --tag b]) }
+
+    assert_equal '--tag takes one value, and this call gives two: "a" and "b"; give it once, or run the command once for each value', error.message
+  end
+
+  def test_a_short_and_a_long_form_given_two_values_are_a_usage_error
+    spelled = Plastic::CLI::Command::Option.new(name: :tag, switch: "-t, --tag TAG", text: "a tag", default: nil, repeatable: false, required: false)
+
+    assert_raises(Plastic::Usage) { parse(spelled, %w[-t a --tag b]) }
+  end
+
+  def test_a_switch_given_the_same_value_twice_keeps_it
+    assert_equal "a", parse(option, %w[--tag a --tag a])
+  end
+
+  def test_a_flag_given_twice_is_set
+    assert parse(flag, %w[--tag --tag])
   end
 
   def test_a_repeatable_switch_keeps_every_value

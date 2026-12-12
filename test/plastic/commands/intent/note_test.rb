@@ -298,6 +298,53 @@ class IntentNoteVerificationTest < Plastic::TestCase
   end
 end
 
+class IntentNoteReviewStopTest < Plastic::TestCase
+  include LifecycleHelper
+
+  MERGED = "plastic/1 into main at abc1234"
+  STOP = "because: the outcome holds the note, and intent 1 waits on the owner because the review rounds of intent 1 are used; the owner decides between " \
+    "closing the intent as done with plastic intent end 1 REASON --owner, abandoning it with plastic intent abandon 1, a follow-up intent with " \
+    "plastic intent handover 1 FOLLOW_UP REASON --owner, and one more round with plastic intent grant 1 REASON --owner"
+
+  def setup
+    super
+    specified(records: "")
+    delivered_nodes
+  end
+
+  def merged = cli("intent", "note", "1", MERGED, "--kind", "Merged")
+
+  def test_a_delivery_note_on_an_intent_stopped_for_the_owner_names_the_stop_and_its_commands
+    rounds_used
+    result = merged
+
+    assert_call result, code: 0, out: [STOP], err: ""
+    refute_match(/^next:/, result.out)
+  end
+
+  def test_the_delivery_note_on_a_stopped_intent_is_written
+    rounds_used
+    merged
+
+    assert_includes retrieval.fetch("1", "outcome.md").body, "- Merged: #{MERGED}\n"
+  end
+
+  def test_a_delivery_note_with_a_round_left_offers_next
+    cli("intent", "verdict", "1", "revise", "one")
+    cli("intent", "verdict", "1", "revise", "two")
+
+    assert_call merged, code: 0, out: ["next: plastic next", "because: the outcome holds the note"], err: ""
+  end
+
+  def test_a_delivery_note_after_a_handover_offers_next
+    rounds_used
+    open_intent("Follow up")
+    cli("intent", "handover", "1", "2", "Intent 2 carries the gap", "--owner")
+
+    assert_match(/^next: plastic next/, merged.out)
+  end
+end
+
 # A Verification note read as outcome.md reads it: a text that opens with its label word, in asterisks or not, and a
 # text with a line break fail and write nothing.
 class IntentNoteReadBackTest < Plastic::TestCase
