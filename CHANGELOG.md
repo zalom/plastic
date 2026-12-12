@@ -6,6 +6,7 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 ## Unreleased
 
 - The release rules follow the trunk-based flow the owner ruled on 29 November 2026: `main` is the trunk and holds the installed code, experimental work on `alpha` reaches `main` behind a config switch that is off by default, `main` is merged into `alpha` after each change, and `beta` is a pre-release of `main` that the owner cuts. Plastic ships only what is useful to every user, so a fix for the data of one store runs once from a source checkout and never merges into a release branch. `docs/release-lines.md` gives the steps.
+- An untouched spec template, which an older `plastic intent new` wrote into every new intent, reads as a spec not yet written. `plastic intent brief` prints the intent's title as its goal, no criterion and the line `spec: none yet`, and `intent show`, `intent start`, `intent approve` and the judge find no done criterion in it. Before, they read its placeholder lines `- ...` and `- [ ] ...` as a goal and a done criterion. The template is told by its marker in the first three lines and by holding only the lines the template writes; a spec with one written line reads as before.
 
 ## 3.0.0
 
