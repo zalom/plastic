@@ -38,6 +38,23 @@ class ShellScriptTest < Minitest::Test
     assert_equal ["A"], script(%w[sh], stdin: "A").texts
   end
 
+  def test_the_words_after_a_shell_script_are_its_positional_parameters
+    assert_equal({ "0" => ["_"], "1" => ["a"], "2" => ["b"], "@" => %w[a b], "*" => %w[a b] }, script(%w[sh -c A _ a b]).positional)
+    assert_empty script(%w[sh -c A]).positional
+  end
+
+  def test_eval_runs_its_words_in_the_shell_itself
+    assert_equal ["echo x > a"], script(["eval", "echo", "x", ">", "a"]).texts
+    assert_predicate script(%w[eval A]), :current?
+    refute_predicate script(%w[sh -c A]), :current?
+  end
+
+  def test_source_runs_its_standard_input_in_the_shell_itself_but_not_a_file
+    assert_equal ["A\n"], script(%w[. /dev/stdin], redirects: [["<<<", "A", "A\n"]]).texts
+    assert_predicate script(%w[source /dev/stdin]), :current?
+    assert_empty script(%w[source env.sh], stdin: "A").texts
+  end
+
   def test_awk_runs_its_first_argument_unless_it_reads_a_program_file
     assert_equal ["{print}"], script(["awk", "--posix", "-F", ",", "-v", "x=1", "{print}", "data.csv"]).texts
     assert_empty script(%w[awk -f prog.awk data.csv]).texts

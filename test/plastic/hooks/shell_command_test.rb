@@ -21,7 +21,7 @@ class ShellCommandTest < Minitest::Test
   end
 
   def test_a_command_that_changes_files_writes_each_argument
-    %w[rm rmdir mv touch mkdir truncate unlink tee vi vim nvim nano emacs ed ex].each do |verb|
+    %w[rm rmdir mv touch mkdir truncate unlink ln tee vi vim nvim nano emacs ed ex].each do |verb|
       assert_equal %w[a b], written("#{verb} -f a b"), verb
     end
   end
@@ -32,7 +32,6 @@ class ShellCommandTest < Minitest::Test
 
   def test_a_copy_writes_its_last_argument_and_a_mode_change_skips_its_mode
     assert_equal %w[b], written("cp -r a b")
-    assert_equal %w[b], written("ln -s a b")
     assert_equal %w[a], written("chmod 755 a")
   end
 
@@ -81,5 +80,17 @@ class ShellCommandTest < Minitest::Test
   def test_the_output_is_a_here_document_body_or_the_arguments
     assert_equal "puts 1\n", command("cat", [["<<", "EOF", "puts 1\n"]]).output
     assert_equal "a b", command("echo -n a b").output
+  end
+
+  def test_the_output_of_printf_fills_its_format_once_for_each_round_of_values
+    printf = Plastic::Hooks::ShellCommand.new(["printf", "%s %s\\n", "rm", "a", "rm", "b"])
+
+    assert_equal "rm a\nrm b\n", printf.output
+    assert_equal "x", command("printf x").output
+  end
+
+  def test_the_environment_is_the_assignments_before_the_command
+    assert_equal({ "F" => ["/a"], "G" => ["b"] }, command("F=/a env G=b ruby -e x").environment)
+    assert_empty command("ruby -e F=/a").environment
   end
 end

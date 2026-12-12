@@ -11,7 +11,9 @@ class GuardVerdictShellTest < Plastic::TestCase
 
   WRITE_FORMS = ["vim FILE", "nano FILE", "ruby -i -pe 'sub(1, 2)' FILE", "perl -pi -e 's/a/b/' FILE", "echo x &> FILE",
     "sh -c 'rm FILE'", "printf 'rm FILE' | sh", "python3 - <<'PY'\nopen(\"FILE\", \"w\")\nPY",
-    "awk '{print > \"FILE\"}' /dev/null"].freeze
+    "awk '{print > \"FILE\"}' /dev/null", "sh -c 'rm \"$1\"' _ FILE", "printf '%s\\n' 'rm FILE' | sh", "eval \"echo x > FILE\"",
+    "cat <<EOF\n$(rm FILE)\nEOF", "echo ${NOPE:-$(rm FILE)}", "echo $(( $(rm FILE; echo 1) + 1 ))",
+    "F=FILE ruby -e 'File.write(ENV[\"F\"], 1)'", "ln -sfn FILE /tmp/guard-link"].freeze
 
   def setup
     super
@@ -35,7 +37,7 @@ class GuardVerdictShellTest < Plastic::TestCase
 
     ["cd #{folder} && echo x > spec.md", "cd '#{folder}'; rm -f spec.md", "cd #{File.dirname(folder)} && touch #{File.basename(folder)}/spec.md",
       "cd /tmp && cd #{folder} && sed -i '' 's/a/b/' outcome.md", "(cd #{folder} && echo x >| spec.md)",
-      "cd #{folder} && ruby -e 'File.write(\"spec.md\", 1)'"].each do |command|
+      "cd #{folder} && ruby -e 'File.write(\"spec.md\", 1)'", "cd #{folder} && ruby -e 'File.write(%q(spec.md), 1)'"].each do |command|
       refute_nil shell(command), command
     end
   end
@@ -77,7 +79,8 @@ class GuardVerdictShellTest < Plastic::TestCase
 
     ["cd #{store_path("store")} && ls", "cd #{folder} && ls && cat spec.md", "cd #{folder} && grep -n Goal spec.md | head -3",
       "cd #{folder} && sed -n 1,5p spec.md", "sqlite3 -readonly #{store_path("work_graph.db")} 'select 1'",
-      "cd #{folder} && ruby -e 'puts File.read(\"spec.md\")'", "python3 -c 'print(open(\"#{folder}spec.md\").read())'",
+      "cd #{folder} && ruby -e 'puts File.read(\"spec.md\")'", "cd #{folder} && ruby -e 'puts File.read(%q(spec.md))'",
+      "python3 -c 'print(open(\"#{folder}spec.md\").read())'",
       "node -e 'console.log(require(\"fs\").readFileSync(\"#{folder}spec.md\", \"utf8\"))'",
       "cat <<'EOF' > #{folder}resources/tmp/n.md\necho x > #{folder}spec.md\nEOF"].each do |command|
       assert_nil shell(command), command

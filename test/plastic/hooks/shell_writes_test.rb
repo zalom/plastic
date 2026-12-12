@@ -70,4 +70,52 @@ class ShellWritesTest < Minitest::Test
     assert_equal ["a.md"], paths("(cd /s && cat a.md); rm a.md")
     assert_equal ["/s/a.md"], paths("(cd /s && rm a.md); cat a.md")
   end
+
+  def test_a_script_given_to_a_shell_reads_the_words_after_it_as_its_arguments
+    assert_equal ["/s/spec.md"], paths(%(sh -c 'rm "$1"' _ /s/spec.md))
+    assert_equal ["/s/a.md", "/s/b.md"], paths(%(bash -c 'rm "$@"' _ /s/a.md /s/b.md))
+    assert_empty paths(%(sh -c 'cat "$1"' _ /s/spec.md))
+  end
+
+  def test_the_text_printf_pipes_into_a_shell_is_read_as_shell
+    assert_equal ["/s/spec.md"], paths(%(printf '%s\\n' 'rm /s/spec.md' | sh))
+    assert_empty paths(%(printf '%s\\n' 'cat /s/spec.md' | sh))
+  end
+
+  def test_eval_reads_its_words_as_commands_of_the_shell_itself
+    assert_equal ["/s/spec.md"], paths(%(eval "echo x > /s/spec.md"))
+    assert_equal ["/s/spec.md"], paths("eval cd /s; rm spec.md")
+    assert_empty paths(%(eval "cat /s/spec.md"))
+  end
+
+  def test_source_reads_its_standard_input_as_commands
+    assert_equal ["/s/spec.md"], paths(%(. /dev/stdin <<< "rm /s/spec.md"))
+    assert_empty paths(%(source /dev/stdin <<< "cat /s/spec.md"))
+  end
+
+  def test_a_command_substitution_in_an_unquoted_here_document_body_is_read
+    assert_equal ["/s/a.md", "/s/b.md"], paths("cat <<EOF\n$(rm /s/a.md)\n`rm /s/b.md`\nEOF")
+    assert_empty paths("cat <<'EOF'\n$(rm /s/a.md)\n`rm /s/b.md`\nEOF")
+  end
+
+  def test_a_command_substitution_in_a_parameter_or_an_arithmetic_expansion_is_read
+    assert_equal ["/s/a.md", "/s/b.md"], paths("echo ${NOPE:-$(rm /s/a.md)} $(( $(rm /s/b.md; echo 1) + 1 ))")
+    assert_empty paths("echo ${NOPE:-$(cat /s/a.md)} $(( $(cat /s/b.md) + 1 ))")
+  end
+
+  def test_a_writing_script_writes_the_variables_it_names
+    assert_equal ["/s/spec.md"], paths(%(F=/s/spec.md ruby -e 'File.write(ENV["F"], 1)'))
+    assert_equal ["/s/spec.md"], paths(%(export F=/s/spec.md; ruby -e 'File.write(ENV["F"], 1)'))
+    assert_empty paths(%(F=/s/spec.md ruby -e 'puts File.read(ENV["F"])'))
+  end
+
+  def test_a_writing_script_after_a_cd_writes_its_relative_paths_in_that_folder
+    assert_equal ["/s/spec.md"], paths("cd /s && ruby -e 'File.write(%q(spec.md), 1)'")
+    assert_empty paths("cd /s && ruby -e 'puts File.read(%q(spec.md))'")
+  end
+
+  def test_a_link_writes_the_path_it_links_to_as_well
+    assert_equal ["/s", "/tmp/l"], paths("ln -sfn /s /tmp/l; cat /tmp/l/spec.md")
+    assert_empty paths("ls -l /s /tmp/l")
+  end
 end

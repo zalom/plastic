@@ -71,8 +71,20 @@ class ShellLexerTest < Minitest::Test
     assert_equal ["tee spec.md"], tokens("echo x > >(tee spec.md)").last.inner
   end
 
-  def test_an_arithmetic_expansion_holds_no_command
+  def test_an_arithmetic_expansion_keeps_only_its_command_substitutions
     assert_equal [[], []], tokens("echo $((1 > 2))").map(&:inner)
+    assert_equal ["rm a; echo 1"], tokens("echo $(( $(rm a; echo 1) + 1 ))").last.inner
+  end
+
+  def test_a_parameter_expansion_keeps_its_command_substitutions
+    assert_equal ["rm a"], tokens("echo ${X:-$(rm a)}").last.inner
+    assert_equal "${X:-$()}", tokens("echo ${X:-$(rm a)}").last.text
+    assert_empty tokens("echo ${X:-a}").last.inner
+  end
+
+  def test_an_unquoted_here_document_body_keeps_its_command_substitutions
+    assert_equal ["rm a", "rm b"], redirects("cat <<EOF\n$(rm a)\n`rm b`\nEOF").first.inner
+    assert_empty redirects("cat <<'EOF'\n$(rm a)\n`rm b`\nEOF").first.inner
   end
 
   def test_a_comment_ends_the_line_but_a_hash_inside_a_word_does_not

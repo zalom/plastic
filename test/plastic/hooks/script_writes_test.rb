@@ -40,6 +40,11 @@ class ScriptWritesTest < Minitest::Test
       words(%(File.write("/s/a.md", "x"); system("rm b.md"); open(F, ">/s/c.md"); File.write('~/d.md', "w"); x = "$D/e.md"))
   end
 
+  def test_the_words_of_a_percent_literal_are_paths_too
+    assert_equal ["spec.md", "/s/a.md", "b.md"], words("File.write(%q(spec.md), 1); FileUtils.rm(%w[/s/a.md b.md])")
+    assert_empty words("puts %q(hello); x = %i[a b]")
+  end
+
   def test_a_word_that_names_no_path_is_left_out
     assert_empty words(%(File.open(name, "w") { |f| f.write("hello") }; x = a/b))
   end
