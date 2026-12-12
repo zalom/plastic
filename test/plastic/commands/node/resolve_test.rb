@@ -47,6 +47,6 @@ class NodeResolveTest < Plastic::TestCase
   def test_resolving_a_claimed_node_is_refused
     result = cli("node", "resolve", "1", "n1", "go left")
 
-    assert_call result, code: 3, err: "plastic: refused, node n1 is claimed; it cannot move to open\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n"
+    assert_call result, code: 3, err: "plastic: refused, node n1 is claimed; it cannot move to open\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
   end
 end

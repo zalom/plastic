@@ -30,6 +30,7 @@ class NodeImpedeTest < Plastic::TestCase
   def test_impeding_an_open_node_is_refused
     result = cli("node", "impede", "1", "n1", "no access")
 
-    assert_call result, code: 3, err: "plastic: refused, node n1 is open; it cannot move to impeded\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n"
+    assert_call result, code: 3, err: "plastic: refused, node n1 is open; it cannot move to impeded\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n",
+      out: "next: plastic node claim 1 n1 --agent NAME\nbecause: node n1 is open, and only a claimed node moves to impeded\n"
   end
 end

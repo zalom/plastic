@@ -100,6 +100,22 @@ Plastic uses trunk-based development. `main` is the trunk: it holds the code tha
 - Clean up when done: remove the worktree after the branch is merged. Never leave an orphaned
   worktree, and run `git worktree prune` if you hit a stale reference.
 
+### Docker and background tasks
+
+The owner set these limits on 12 December 2026. They hold for one session and the helpers it
+starts. Containers and tasks of other sessions do not count.
+
+- One session starts at most 4 Docker containers at once. A new container waits until one of
+  the session's containers finishes. A running container is never stopped to make room.
+- One session runs at most 4 background tasks at once: helper agents, judge agents and
+  background shell commands together. Running tasks run to the end, and new work waits until
+  fewer than 4 run. A helper starts no agents of its own.
+- When an agent runs the steps of `.github/workflows/test.yml` on Linux in a Docker container,
+  it names the container `plastic-<intent>-ci-<step>`: `plastic`, then the intent number, then
+  what runs inside. `plastic-578-ci-all` runs every step. `plastic-578-ci-suite`,
+  `plastic-578-ci-e2e`, `plastic-578-ci-gate`, `plastic-578-ci-shellcheck`, `plastic-578-ci-home`
+  and `plastic-578-ci-package` each run one step. One intent has one Linux test run at a time.
+
 ### Commits and releases
 
 

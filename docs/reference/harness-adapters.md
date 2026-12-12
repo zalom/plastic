@@ -185,3 +185,25 @@ write `~/.codex/config.toml`.
 
 Hermes gets the agents and its version record, and no hooks and no instruction section, so
 Plastic records nothing of a Hermes session.
+
+## The quota cache of the status line
+
+When the Claude Code payload carries a subscription meter, the status line writes the reading to
+`~/.plastic/.cache/rate-limits.json`, so a watcher can read the quota without a status line of
+its own. A session with no meter, such as one on an API key, leaves the file as it is. Every
+session on the machine writes this one file, and each render replaces the whole file in one move.
+
+| Field | What it holds |
+| ----- | ------------- |
+| `five_hour` | The used part of the five-hour window, as a whole percent |
+| `seven_day` | The used part of the weekly window, as a whole percent |
+| `resets_at` | When the five-hour window resets, as the payload gives it, written as a string: Claude Code gives seconds since 1970 |
+| `seven_day_resets_at` | When the weekly window resets, in the same form |
+| `session` | The id of the session that wrote the reading |
+| `harness` | The harness that wrote it: `claude-code` |
+| `at` | When the reading was written, in UTC |
+
+A value the payload lacks is `null`, and the reading is still written. A watcher that acts on a
+reading checks both: a `null` meter is no reading of that window, and a `session` other than its
+own is another session's reading. A file written by an older Plastic has no `session`, `harness`
+or `seven_day_resets_at`. Its numbers keep their meaning, and its writer is unknown.
