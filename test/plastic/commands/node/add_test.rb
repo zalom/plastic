@@ -30,6 +30,16 @@ class NodeAddTest < Plastic::TestCase
     assert_empty nodes
   end
 
+  def test_a_second_criterion_exits_2_naming_both_keys_and_writes_no_node
+    specified({ KEY => CRITERION, "other" => "Another" })
+
+    result = call("1", "do the thing", "--criterion", KEY, "--criterion", "other")
+
+    assert_call result, code: 2, err: [%(plastic: --criterion takes one value, and this call gives two: "#{KEY}" and "other"),
+      "plastic node add ID TITLE --criterion KEY"]
+    assert_empty nodes
+  end
+
   def test_a_known_key_writes_the_node_with_the_key
     specified
 
