@@ -234,6 +234,12 @@ passages, and prints `search index NAME: rebuilt`. A store whose evidence is gon
 the `plastic store backup list --project NAME` repair. The start hook never rebuilds. `--harness NAME` checks a named harness instead of the one the session row
 records. When nothing names a harness, the doctor exits 2 and lists the registered harnesses.
 
+The store checks are the databases of a store, its AGENTS.md and CLAUDE.md, its backups, its search
+index and its folder layout. With `--project SLUG`, the doctor runs them on the store of that project
+only, so a finding in another store does not fail it. Without `--project`, it runs them on the global
+store and on every registered project's store. The checks of the installation and of the harness run
+in both cases.
+
 The doctor also gives one `layout NAME ID--SLUG:` row for each intent folder that breaks the layout,
 and says what is wrong there: the files outside the layout, the retired files and an old
 `revisions.md`. The retired entries of the store folder, such as `.sessions/`, get one
