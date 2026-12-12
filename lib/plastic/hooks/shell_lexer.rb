@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "strscan"
+require_relative "shell_pieces"
 
 module Plastic
   module Hooks
@@ -9,48 +10,46 @@ module Plastic
     # comment ends the line, and a here-document body is kept on its redirection rather than read as commands. A
     # command substitution, $(...) or `...`, stands in its word as $() and its text is kept, so the caller can read it
     # as a command of its own. So is one inside ${...}, inside $((...)) and in the body of a here-document whose
-    # delimiter is not quoted, since the shell runs those too.
+    # delimiter is not quoted, since the shell runs those too. ShellPieces reads the pieces of each word.
     class ShellLexer
-      # A word with its quotes removed, and the texts of the command substitutions it holds.
-      Word = Data.define(:text, :inner)
+      include ShellPieces
+
       # A redirection: its operator without the descriptor number, the word it names, the text a here-document or a
-      # here-string gives the command, and the texts of the command substitutions its word and its body hold.
-      Redirect = Data.define(:op, :target, :body, :inner)
+      # here-string gives the command, the texts of the command substitutions its word and its body hold, and the
+      # texts of those whose output stands in the body as $(), in order.
+      Redirect = Data.define(:op, :target, :body, :inner, :substituted)
 
       OPERATOR = /&&|\|\||;;|\|&|[;|&\n()]/
       REDIRECT = /\d*(<<<|<<-|<<|<>|<&|>&|>>|>\||&>>|&>|<|>)/
       SKIPPED = /(?:[ \t]|\\\n)+|#[^\n]*/
       STOP = /[ \t\n;&|()<>]/
-      PIECES = {
-        /'([^']*)'?/ => :captured, /\$'((?:\\.|[^'\\])*)'?/m => :ansi, /"/ => :quoted, /\$\(\(/ => :arithmetic,
-        /\$\(|`/ => :substitution, /\$\{/ => :parameter, /\\(.)/m => :escaped,
-        /[^ \t\n;&|()<>'"`\\$]+|[$\\]/ => :matched
-      }.freeze
-      QUOTED = {
-        /\\(["\\$`\n])/ => :escaped, /\$\(\(/ => :arithmetic, /\$\(|`/ => :substitution, /\$\{/ => :parameter,
-        /[^"\\$`]+|[\\$]/ => :matched
-      }.freeze
-      # The inside of ${...}: a quote, an escape, a nested expansion, or any other text up to the brace that ends it.
-      PARAMETER = {
-        /\\(.)/m => :escaped, /'([^']*)'?/ => :captured, /"/ => :quoted, /\$\(\(/ => :arithmetic,
-        /\$\(|`/ => :substitution, /\$\{/ => :parameter, /[^}\\'"$`]+|\$/ => :matched
-      }.freeze
-      # A text the shell expands but does not split into words: the body of a here-document or the inside of $((...)).
-      EXPANDED = {
-        /\\([\\$`])/ => :escaped, /\$\(\(/ => :arithmetic, /\$\(|`/ => :substitution, /\$\{/ => :parameter,
-        /[^\\$`]+|[\\$]/ => :matched
-      }.freeze
       # A here-document delimiter with a quote or an escape in it, whose body the shell does not expand.
       LITERAL = /[^ \t\n;&|()<>]*['"\\]/
-      PARTS = /'[^']*'?|"(?:\\.|[^"\\])*"?|\\.|[()]|[^'"\\()]+/m
+      # Where the delimiter line of a here-document ends: at the end of its line, and inside $(...) also before the
+      # parenthesis that closes it, as bash reads it.
+      LINE_END = /\n|\z/
+      NESTED_END = /\n|\z|(?=\))/
+      DEPTH = { "(" => 1, ")" => -1 }.freeze
+      # What stands for a process substitution, <(...) or >(...), which is a word of its own or the target of a
+      # redirection, and how one starts.
+      PROCESS = "$<(#{MARK})".freeze
+      PROCESS_START = /[<>]\(/
 
       def self.tokens(line) = new(line).tokens
 
-      # The texts of the command substitutions in a text the shell expands but does not split into words.
-      def self.substitutions(text) = new(text).substitutions
+      # A text the shell expands but does not split into words, such as the body of a here-document, as one Word.
+      def self.expanded(text) = new(text).expanded
 
-      def initialize(line)
-        @scanner = StringScanner.new(line.to_s)
+      # The texts of the command substitutions in a text the shell expands but does not split into words.
+      def self.substitutions(text) = expanded(text).inner
+
+      # Reads `scanner` as commands up to the parenthesis that closes an open one, and gives where that parenthesis
+      # starts, or the end of the text when none closes it.
+      def self.closing(scanner) = new(nil, scanner, ends: NESTED_END).closing
+
+      def initialize(line, scanner = StringScanner.new(line.to_s), ends: LINE_END)
+        @scanner = scanner
+        @ends = ends
         @tokens = []
         @pending = []
       end
@@ -62,14 +61,24 @@ module Plastic
         @tokens
       end
 
-      # The texts of the command substitutions in the whole line, read as one expanded text.
-      def substitutions = pieces(EXPANDED) { false }.inner
+      def expanded = pieces(EXPANDED) { false }
+
+      def closing
+        depth = 1
+        until @scanner.eos?
+          count = @tokens.size
+          token
+          depth += DEPTH.fetch(@tokens.last, 0) if @tokens.size > count
+          return @scanner.pos - 1 if depth.zero?
+        end
+        @scanner.pos
+      end
 
       private
 
       def token
         return if @scanner.skip(SKIPPED)
-        return @tokens << Word.new(text: "$()", inner: [balanced]) if @scanner.skip(/[<>]\(/)
+        return @tokens << process if @scanner.skip(PROCESS_START)
         return redirect(@scanner[1]) if @scanner.scan(REDIRECT)
 
         operator = @scanner.scan(OPERATOR)
@@ -82,8 +91,14 @@ module Plastic
       def redirect(op)
         @scanner.skip(/[ \t]*/)
         @pending << [@tokens.size, !@scanner.check(LITERAL)] if %w[<< <<-].include?(op)
-        target = word unless @scanner.check(/[\n;&|()<>]|\z/)
-        @tokens << Redirect.new(op:, target:, body: ("#{target&.text}\n" if op == "<<<"), inner: Array(target&.inner))
+        target = @scanner.skip(PROCESS_START) ? process : (word unless @scanner.check(/[\n;&|()<>]|\z/))
+        @tokens << ((op == "<<<") ? here_string(target) : Redirect.new(op:, target:, body: nil, inner: Array(target&.inner), substituted: []))
+      end
+
+      # A here-string, whose body is its word with a newline after it.
+      def here_string(target)
+        inner = Array(target&.inner)
+        Redirect.new(op: "<<<", target:, body: "#{target&.text}\n", inner:, substituted: Array(target&.substituted))
       end
 
       # The bodies of the here-documents the line opened, read from the lines after it.
@@ -92,80 +107,26 @@ module Plastic
         @pending.clear
       end
 
-      # A here-document with its body, and the command substitutions of the body when the shell expands it.
+      # A here-document with its body, expanded with its command substitutions when the shell expands it.
       def here_document(heredoc, expanded)
         text = body(heredoc)
-        heredoc.with(body: text, inner: heredoc.inner + (expanded ? self.class.substitutions(text) : []))
+        return heredoc.with(body: text) unless expanded
+
+        word = self.class.expanded(text)
+        heredoc.with(body: word.text, inner: heredoc.inner + word.inner, substituted: word.substituted)
       end
 
       def body(heredoc)
         tabs = (heredoc.op == "<<-") ? "\\t*" : ""
-        text = @scanner.scan_until(/^#{tabs}#{Regexp.escape(heredoc.target&.text.to_s)}[ \t]*(?:\n|\z)/)
+        text = @scanner.scan_until(/^#{tabs}#{Regexp.escape(heredoc.target&.text.to_s)}[ \t]*(?:#{@ends})/)
         return text.delete_suffix(@scanner.matched) if text
 
         @scanner.rest.tap { @scanner.terminate }
       end
 
-      def word = pieces(PIECES) { @scanner.check(STOP) }
+      def word = pieces(PIECES, splitting: true) { @scanner.check(STOP) }
 
-      # A Word of the pieces read up to the end of the text, or up to where the block says the word ends.
-      def pieces(kinds)
-        @text = +""
-        @inner = []
-        piece(kinds) until @scanner.eos? || yield
-        Word.new(text: @text, inner: @inner)
-      end
-
-      def piece(kinds) = send(kinds.find { |pattern, _| @scanner.scan(pattern) }.last)
-
-      def captured = @text << @scanner[1]
-
-      # An escaped character as itself; an escaped newline joins two lines.
-      def escaped = @text << @scanner[1].delete("\n")
-
-      def ansi = @text << @scanner[1].gsub(/\\(.)/m, '\1')
-
-      def matched = @text << @scanner.matched
-
-      def quoted
-        piece(QUOTED) until @scanner.eos? || @scanner.skip(/"/)
-      end
-
-      def arithmetic
-        @inner.concat(self.class.substitutions(balanced.tap { @scanner.skip(/\)/) }))
-        @text << "$()"
-      end
-
-      # A parameter expansion, ${...}, kept in the word as it is written, with the command substitutions inside it.
-      def parameter
-        @text << "${"
-        piece(PARAMETER) until @scanner.eos? || @scanner.skip(/\}/)
-        @text << "}"
-      end
-
-      def substitution
-        @inner << ((@scanner.matched == "`") ? backquoted : balanced)
-        @text << "$()"
-      end
-
-      def backquoted
-        text = @scanner.scan(/(?:\\.|[^`\\])*/m)
-        @scanner.skip(/`/)
-        text.gsub(/\\([`\\$])/, '\1')
-      end
-
-      # The text up to the parenthesis that closes the one just read, with quoted parentheses left in it.
-      def balanced
-        depth = 1
-        text = +""
-        while (part = @scanner.scan(PARTS))
-          depth += { "(" => 1, ")" => -1 }.fetch(part, 0)
-          break if depth.zero?
-
-          text << part
-        end
-        text
-      end
+      def process = Word.new(text: PROCESS, inner: [balanced], substituted: [], split: false)
     end
   end
 end
