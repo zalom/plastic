@@ -63,6 +63,23 @@ class ReleaseFlowGuardTest < Minitest::Test
     assert_equal [], ["Bug fixes and small features go to `main`", "with no pull request"].reject { |words| rules.include?(words) }
   end
 
+  # The owner's rulings of 12 December 2026: the agent that merged fixes into main cuts the patch release,
+  # a minor or major release stays on the owner's word, and the shared checkout stays on main.
+  CUT_RULES = ["the agent that merged them cuts the patch release", "A minor or major release stays on the owner's word",
+    "The shared checkout of the repository stays on `main`"].freeze
+
+  def test_the_release_lines_page_and_agents_md_say_who_cuts_a_release_and_where_the_shared_checkout_stays
+    missing = ["docs/release-lines.md", "AGENTS.md"].to_h { |path| [path, CUT_RULES.reject { |words| read(path).gsub(/\s+/, " ").include?(words) }] }
+
+    assert_equal({ "docs/release-lines.md" => [], "AGENTS.md" => [] }, missing)
+  end
+
+  def test_no_rule_page_cuts_every_release_on_the_owners_word
+    named = RULE_PAGES.select { |path| read(path).include?("A release is cut on the owner's word") }
+
+    assert_equal [], named
+  end
+
   def test_the_release_lines_page_names_the_clean_install_and_the_update_from_the_previous_release
     page = read("docs/release-lines.md")
 
