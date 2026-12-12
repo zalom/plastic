@@ -50,4 +50,9 @@ class ResourcesClassificationTest < Plastic::TestCase
   def test_a_file_directly_under_output_is_sorted_by_its_type
     assert_equal %w[resources/tmp/loose.md resources/output/files/loose.csv resources/tmp/loose.out], destinations("resources/output/loose.md", "resources/output/loose.csv", "resources/output/loose.out")
   end
+
+  def test_a_links_file_at_the_root_of_resources_or_of_output_goes_to_the_reports_folder
+    assert_equal %w[resources/output/reports/artifacts--published-links.md resources/output/reports/links.md resources/tmp/study/links.md resources/tmp/links.md],
+      destinations("resources/artifacts--published-links.md", "resources/output/links.md", "resources/study/links.md", "links.md")
+  end
 end

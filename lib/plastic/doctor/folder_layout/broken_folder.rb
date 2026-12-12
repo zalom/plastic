@@ -52,7 +52,7 @@ module Plastic
         # The revisions.md of the folder, under :revisions when the repair can read it and under :unreadable when not.
         def revision(dir)
           path = revisions[dir]
-          readable = path.nil? || Graph::Knowledge::Repair::Revisions.new(@folder.read(path).force_encoding(Encoding::UTF_8)).readable?
+          readable = path.nil? || Graph::Knowledge::Repair::Revisions.new(@folder.text(path).to_s).readable?
           readable ? { revisions: path, unreadable: nil } : { revisions: nil, unreadable: path }
         end
       end
