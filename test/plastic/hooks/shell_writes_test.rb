@@ -27,6 +27,11 @@ class ShellWritesTest < Minitest::Test
     assert_equal ["/s/spec.md"], paths(%(D=/s; E="${D}/spec.md"; rm "$E"))
   end
 
+  def test_a_redirection_with_no_word_writes_nothing
+    assert_empty paths("echo x >; cat <<<")
+    assert_equal ["/s/a.md"], paths("echo x >; echo y > /s/a.md")
+  end
+
   def test_an_assignment_writes_nothing
     assert_empty paths("R=/s/resources; export D=/s/spec.md")
   end

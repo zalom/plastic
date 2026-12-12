@@ -39,7 +39,7 @@ class ShellScriptTest < Minitest::Test
   end
 
   def test_awk_runs_its_first_argument_unless_it_reads_a_program_file
-    assert_equal ["{print}"], script(["awk", "-F", ",", "-v", "x=1", "{print}", "data.csv"]).texts
+    assert_equal ["{print}"], script(["awk", "--posix", "-F", ",", "-v", "x=1", "{print}", "data.csv"]).texts
     assert_empty script(%w[awk -f prog.awk data.csv]).texts
   end
 

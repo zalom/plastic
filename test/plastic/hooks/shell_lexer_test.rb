@@ -50,6 +50,12 @@ class ShellLexerTest < Minitest::Test
     assert_equal "puts 1\n", redirects("ruby <<< 'puts 1'").first.body
   end
 
+  def test_a_redirection_with_no_word_has_no_target
+    assert_equal [Redirect.new(op: "<<<", target: nil, body: "\n"), Redirect.new(op: ">", target: nil, body: nil)],
+      redirects("cat <<<; echo >")
+    assert_equal "x\n", redirects("cat <<\nx\n").first.body
+  end
+
   def test_a_command_substitution_stands_in_its_word_and_keeps_its_text
     word = tokens(%(R="$(cd .. && pwd)"/x)).first
 

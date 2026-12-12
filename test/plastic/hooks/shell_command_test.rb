@@ -64,7 +64,7 @@ class ShellCommandTest < Minitest::Test
 
   def test_an_assignment_on_its_own_or_after_export_sets_a_variable
     assert_equal({ "D" => ["/a"], "E" => ["b"] }, command("D=/a E=b").assignments)
-    assert_equal({ "D" => ["/a"] }, command("export D=/a").assignments)
+    assert_equal({ "D" => ["/a"] }, command("export D=/a E").assignments)
     assert_empty command("FOO=1 rm a").assignments
   end
 
