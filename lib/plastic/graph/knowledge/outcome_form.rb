@@ -24,15 +24,19 @@ module Plastic
           "Abandoned" => ["Abandoned: superseded by intent <id>", "Abandoned: dropped because <reason>"]
         }.freeze
         PLACEHOLDER = /<(?:branch|base|commit or pull request|commit|path|reason|person|YYYY-MM-DD|id)>/
+        # What follows the label word when a text opens with it: a space or a tab, a colon, a dash set apart from the
+        # next word, or the end of the text.
+        LABEL_END = /(?:[[:blank:]]|:|[-–—]+(?:[[:blank:]]|\z)|\z)/
 
         def self.in_form?(label, value)
           words = value.sub(MARKS, "")
           !NEGATIVE.match?(words) && !labelled?(label, words) && FORMS.fetch(label).match?(value) && !PLACEHOLDER.match?(value)
         end
 
-        # Text that starts with its own label, such as 'Approved: the owner on <date>', is out of form, because the note
-        # command writes the label itself.
-        def self.labelled?(label, words) = words.match?(/\A#{Regexp.escape(label)} *:/i)
+        # Text that opens with its own label word, such as 'Approved: the owner on <date>', 'Approved by the owner on
+        # <date>' or 'Approved - the owner on <date>', is out of form, because the note command writes the label itself.
+        # A name that only starts with the word, such as the branch merged-fix, does not open with it.
+        def self.labelled?(label, words) = words.match?(/\A#{Regexp.escape(label)}#{LABEL_END}/i)
         private_class_method :labelled?
 
         def self.shown(label) = Array(SHOWN.fetch(label)).first
