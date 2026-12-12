@@ -20,8 +20,10 @@ jobs:
           ruby-version: '4.0'
       - name: Install the test gems
         run: bundle install
-      - name: Check install.sh with shellcheck
-        run: shellcheck -s sh install.sh
+      - name: Check install.sh and the status line hook with shellcheck
+        run: |
+          shellcheck -s sh install.sh
+          shellcheck hooks/statusline
       - name: Make an empty home for the suite
         run: mkdir -p "$RUNNER_TEMP/suite-home"
       - name: Run the full suite
