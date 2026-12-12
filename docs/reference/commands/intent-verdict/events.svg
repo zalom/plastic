@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 1275" width="834" height="1275" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 1339" width="834" height="1339" role="img" xml:space="preserve">
 <title>The events of one call of plastic intent verdict, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -147,62 +147,66 @@
 <text x="492" y="588" class="t" text-anchor="start">a done node, or the intent cannot end.</text>
 <text x="492" y="604" class="t" text-anchor="start">next: plastic node add &lt;intent id&gt; TITLE</text>
 <text x="492" y="620" class="t" text-anchor="start">--criterion KEY</text>
-<path d="M 424 562 L 432 562 L 432 709 L 480 709" class="wire-refusal"/>
-<path d="M 472 704 L 480 709 L 472 714 Z" class="head"/>
-<rect x="480" y="638" width="330" height="142" rx="6" class="stop-refusal"/>
+<path d="M 424 562 L 432 562 L 432 725 L 480 725" class="wire-refusal"/>
+<path d="M 472 720 L 480 725 L 472 730 Z" class="head"/>
+<rect x="480" y="638" width="330" height="174" rx="6" class="stop-refusal"/>
 <text x="492" y="656" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
-<text x="492" y="674" class="t" text-anchor="start">The judge&#39;s review round of intent &lt;intent id&gt;</text>
-<text x="492" y="690" class="t" text-anchor="start">is used; the owner decides between abandoning</text>
-<text x="492" y="706" class="t" text-anchor="start">the intent with plastic intent abandon &lt;intent</text>
-<text x="492" y="722" class="t" text-anchor="start">id&gt;, a follow-up intent with plastic intent</text>
-<text x="492" y="738" class="t" text-anchor="start">handover &lt;intent id&gt; FOLLOW_UP REASON --owner,</text>
-<text x="492" y="754" class="t" text-anchor="start">and one more round with plastic intent grant</text>
-<text x="492" y="770" class="t" text-anchor="start">&lt;intent id&gt; REASON --owner.</text>
-<path d="M 64 587 L 64 806" class="wire"/>
-<path d="M 59 798 L 64 806 L 69 798 Z" class="head"/>
-<rect x="24" y="806" width="400" height="51" rx="6" class="lane-code"/>
-<circle cx="44" cy="825" r="8" class="badge"/>
-<text x="44" y="829" class="badge-t" text-anchor="middle">4</text>
-<text x="64" y="828" class="tag tag-code" text-anchor="start">Code Workflow</text>
-<text x="64" y="848" class="t" text-anchor="start">Count the rounds written so far.</text>
-<path d="M 64 857 L 64 883" class="wire"/>
-<path d="M 59 875 L 64 883 L 69 875 Z" class="head"/>
-<rect x="24" y="883" width="400" height="51" rx="6" class="lane-code"/>
-<circle cx="44" cy="902" r="8" class="badge"/>
-<text x="44" y="906" class="badge-t" text-anchor="middle">5</text>
-<text x="64" y="905" class="tag tag-code" text-anchor="start">Code Workflow</text>
-<text x="64" y="925" class="t" text-anchor="start">Write the verdict.</text>
-<path d="M 424 895 L 444 895 L 444 954 L 480 954" class="wire-refusal"/>
-<path d="M 472 949 L 480 954 L 472 959 Z" class="head"/>
-<rect x="480" y="883" width="330" height="142" rx="6" class="stop-refusal"/>
-<text x="492" y="901" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
-<text x="492" y="919" class="t" text-anchor="start">The judge&#39;s review round of intent &lt;intent id&gt;</text>
-<text x="492" y="935" class="t" text-anchor="start">is used; the owner decides between abandoning</text>
-<text x="492" y="951" class="t" text-anchor="start">the intent with plastic intent abandon &lt;intent</text>
-<text x="492" y="967" class="t" text-anchor="start">id&gt;, a follow-up intent with plastic intent</text>
-<text x="492" y="983" class="t" text-anchor="start">handover &lt;intent id&gt; FOLLOW_UP REASON --owner,</text>
-<text x="492" y="999" class="t" text-anchor="start">and one more round with plastic intent grant</text>
-<text x="492" y="1015" class="t" text-anchor="start">&lt;intent id&gt; REASON --owner.</text>
-<path d="M 424 908 L 438 908 L 438 1080 L 480 1080" class="wire-end"/>
-<path d="M 472 1075 L 480 1080 L 472 1085 Z" class="head"/>
-<rect x="480" y="1033" width="330" height="94" rx="6" class="stop-end"/>
-<text x="492" y="1051" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="492" y="1069" class="t" text-anchor="start">The judge asked for a revision; add a node</text>
-<text x="492" y="1085" class="t" text-anchor="start">that fixes it.</text>
-<text x="492" y="1101" class="t" text-anchor="start">next: plastic node add &lt;intent id&gt; TITLE</text>
-<text x="492" y="1117" class="t" text-anchor="start">--criterion KEY</text>
-<path d="M 424 921 L 432 921 L 432 1166 L 480 1166" class="wire-end"/>
-<path d="M 472 1161 L 480 1166 L 472 1171 Z" class="head"/>
-<rect x="480" y="1135" width="330" height="62" rx="6" class="stop-end"/>
-<text x="492" y="1153" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="492" y="1171" class="t" text-anchor="start">Intent &lt;intent id&gt; is accepted.</text>
-<text x="492" y="1187" class="t" text-anchor="start">next: plastic intent end &lt;intent id&gt;</text>
-<rect x="24" y="1227" width="14" height="14" rx="3" class="lane-code"/>
-<text x="44" y="1239" class="k" text-anchor="start">Code Workflow</text>
-<rect x="140" y="1227" width="14" height="14" rx="3" class="stop-failure"/>
-<text x="160" y="1239" class="k" text-anchor="start">Stops with a failure</text>
-<rect x="276" y="1227" width="14" height="14" rx="3" class="stop-refusal"/>
-<text x="296" y="1239" class="k" text-anchor="start">Stops for the owner</text>
-<rect x="414" y="1227" width="14" height="14" rx="3" class="stop-end"/>
-<text x="434" y="1239" class="k" text-anchor="start">Ends</text>
+<text x="492" y="674" class="t" text-anchor="start">The review rounds of intent &lt;intent id&gt; are</text>
+<text x="492" y="690" class="t" text-anchor="start">used; the owner decides between closing the</text>
+<text x="492" y="706" class="t" text-anchor="start">intent as done with plastic intent end &lt;intent</text>
+<text x="492" y="722" class="t" text-anchor="start">id&gt; REASON --owner, abandoning it with plastic</text>
+<text x="492" y="738" class="t" text-anchor="start">intent abandon &lt;intent id&gt;, a follow-up intent</text>
+<text x="492" y="754" class="t" text-anchor="start">with plastic intent handover &lt;intent id&gt;</text>
+<text x="492" y="770" class="t" text-anchor="start">FOLLOW_UP REASON --owner, and one more round</text>
+<text x="492" y="786" class="t" text-anchor="start">with plastic intent grant &lt;intent id&gt; REASON</text>
+<text x="492" y="802" class="t" text-anchor="start">--owner.</text>
+<path d="M 64 587 L 64 838" class="wire"/>
+<path d="M 59 830 L 64 838 L 69 830 Z" class="head"/>
+<rect x="24" y="838" width="400" height="51" rx="6" class="lane-code"/>
+<circle cx="44" cy="857" r="8" class="badge"/>
+<text x="44" y="861" class="badge-t" text-anchor="middle">4</text>
+<text x="64" y="860" class="tag tag-code" text-anchor="start">Code Workflow</text>
+<text x="64" y="880" class="t" text-anchor="start">Count the rounds written so far.</text>
+<path d="M 64 889 L 64 915" class="wire"/>
+<path d="M 59 907 L 64 915 L 69 907 Z" class="head"/>
+<rect x="24" y="915" width="400" height="51" rx="6" class="lane-code"/>
+<circle cx="44" cy="934" r="8" class="badge"/>
+<text x="44" y="938" class="badge-t" text-anchor="middle">5</text>
+<text x="64" y="937" class="tag tag-code" text-anchor="start">Code Workflow</text>
+<text x="64" y="957" class="t" text-anchor="start">Write the verdict.</text>
+<path d="M 424 927 L 444 927 L 444 1002 L 480 1002" class="wire-refusal"/>
+<path d="M 472 997 L 480 1002 L 472 1007 Z" class="head"/>
+<rect x="480" y="915" width="330" height="174" rx="6" class="stop-refusal"/>
+<text x="492" y="933" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
+<text x="492" y="951" class="t" text-anchor="start">The review rounds of intent &lt;intent id&gt; are</text>
+<text x="492" y="967" class="t" text-anchor="start">used; the owner decides between closing the</text>
+<text x="492" y="983" class="t" text-anchor="start">intent as done with plastic intent end &lt;intent</text>
+<text x="492" y="999" class="t" text-anchor="start">id&gt; REASON --owner, abandoning it with plastic</text>
+<text x="492" y="1015" class="t" text-anchor="start">intent abandon &lt;intent id&gt;, a follow-up intent</text>
+<text x="492" y="1031" class="t" text-anchor="start">with plastic intent handover &lt;intent id&gt;</text>
+<text x="492" y="1047" class="t" text-anchor="start">FOLLOW_UP REASON --owner, and one more round</text>
+<text x="492" y="1063" class="t" text-anchor="start">with plastic intent grant &lt;intent id&gt; REASON</text>
+<text x="492" y="1079" class="t" text-anchor="start">--owner.</text>
+<path d="M 424 940 L 438 940 L 438 1144 L 480 1144" class="wire-end"/>
+<path d="M 472 1139 L 480 1144 L 472 1149 Z" class="head"/>
+<rect x="480" y="1097" width="330" height="94" rx="6" class="stop-end"/>
+<text x="492" y="1115" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="492" y="1133" class="t" text-anchor="start">The judge asked for a revision; add a node</text>
+<text x="492" y="1149" class="t" text-anchor="start">that fixes it.</text>
+<text x="492" y="1165" class="t" text-anchor="start">next: plastic node add &lt;intent id&gt; TITLE</text>
+<text x="492" y="1181" class="t" text-anchor="start">--criterion KEY</text>
+<path d="M 424 953 L 432 953 L 432 1230 L 480 1230" class="wire-end"/>
+<path d="M 472 1225 L 480 1230 L 472 1235 Z" class="head"/>
+<rect x="480" y="1199" width="330" height="62" rx="6" class="stop-end"/>
+<text x="492" y="1217" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="492" y="1235" class="t" text-anchor="start">Intent &lt;intent id&gt; is accepted.</text>
+<text x="492" y="1251" class="t" text-anchor="start">next: plastic intent end &lt;intent id&gt;</text>
+<rect x="24" y="1291" width="14" height="14" rx="3" class="lane-code"/>
+<text x="44" y="1303" class="k" text-anchor="start">Code Workflow</text>
+<rect x="140" y="1291" width="14" height="14" rx="3" class="stop-failure"/>
+<text x="160" y="1303" class="k" text-anchor="start">Stops with a failure</text>
+<rect x="276" y="1291" width="14" height="14" rx="3" class="stop-refusal"/>
+<text x="296" y="1303" class="k" text-anchor="start">Stops for the owner</text>
+<rect x="414" y="1291" width="14" height="14" rx="3" class="stop-end"/>
+<text x="434" y="1303" class="k" text-anchor="start">Ends</text>
 </svg>
