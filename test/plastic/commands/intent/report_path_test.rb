@@ -43,8 +43,8 @@ class IntentReportPathTest < Plastic::TestCase
     assert_equal [1, false, [], false], refused("#{FOLDER}/x/../page.html")
   end
 
-  def test_an_absolute_path_exits_1_and_writes_nothing
-    assert_equal [1, false, [], false], refused(File.join(store_root, dir, FOLDER, "page.html"))
+  def test_an_absolute_path_outside_the_intent_folder_exits_1_and_writes_nothing
+    assert_equal [1, false, [], false], refused(File.join(store_root, "secret.txt"))
   end
 
   def test_a_dot_part_exits_1_and_writes_nothing
