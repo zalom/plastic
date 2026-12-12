@@ -27,7 +27,7 @@ module Plastic
 
         # Why `rel` is no plain path inside resources/output/reports/, or nil. A plain path has no ., .. or empty part.
         def self.path_problem(rel)
-          return "#{rel} is an absolute path; give the path inside the intent folder" if rel.start_with?("/")
+          return "#{rel} is an absolute path outside the intent folder; give the path inside the intent folder" if rel.start_with?("/")
           return "#{rel} holds a . or .. part or an empty part; give the plain path inside the intent folder" if rel.split("/", -1).intersect?(PARTS)
 
           "#{rel} is not in #{FOLDER}; a report lives there" unless report?(rel)

@@ -17,6 +17,16 @@ module Plastic
         class ReportFile
           MANDATORY = "mandatory"
 
+          # The report `path` names in the folder of `intent`: an absolute path that starts with that folder, as `folder` names it
+          # or with its links resolved, loses that start; any other path stays as given, for #problem to judge.
+          def self.inside(intent, path, folder)
+            start = starts(folder.path(intent.dir)).find { |each| path.start_with?(each) }
+            new(intent, start ? path.delete_prefix(start) : path)
+          end
+
+          # The folder `named` as named and with its links resolved, each with a closing slash.
+          def self.starts(named) = [named, (File.realpath(named) if File.directory?(named))].compact.map { |start| "#{start}/" }
+
           def id = intent.intent_id
 
           # The file, relative to the store folder.
