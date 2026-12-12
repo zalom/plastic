@@ -40,7 +40,7 @@ module Plastic
 
       # The positional parameters of a script given to a shell: $0 and on, and $@ and $* for all of them but $0.
       def positional
-        zero, *rest = (@language == :shell) ? options.parameters(@command.words.first) : []
+        zero, *rest = options.parameters(@command.words.first)
         return {} unless zero
 
         rest.each.with_index(1).to_h { |word, index| [index.to_s, [word]] }.merge("0" => [zero], "@" => rest, "*" => rest)
