@@ -9,7 +9,7 @@ plastic intent unreport ID PATH --reason TEXT [--to-tmp] [--dry-run]
 | Argument or option | What it gives | Default |
 | --- | --- | --- |
 | `ID` | the intent | |
-| `PATH` | the recorded report, a path inside the intent folder under resources/output/reports/ | |
+| `PATH` | the recorded report under resources/output/reports/, as a path inside the intent folder or as its absolute path | |
 | `--reason TEXT` | why the report is removed, kept on the removed line of the work log |  |
 | `--to-tmp` | move the file to resources/tmp/ instead of deleting it | `false` |
 | `--dry-run` | preview the call in a disposable copy | `false` |
