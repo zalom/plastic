@@ -130,4 +130,15 @@ class StartedIntentWorkTest < Plastic::TestCase
 
     assert_equal [0, "", "removed"], [result.code, result.err, retrieval.node("1", "n1").state]
   end
+
+  def test_a_future_intent_lets_an_old_edge_go
+    open_intent(status: "future")
+    work = store_graphs.work
+    2.times { work.add_node(intent_id: "1", title: "Build", criterion: "done") }
+    work.add_edge(intent_id: "1", from: "n1", to: "n2")
+
+    result = call("edge", "remove", "1", "n1", "n2")
+
+    assert_equal [0, "", 0], [result.code, result.err, store_database.row("SELECT COUNT(*) AS n FROM edges").fetch("n")]
+  end
 end
