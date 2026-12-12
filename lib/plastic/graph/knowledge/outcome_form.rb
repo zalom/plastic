@@ -25,7 +25,15 @@ module Plastic
         }.freeze
         PLACEHOLDER = /<(?:branch|base|commit or pull request|commit|path|reason|person|YYYY-MM-DD|id)>/
 
-        def self.in_form?(label, value) = !NEGATIVE.match?(value.sub(MARKS, "")) && FORMS.fetch(label).match?(value) && !PLACEHOLDER.match?(value)
+        def self.in_form?(label, value)
+          words = value.sub(MARKS, "")
+          !NEGATIVE.match?(words) && !labelled?(label, words) && FORMS.fetch(label).match?(value) && !PLACEHOLDER.match?(value)
+        end
+
+        # Text that starts with its own label, such as 'Approved: the owner on <date>', is out of form, because the note
+        # command writes the label itself.
+        def self.labelled?(label, words) = words.match?(/\A#{Regexp.escape(label)} *:/i)
+        private_class_method :labelled?
 
         def self.shown(label) = Array(SHOWN.fetch(label)).first
 
