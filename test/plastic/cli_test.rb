@@ -270,3 +270,27 @@ class BinCallTest < Plastic::TestCase
     [home, environment]
   end
 end
+
+# plastic help takes a command name that the shell passes as one word, such as plastic help "node add".
+class HelpQuotedNameTest < Plastic::TestCase
+  def test_bin_call_help_takes_a_command_name_in_quotes
+    quoted = plastic_bin("help", "node add", table: Plastic::CLI::TABLE)
+    words = plastic_bin("help", "node", "add", table: Plastic::CLI::TABLE)
+
+    assert_equal [0, words.out, ""], [quoted.code, quoted.out, quoted.err]
+    assert_equal [0, true], [words.code, words.out.start_with?("plastic node add ")]
+  end
+
+  def test_bin_call_help_takes_a_command_name_in_quotes_with_json
+    quoted = plastic_bin("help", "store sync down", "--json", table: Plastic::CLI::TABLE)
+    words = plastic_bin("help", "store", "sync", "down", "--json", table: Plastic::CLI::TABLE)
+
+    assert_equal [0, words.out, ""], [quoted.code, quoted.out, quoted.err]
+  end
+
+  def test_bin_call_help_for_an_unknown_name_in_quotes_names_its_words
+    unknown = plastic_bin("help", "node nosuch", table: Plastic::CLI::TABLE)
+
+    assert_equal [2, "", "plastic: no command \"node nosuch\"; plastic help lists them\n"], [unknown.code, unknown.out, unknown.err]
+  end
+end
