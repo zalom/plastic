@@ -12,7 +12,7 @@ class IntentVerdictCaseTest < Plastic::TestCase
   end
 
   def test_a_revise_prints_round_1_and_offers_a_new_node
-    ran("intent new Alpha")
+    ran("intent new Alpha", "intent start 1")
 
     assert_case line('intent verdict 1 revise "One edge fails"'), code: 0,
       out: ["verdict: revise round 1", "next: plastic node add 1 TITLE --criterion KEY"]

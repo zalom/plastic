@@ -28,6 +28,8 @@ module Plastic
             offers: "plastic next", because: "a closed intent keeps its outcome; pick other work",
             pass: ->(context) { !CLOSED.include?(context.status) }
 
+          started_intent_gate
+
           read "check the report" do |context|
             context[:problem] = context.work.report_problem(Report.of(context), context.settings.selection)
           end

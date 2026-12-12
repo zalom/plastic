@@ -9,6 +9,7 @@ class NodeAddDeadlineTest < Plastic::TestCase
   def setup
     super
     alpha_specified
+    ran("intent start 1")
   end
 
   def deadlines = store_graphs.retrieval.structure.nodes("1").map(&:deadline)

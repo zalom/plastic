@@ -7,7 +7,7 @@ require_relative "../../../../lib/plastic/commands/node/add"
 class EdgeAddCaseTest < Plastic::TestCase
   def test_an_edge_between_two_nodes_prints_it_and_offers_the_graph
     alpha_specified(TWO_CRITERIA)
-    ran("node add 1 Build --criterion tests-pass", "node add 1 Test --criterion suite-green")
+    ran("intent start 1", "node add 1 Build --criterion tests-pass", "node add 1 Test --criterion suite-green")
 
     assert_case line("edge add 1 n2 n1"), code: 0, out: ["edge: n2 to n1", "next: plastic graph check 1"]
   end

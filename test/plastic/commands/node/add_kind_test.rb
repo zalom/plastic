@@ -7,6 +7,7 @@ class NodeAddKindTest < Plastic::TestCase
   def setup
     super
     alpha_specified
+    ran("intent start 1")
   end
 
   def kind = store_graphs.retrieval.node("1", "n1").kind
