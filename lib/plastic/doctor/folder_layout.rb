@@ -42,7 +42,7 @@ module Plastic
         found = [*folder_checks, *leftover_checks, *root_checks]
         [*(found.empty? ? [Check.ok(label, "every intent folder follows the layout")] : found), *missing_checks]
       rescue Refused => error
-        [finding(label, error.message)]
+        error.message.lines(chomp: true).map { |line| finding(label, line) }
       end
 
       attr_reader :slug

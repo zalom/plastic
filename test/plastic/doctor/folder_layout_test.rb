@@ -56,7 +56,7 @@ class DoctorFolderLayoutTest < Plastic::TestCase
            "move all but one of them away, then run plastic intent repair again"
     onto_disk = Plastic::Graph::Knowledge::Resources::Move.new("#{INTENT}/reviews/r1.md", "#{INTENT}/resources/tmp/reviews/r1.md").refusal
 
-    assert_equal [[LABEL, pair, REPAIR], [LABEL, onto_disk, REPAIR]], checks.map(&:to_a)
+    assert_equal [["layout global:", pair, REPAIR], ["layout global:", onto_disk, REPAIR]], checks.map(&:to_a)
   end
 
   def test_an_unreadable_revisions_md_names_the_file_and_a_repair_by_hand

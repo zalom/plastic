@@ -12,12 +12,13 @@ class IntentRepairOneTargetTest < Plastic::TestCase
 
   fixtures :alpha_synced
 
-  # Each pair of files that the layout sends to one target, and that target. In the first pair the file directly in
-  # resources/ sorts first, in the second it sorts second, and the third is a pair of links files.
+  # Each pair of files that the layout sends to one target, and that target, in the order of the refusal. In the first
+  # pair the file directly in resources/ sorts first, the second is a pair of links files, and in the third the file
+  # directly in resources/ sorts second.
   PAIRS = {
     %w[resources/a.md resources/output/a.md] => "resources/tmp/a.md",
-    %w[resources/output/z.md resources/z.md] => "resources/tmp/z.md",
-    %w[resources/links.md resources/output/links.md] => "resources/output/reports/links.md"
+    %w[resources/links.md resources/output/links.md] => "resources/output/reports/links.md",
+    %w[resources/output/z.md resources/z.md] => "resources/tmp/z.md"
   }.freeze
   SOURCES = PAIRS.keys.flatten.freeze
   ASK = "move all but one of them away, then run plastic intent repair again"
@@ -41,7 +42,7 @@ class IntentRepairOneTargetTest < Plastic::TestCase
     result = repair("1", "--dry-run")
 
     assert_equal [3, "", before], [result.code, result.out, state]
-    assert_equal refusals, result.err.lines(chomp: true).grep(/would move to/)
+    assert_equal ["plastic: refused, #{refusals.first}", *refusals.drop(1)], result.err.lines(chomp: true).first(PAIRS.size)
   end
 
   def test_the_repair_refuses_files_with_different_bytes_for_one_target_and_changes_nothing
@@ -50,7 +51,7 @@ class IntentRepairOneTargetTest < Plastic::TestCase
     result = repair("1")
 
     assert_equal [3, "", before], [result.code, result.out, state]
-    assert_equal refusals, result.err.lines(chomp: true).grep(/would move to/)
+    assert_equal ["plastic: refused, #{refusals.first}", *refusals.drop(1)], result.err.lines(chomp: true).first(PAIRS.size)
   end
 
   def test_the_dry_run_lists_both_moves_of_files_with_the_same_bytes
