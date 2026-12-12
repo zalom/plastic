@@ -16,16 +16,28 @@ An abandoned intent writes why it is dropped, with an `Abandoned:` line, and one
 writes a `Reverted:` line. A guard hook refuses an agent write to outcome.md, so these commands are
 the way to write it.
 
-`plastic intent end ID` takes no options. It closes the intent when the rows allow it:
+`plastic intent end ID` closes the intent when the rows allow it:
 every live node done, every criterion covered, an accepted verdict at or after the newest live
 node change, and one delivery line under `## Verification` in outcome.md, as
 [Store the delivered work](#store-the-delivered-work) describes. With `review.pull_request` set to `required`, it also needs a
 `Pull request:` bullet and an `Approved:` bullet. An unapproved pull request is a refusal
 (exit 3), and a live node claim of another session is a refusal (exit 3). Anything else that is
 missing comes back as a handoff with exit 1, and nothing closes.
+
+Every intent has three review rounds. The third revise stops the intent for the owner, who
+chooses one of four commands: `plastic intent end ID REASON --owner` closes it as done,
+`plastic intent abandon ID` drops it, `plastic intent handover ID FOLLOW_UP REASON --owner`
+hands the last gap to a follow-up intent, and `plastic intent grant ID REASON --owner` gives
+one more round. Each runs only on the owner's word, and an agent never chooses one for the
+owner. The owner's close takes the place of the accepted verdict, and every other check still
+holds. It writes one `closed_by_owner` line, `Closed by the owner: REASON`, to the work log,
+and the completion row names `owner` as its judge. A reason without `--owner`, or `--owner`
+without a reason, exits 2. While a round is left or an accepted verdict counts, the owner's
+close is refused with exit 3 and nothing is written. A note on an intent that waits on the
+owner is written, and its `because:` line names the stop and the four commands.
 Plastic never merges or runs version control.
 
-The completion row holds the judge `verdict` and the evidence built from the rows: each
+The completion row holds the judge, `verdict` or `owner`, and the evidence built from the rows: each
 criterion key with its done nodes and their findings. The close,
 prints the intent files, and hands the agent the steps that stop the processes and agents the
 intent started. `plastic intent abandon ID` closes an intent that will not ship, once
