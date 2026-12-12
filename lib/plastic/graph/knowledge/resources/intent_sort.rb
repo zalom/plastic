@@ -12,7 +12,8 @@ module Plastic
   module Graph
     module Knowledge
       module Resources
-        # The sort of one intent folder: the files that move, and the text of the files whose links change.
+        # The sort of one intent folder: the files that move, and the text of the files whose links change. A Markdown or
+        # HTML file whose bytes are not text moves as it is, and none of its links is read.
         # Paths are relative to the store folder. Given the store's `reports`, a file of resources/output/reports/ that is
         # neither recorded nor mandatory moves to resources/tmp/; with none, the reports folder is left as it is. A recorded or
         # mandatory report is never rewritten. `plan` is the sort of the whole store: its moves by old path, and the paths it
@@ -55,6 +56,9 @@ module Plastic
 
           def changed = results.flat_map { |linked| linked.changed_in(@dir) }
 
+          # The Markdown and HTML files whose bytes are not text, listed only when the call repairs this folder.
+          def unread = @plan.moving?(@dir) ? linked_texts.filter_map { |rel, was| "#{@dir}/#{rel}" unless was } : []
+
           # The links the repair rewrites in the core files, the old intent file among them under its new name.
           def amendments
             results.map { |linked| [linked, landed(linked.rel)] }.select { |_, rel| Layout.core?(rel) }
@@ -67,7 +71,7 @@ module Plastic
           # The store paths that a recorded or mandatory report of this intent links to.
           def listed_targets
             @listed_targets ||= files.select { |rel| IntentSort.linked?(rel) && listed?(rel) }
-              .flat_map { |rel| LinkRewrite.targets("#{@dir}/#{rel}", text(rel)) }.to_set
+              .flat_map { |rel| targets(rel) }.to_set
           end
 
           private
@@ -88,17 +92,24 @@ module Plastic
 
           def listed?(rel) = !@reports.nil? && Knowledge::Reports.report?(rel) && @reports.listed?(intent_id, rel)
 
-          def text(rel) = @folder.read("#{@dir}/#{rel}").force_encoding(Encoding::UTF_8)
+          # The store paths the file links to; a file whose bytes are not text links to none.
+          def targets(rel)
+            path = "#{@dir}/#{rel}"
+            text = @folder.text(path)
+            text ? LinkRewrite.targets(path, text) : []
+          end
 
           def rewriter = (@rewriter ||= LinkRewrite.new(@plan.moved, KnownFiles.new(@folder)))
 
           # A listed report keeps its bytes: its links are read against no move.
           def rewriter_of(rel) = listed?(rel) ? LinkRewrite.new({}, KnownFiles.new(@folder)) : rewriter
 
+          # Each Markdown and HTML file of the folder with its text, nil when its bytes are not text.
+          def linked_texts = (@linked_texts ||= files.select { |rel| IntentSort.linked?(rel) }.to_h { |rel| [rel, @folder.text("#{@dir}/#{rel}")] })
+
           def results
-            @results ||= files.select { |rel| IntentSort.linked?(rel) }.map do |rel|
-              was = text(rel)
-              Linked.new(rel, was, rewriter_of(rel).call("#{@dir}/#{rel}", was))
+            @results ||= linked_texts.filter_map do |rel, was|
+              Linked.new(rel, was, rewriter_of(rel).call("#{@dir}/#{rel}", was)) if was
             end
           end
         end

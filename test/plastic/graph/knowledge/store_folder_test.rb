@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../../test_helper"
+require_relative "../../../test_helpers/resources_homes"
 
 class KnowledgeStoreFolderTest < Plastic::TestCase
   StoreFolder = Plastic::Graph::Knowledge::StoreFolder
@@ -68,6 +69,15 @@ class KnowledgeStoreFolderTest < Plastic::TestCase
     folder.write("store/1--a/resources/output/files/Gemfile.lock", "dependency versions")
 
     assert_includes folder.intent_files, "store/1--a/resources/output/files/Gemfile.lock"
+  end
+
+  # Text by the rule of the sync: valid UTF-8 with no NUL byte. Any other bytes are no text.
+  def test_text_is_the_file_in_utf8_or_nil_when_its_bytes_are_not_text
+    { "a.md" => "café\n", "page.html" => ResourcesHomes::PAGE, "cache.md" => ResourcesHomes::CACHE, "nul.md" => "a\0b" }.each { |rel, bytes| @folder.write(rel, bytes) }
+    texts = %w[a.md page.html cache.md nul.md].map { |rel| @folder.text(rel) }
+
+    assert_equal ["café\n", nil, nil, nil], texts
+    assert_equal Encoding::UTF_8, texts.first.encoding
   end
 
   def test_a_new_ignore_file_lists_both_patterns
