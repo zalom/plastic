@@ -9,7 +9,7 @@ class CloseIntentTest < Plastic::TestCase
 
   def ready = ready_intent.tap { store_graphs.work.add_verdict(intent_id: "1", verdict: "accept", findings: "Checked against the spec") }
 
-  def close = run_workflow(Plastic::Workflows::Code::Intent::End, graphs: session_graphs, intent_id: "1")
+  def close = run_workflow(Plastic::Workflows::Code::Intent::End, graphs: session_graphs, intent_id: "1", owner: false, reason: nil)
 
   def test_a_ready_intent_is_closed_and_named
     ready
