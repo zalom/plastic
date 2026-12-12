@@ -2,6 +2,7 @@
 
 require_relative "../../../../test_helper"
 require_relative "../../../../../lib/plastic/graph/knowledge/repair/plan"
+require_relative "../../../../test_helpers/resources_homes"
 
 # The store folder of a closed or open intent in the old layout, with a neighbor that links to its plan.
 module RepairPlanFolder
@@ -144,6 +145,13 @@ class RepairPlanTest < Plastic::TestCase
 
     assert_includes error.message, "#{OLD}/revisions.md"
   end
+
+  def test_a_revisions_file_whose_bytes_are_not_text_is_refused_as_unreadable
+    @folder.write("#{OLD}/revisions.md", ResourcesHomes::CACHE)
+    error = assert_raises(Plastic::Refused) { plan.revisions }
+
+    assert_equal "#{OLD}/revisions.md #{Plan::UNREADABLE}", error.message
+  end
 end
 
 # The preview and the report of a plan: one line for each intent folder, and the totals.
@@ -181,6 +189,14 @@ class RepairPlanPreviewTest < Plastic::TestCase
 
     assert_equal ["repaired: #{found.preview.last.delete_prefix("preview: ")}", "amended #{OLD}: #{structural.first.text}"],
       found.report.values_at(0, 1)
+  end
+
+  def test_the_preview_and_the_report_name_each_file_whose_links_are_not_read
+    @folder.write("#{OLD}/resources/page.html", ResourcesHomes::PAGE)
+    found = plan
+    line = "links not read in #{OLD}/resources/page.html: #{Plan::NOT_TEXT}"
+
+    assert_equal [["preview: #{line}"], [line]], [found.preview.grep(/links not read/), found.report.grep(/links not read/)]
   end
 
   def test_the_preview_writes_nothing
