@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../layout"
+require_relative "spec_template"
 
 module Plastic
   module Graph
@@ -8,7 +9,8 @@ module Plastic
       # Reads one intent's spec.md: the goal lines, the done criteria and the
       # open decisions, each the lines or bullets under a heading. A bullet reads with its [ ] or [x]
       # prefix removed. A section that holds only "None" counts zero. No spec
-      # row means no criteria and no decisions.
+      # row means no criteria and no decisions, and so does the spec template an older
+      # plastic intent new wrote, while it is untouched.
       class Spec
         # One done criterion: its key and its text.
         Criterion = Data.define(:key, :text) do
@@ -22,11 +24,17 @@ module Plastic
 
         def initialize(retrieval, intent_id)
           document = retrieval.documents(intent_id).find { |candidate| candidate.path == Layout.name(:spec) }
-          @lines = document ? document.body.lines.map(&:chomp) : []
+          lines = document ? document.body.lines.map(&:chomp) : []
           @present = [document].any?
+          @template = SpecTemplate.untouched?(lines)
+          @lines = @template ? [] : lines
         end
 
+        # Whether the intent has a spec.md, written or the untouched template.
         def present? = @present
+
+        # Whether the intent has a spec.md that holds more than the untouched template.
+        def written? = @present && !@template
 
         def done_criteria = bullets_under(DONE)
 
