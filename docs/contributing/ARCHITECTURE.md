@@ -70,7 +70,8 @@ open, in_progress, parked, future, done or abandoned. The states fall in three g
 (open, in_progress and parked), future, and finished (done and abandoned). A parked intent holds the
 `reason` it waits. `plastic intent new` writes a future intent.
 `plastic intent start` or `plastic intent auto` sets it in progress, `plastic intent park` parks it
-with its reason, and `plastic intent end` or `plastic intent abandon` finishes it.
+with its reason, and `plastic intent end` or `plastic intent abandon` finishes it. The Why and the How
+of an intent begin when it starts, as the next section says.
 
 ## The components of the kernel
 
@@ -187,6 +188,16 @@ text that Plastic prints in the planning hand-off.
 | Park | `plastic intent park` | The parked status and its reason, while the intent is in progress. |
 
 ![What each delivery step does to the three graphs. A matrix of the steps against the work, knowledge and retrieval graphs and the files, marking each as a write, a read or a print.](figures/delivery-graphs.svg)
+
+The Why and the How begin at the start. A future intent refuses with exit 3 each command that writes them:
+`plastic intent rule`, `plastic intent spec --from`, `plastic intent approve`, `plastic node add`, `plastic edge add`,
+`plastic intent report`, `plastic intent judge`, `plastic intent verdict`, `plastic intent grant` and `plastic intent handover`.
+The refusal names `plastic intent start ID` as the next step, and `plastic intent auto ID` for agent delivery.
+It is the owner's step, because whether to start, and in which mode, is the owner's call.
+`plastic intent spec ID`, `plastic next` and `plastic graph resume` offer the same start on a future intent. The gate is `started_intent_gate` in
+`CodeWorkflow::OpenIntentGates`. A future intent still takes its What and its housekeeping:
+`plastic intent revise`, `plastic intent note`, `plastic intent link`, `plastic node remove`, `plastic edge remove`,
+`plastic intent abandon` and `plastic intent archive`. A ruling after the go-ahead is still recorded.
 
 `plastic intent start ID` and `plastic intent auto ID` set the intent in progress and print its worktree.
 They end on `plastic intent spec ID` for an open decision, no done criterion, or a missing go-ahead.

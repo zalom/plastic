@@ -56,7 +56,12 @@ link. With no ready intent, both name the first active intent instead.
 | `plastic intent grant ID REASON --owner` | Grants one extra review round, on the owner's word, to an intent whose review rounds are used and not accepted. It writes one `granted` work log line with the reason; each line adds one round, and a call while a round is left is refused. Without `--owner` it exits 2 and writes nothing. |
 | `plastic intent handover ID FOLLOW_UP REASON --owner` | Hands the last gap of an intent whose review rounds are used and not accepted to the follow-up intent FOLLOW_UP, on the owner's word, so `plastic intent end ID` can close the intent as done with no revert. It writes one `handed_over` work log line that names the follow-up and the reason, and offers `plastic intent end ID`, or `plastic intent start ID` while the intent is parked. The end does not wait for the follow-up, and it still needs the recorded delivery. A later `plastic intent grant` ends the handover, so the end needs an accepted verdict again. A missing intent or follow-up fails with exit 1. A follow-up that is the intent itself or is abandoned, a round left, an accepted review and a second handover are refused with exit 3. Without `--owner` it exits 2 and writes nothing. |
 
-`plastic intent new` writes a future intent.
+`plastic intent new` writes a future intent. Its Why and its How begin when it starts: a future intent
+refuses with exit 3 each command that writes them, such as `plastic intent rule`, `plastic intent spec --from`,
+`plastic intent approve`, `plastic node add` and `plastic intent report`, and names `plastic intent start ID`
+as the next step, or `plastic intent auto ID` for agent delivery. The refusal is the owner's step: the owner
+decides whether to start, and in which mode. `plastic intent spec ID`, `plastic next` and `plastic graph resume`
+offer the same start.
 `plastic intent start` and `plastic intent auto` run no version control command: they print the
 worktree, and the agent makes it. They end on `plastic intent spec ID` while the spec is unsettled or
 the go-ahead that `plastic intent approve ID` writes is missing, and on `plastic intent brief ID`
@@ -81,10 +86,10 @@ line and under `result.overdue`, for the driver to check on its worker; Plastic 
 
 | Command | Result |
 | ------- | ------ |
-| `plastic intent rule ID "TEXT"` | The next owner decision, numbered in order (`D1`, `D2` and on) and printed as `D3: TEXT`. A text that begins with its own number, such as `D3: TEXT`, is stored without it. `--adds D3` writes the next addition to it, `D3.1` and on. `--rewrites D3` replaces its text and removes its additions; the work log keeps the old text. No number is used twice. |
+| `plastic intent rule ID "TEXT"` | The next owner decision, numbered in order (`D1`, `D2` and on) and printed as `D3: TEXT`. A text that begins with its own number, such as `D3: TEXT`, is stored without it. `--adds D3` writes the next addition to it, `D3.1` and on. `--rewrites D3` replaces its text and removes its additions; the work log keeps the old text. No number is used twice. A future intent refuses with exit 3 and offers `plastic intent start ID`. |
 | `plastic intent revise ID "LINE"` | The intent's new What, and its new Why with `--why "TEXT"`. `--dry-run` prints the change and writes nothing. |
 | `plastic intent note ID "TEXT"` | One line under `## Notes` in the intent's outcome.md, as `- Note: TEXT`. `--kind Note` (the default), `Review`, `Commit` or `Report` names the line. `--kind Merged`, `Committed`, `Delivered`, `Pull request`, `Approved`, `Reverted` or `Abandoned` writes the line under `## Verification` instead, and a line not in its form fails with exit 1. The kind is matched in any case. |
-| `plastic intent spec ID --from FILE` | The whole spec.md, written from the file as its new revision. A file that lacks a section of the layout fails with exit 1 and names it, and a closed intent refuses with exit 3. |
+| `plastic intent spec ID --from FILE` | The whole spec.md, written from the file as its new revision. A file that lacks a section of the layout fails with exit 1 and names it, and a future or closed intent refuses with exit 3. |
 | `plastic intent outcome ID --from FILE` | The summary of outcome.md, the text between its title and its first section, replaced by the file. The title and every section stay. A file that is empty or holds a heading fails with exit 1, and a closed intent refuses with exit 3. |
 
 `intent revise` writes the new What and Why into the intent file, and its work log line keeps
