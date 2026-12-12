@@ -35,6 +35,15 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal ["Committed: <branch> at <commit>", "Delivered: resources/output/<path> because <reason>"], [Form.shown("Committed"), Form.shown("Delivered")]
   end
 
+  def test_the_text_forms_leave_out_the_label_that_the_note_command_writes
+    assert_equal ["'<branch> into <base> at <commit or pull request>'", "'superseded by intent <id>' or 'dropped because <reason>'"],
+      [Form.text_forms("Merged"), Form.text_forms("Abandoned")]
+  end
+
+  def test_the_line_forms_keep_the_label_that_a_line_of_outcome_md_holds
+    assert_equal "'Abandoned: superseded by intent <id>' or 'Abandoned: dropped because <reason>'", Form.shown_forms("Abandoned")
+  end
+
   def test_the_path_of_delivered_files_is_read_without_its_code_marks
     assert_equal ["resources/output/files", "resources/output/files/a.pdf"],
       [Form.delivered_path("`resources/output/files` because x"), Form.delivered_path("resources/output/files/a.pdf because x")]

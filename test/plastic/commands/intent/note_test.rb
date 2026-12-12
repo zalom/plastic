@@ -204,7 +204,16 @@ class IntentNoteVerificationTest < Plastic::TestCase
     result = call("1", "pending", "--kind", "Merged")
 
     assert_equal [1, OUTCOME], [result.code, body]
-    assert_includes result.err, "the Merged line takes the form 'Merged: <branch> into <base> at <commit or pull request>'"
+    assert_equal ["", "plastic: the Merged line takes the form '<branch> into <base> at <commit or pull request>'\n"], [result.out, result.err]
+  end
+
+  def test_a_delivered_note_not_in_its_form_shows_the_text_without_its_label
+    with_outcome
+
+    result = call("1", "resume.pdf because it is a document", "--kind", "Delivered")
+
+    assert_equal [1, OUTCOME], [result.code, body]
+    assert_equal ["", "plastic: the Delivered line takes the form 'resources/output/<path> because <reason>'\n"], [result.out, result.err]
   end
 
   def test_an_approval_in_its_form_is_written
@@ -241,7 +250,7 @@ class IntentNoteVerificationTest < Plastic::TestCase
     result = call("1", "no longer needed", "--kind", "Abandoned")
 
     assert_equal [1, OUTCOME], [result.code, body]
-    assert_includes result.err, "'Abandoned: superseded by intent <id>' or 'Abandoned: dropped because <reason>'"
+    assert_equal ["", "plastic: the Abandoned line takes the form 'superseded by intent <id>' or 'dropped because <reason>'\n"], [result.out, result.err]
   end
 
   def test_a_reverted_line_takes_any_text
