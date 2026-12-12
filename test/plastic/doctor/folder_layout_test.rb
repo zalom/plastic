@@ -176,4 +176,20 @@ class DoctorFolderLayoutReportsTest < Plastic::TestCase
   def test_a_report_the_setting_names_is_in_the_layout
     assert_nil alpha(mandatory: ["page.html"])
   end
+
+  def test_the_parts_in_the_folder_of_a_recorded_report_and_a_links_file_are_in_the_layout
+    write("#{INTENT}/#{FOLDER}/study/page.html", "<p>study</p>\n")
+    write("#{INTENT}/#{FOLDER}/study/figures/flow.svg", "<svg/>\n")
+    write("#{INTENT}/#{FOLDER}/links.md", "# Published\n")
+    record("#{FOLDER}/study/page.html")
+
+    assert_equal "outside the layout: #{FOLDER}/page.html", alpha.value
+  end
+
+  def test_a_part_beside_a_report_at_the_root_of_the_reports_folder_is_outside_the_layout
+    write("#{INTENT}/#{FOLDER}/build.rb", "puts 1\n")
+    record("#{FOLDER}/page.html")
+
+    assert_equal "outside the layout: #{FOLDER}/build.rb", alpha.value
+  end
 end
