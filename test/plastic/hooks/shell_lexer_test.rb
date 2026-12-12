@@ -51,7 +51,7 @@ class ShellLexerTest < Minitest::Test
   end
 
   def test_a_redirection_with_no_word_has_no_target
-    assert_equal [Redirect.new(op: "<<<", target: nil, body: "\n"), Redirect.new(op: ">", target: nil, body: nil)],
+    assert_equal [Redirect.new(op: "<<<", target: nil, body: "\n", inner: []), Redirect.new(op: ">", target: nil, body: nil, inner: [])],
       redirects("cat <<<; echo >")
     assert_equal "x\n", redirects("cat <<\nx\n").first.body
   end

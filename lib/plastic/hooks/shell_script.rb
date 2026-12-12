@@ -7,37 +7,56 @@ module Plastic
     # The scripts an interpreter command runs, and what they may write. A script comes after an inline flag such as
     # -e, -c or --eval; with none, and no program file named, it comes on standard input: a here-document, a
     # here-string or the text of the command before it on a pipe. A program file is not read. A script given to a
-    # shell is read as shell commands by the caller; any other script writes only when its text shows a write call.
+    # shell, and the words of eval, are read as shell commands by the caller; any other script writes only when its
+    # text shows a write call.
     class ShellScript
       LANGUAGES = {
-        shell: %w[sh bash zsh dash ksh fish], awk: %w[awk gawk mawk nawk],
+        shell: %w[sh bash zsh dash ksh fish], current: %w[eval source .], awk: %w[awk gawk mawk nawk],
         program: %w[ruby python perl node bun deno osascript]
       }.flat_map { |language, verbs| verbs.product([language]) }.to_h.freeze
       HERE = %w[<< <<- <<<].freeze
+      STANDARD_INPUT = [nil, "-", "/dev/stdin"].freeze
 
       def initialize(command, stdin)
         @command = command
         @stdin = stdin
-        @language = LANGUAGES[command.verb.sub(/[\d.]+\z/, "")]
+        verb = command.verb
+        @language = LANGUAGES[verb] || LANGUAGES[verb.sub(/[\d.]+\z/, "")]
       end
 
-      def shell? = @language == :shell
+      # Whether the script is read as shell commands: a script given to a shell, or one the shell itself runs.
+      def shell? = %i[shell current].include?(@language)
+
+      # Whether the shell itself runs the script, as for eval and source, so that its cd and its variables stay.
+      def current? = @language == :current
+
+      # The positional parameters of a script given to a shell with -c: $0 and on from the words after the script,
+      # and $@ and $* for all of them but $0.
+      def positional
+        zero, *rest = @command.after_script
+        return {} unless zero
+
+        rest.each.with_index(1).to_h { |word, index| [index.to_s, [word]] }.merge("0" => [zero], "@" => rest, "*" => rest)
+      end
 
       # The texts the command runs as its scripts.
       def texts
         return [] unless @language
         return [awk_program].compact if @language == :awk
+        return [@command.words.drop(1).join(" ")] if @command.verb == "eval"
 
         inline = @command.scripts_after_flags
         return inline unless inline.empty?
 
-        [nil, "-"].include?(operands.first) ? [stdin].compact : []
+        STANDARD_INPUT.include?(operands.first) ? [stdin].compact : []
       end
 
-      # The words a script that writes may write: the paths in its text, and the arguments of a program it is given.
-      def written
+      # The words a script that writes may write: the paths in its text, the values of the variables in `values` that
+      # it names, and the arguments of a program it is given.
+      def written(values = {})
         writing = texts.select { |text| ScriptWrites.writes?(text, @language) }
-        writing.empty? ? [] : [*writing.flat_map { |text| ScriptWrites.words(text) }, *arguments]
+        found = writing.flat_map { |text| [*ScriptWrites.words(text), *ScriptWrites.variables(text, values)] }
+        writing.empty? ? [] : [*found, *arguments]
       end
 
       private

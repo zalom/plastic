@@ -12,15 +12,29 @@ module Plastic
       ASSIGNMENT = /\A([A-Za-z_]\w*)=(.*)\z/m
       OUTPUT = %w[> >> >| &> &>> <>].freeze
       KINDS = {
-        all: %w[rm rmdir mv touch mkdir truncate unlink tee vi vim nvim nano emacs ed ex pico micro],
-        last: %w[cp install rsync ln], mode: %w[chmod chown chgrp], dd: %w[dd], in_place: %w[sed perl ruby]
+        all: %w[rm rmdir mv touch mkdir truncate unlink ln tee vi vim nvim nano emacs ed ex pico micro],
+        last: %w[cp install rsync], mode: %w[chmod chown chgrp], dd: %w[dd], in_place: %w[sed perl ruby]
       }.flat_map { |kind, verbs| verbs.product([kind]) }.to_h.freeze
       IN_PLACE = { "sed" => /\A(?:-[a-zA-Z]*i|--in-place)/, "perl" => /\A-(?![rIMmCEKTxFW0])[a-zA-Z]*i/ }
         .then { |flags| flags.merge("ruby" => flags["perl"]) }.freeze
       # The flag whose next word is a script: -e or -f for sed, and -e, -c, -E or --eval for an interpreter.
       SCRIPT_FLAG = { "sed" => /\A(?:-[a-zA-Z]*[ef]|--expression|--file)\z/ }.tap { |flags| flags.default = /\A(?:--eval|-[a-zA-Z]*[ecE])\z/ }.freeze
+      # A conversion of a printf format, such as %s or %-5d.
+      FORMAT = /%[-+ #0-9.]*[a-zA-Z]/
 
       attr_reader :words, :redirects, :verb
+
+      # The text printf prints: its format filled from its values, once for each round of them, with \n as a newline.
+      def self.printed(format = "", *values)
+        rounds = values.empty? ? [[]] : values.each_slice([format.scan(FORMAT).size, 1].max)
+        rounds.map { |round| format.gsub(FORMAT) { round.shift.to_s } }.join.gsub("\\n", "\n")
+      end
+
+      # The variables a list of words assigns, each to its list of values.
+      def self.values_of(words)
+        pairs = words.filter_map { |word| word.match(ASSIGNMENT)&.captures }
+        pairs.group_by(&:first).transform_values { |found| found.map(&:last) }
+      end
 
       def initialize(words, redirects = [])
         @words = command_words(words)
@@ -36,9 +50,11 @@ module Plastic
       def assignments
         return { @words[1] => @words.drop(3) } if loop?
 
-        pairs = assigning.filter_map { |word| word.match(ASSIGNMENT)&.captures }
-        pairs.group_by(&:first).transform_values { |found| found.map(&:last) }
+        self.class.values_of(assigning)
       end
+
+      # The variables the assignments before the command set for that command alone, as F in F=a ruby -e ...
+      def environment = self.class.values_of(@leading)
 
       def cd? = %w[cd pushd popd].include?(@verb)
 
@@ -51,11 +67,15 @@ module Plastic
         target unless target == "-" || @verb == "popd"
       end
 
-      # The text this command passes down a pipe: its here-document body, or else its arguments.
-      def output = @redirects.filter_map(&:body).first || arguments.join(" ")
+      # The text this command passes down a pipe: its here-document body, the text printf prints, or else its
+      # arguments.
+      def output = @redirects.filter_map(&:body).first || ((@verb == "printf") ? self.class.printed(*arguments) : arguments.join(" "))
 
       # The words after each flag that gives a script, such as the -e of ruby or of sed.
       def scripts_after_flags = @words.each_cons(2).filter_map { |flag, value| value if flag.match?(SCRIPT_FLAG[@verb]) }
+
+      # The words after the first script a flag gives, such as the arguments of the script of sh -c.
+      def after_script = @words.drop_while { |word| !word.match?(SCRIPT_FLAG[@verb]) }.drop(2)
 
       def arguments = @words.drop(1).reject { |word| word.empty? || word.start_with?("-") }
 

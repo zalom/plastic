@@ -10,12 +10,14 @@ module Plastic
     # The paths a shell command line writes, as far as its words show. The line is read as the shell reads it, one
     # simple command at a time: the target of an output redirection, the files a command such as rm, mv, cp, tee, an
     # editor, dd or sed -i changes, and what a script that shows a write call names. A command substitution and a
-    # script given to a shell are read as commands of their own. A variable the line assigns is expanded; a word that
-    # holds any other variable, except the home folders, is left out, as is a relative path after a cd to a folder the
-    # words do not show. A read, such as cat, grep or sqlite3, names no path, and a program file is not read.
+    # script given to a shell, with the words after it as its arguments, are read as commands of their own; the words
+    # of eval and what source reads are read as commands of the shell itself. A variable the line assigns is expanded;
+    # a word that holds any other variable, except the home folders, is left out, as is a relative path after a cd to
+    # a folder the words do not show. A read, such as cat, grep or sqlite3, names no path, and a program file is not
+    # read.
     class ShellWrites
       PIPES = %w[| |&].freeze
-      VARIABLE = /\$(?:\{(\w+)\}|(\w+))/
+      VARIABLE = /\$(?:\{(\w+|[@*])\}|(\w+|[@*]))/
       HOMES = %r{\A(?:~|\$\{?(?:PLASTIC_)?HOME\}?)(?=/|\z)}
 
       def self.paths(line) = new.read(line).paths
@@ -46,7 +48,7 @@ module Plastic
 
       def simple_command(tokens, stdin)
         words, redirects = tokens.partition { |token| token.is_a?(ShellLexer::Word) }
-        [*words, *redirects.filter_map(&:target)].flat_map(&:inner).each { |text| subshell(text) }
+        [*words, *redirects].flat_map(&:inner).each { |text| subshell(text) }
         command = expanded_command(words, redirects)
         follow(command, ShellScript.new(command, stdin))
         command.output
@@ -59,14 +61,24 @@ module Plastic
       def follow(command, script)
         @values.merge!(command.assignments)
         record(command.written)
-        script.shell? ? script.texts.each { |text| subshell(text) } : record(script.written)
+        script.shell? ? run(script) : record(script.written(@values.merge(command.environment)))
         @folder.change(known(command.folder)) if command.cd?
       end
 
-      def subshell(text)
+      # Reads the scripts given to a shell: in the shell itself for eval and source, else each in a subshell with its
+      # positional parameters.
+      def run(script)
+        script.texts.each { |text| script.current? ? read(text) : subshell(text, script.positional) }
+      end
+
+      # Reads a text in a subshell, which keeps its cd and its variables to itself.
+      def subshell(text, positional = {})
+        outside = @values
+        @values = @values.merge(positional)
         @folder.enter
         read(text)
         @folder.leave
+        @values = outside
       end
 
       def record(words) = @found.concat(words.filter_map { |word| known(word) && @folder.resolve(word) })
@@ -85,7 +97,8 @@ module Plastic
       def expand(text)
         names = text.scan(VARIABLE).flatten.compact.uniq.select { |name| @values.key?(name) }
         names.reduce([text]) do |texts, name|
-          pattern = /\$(?:\{#{name}\}|#{name}(?!\w))/
+          quoted = Regexp.escape(name)
+          pattern = /\$(?:\{#{quoted}\}|#{quoted}(?!\w))/
           texts.flat_map { |each| @values[name].map { |value| each.gsub(pattern) { value } } }
         end
       end

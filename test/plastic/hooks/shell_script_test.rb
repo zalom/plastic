@@ -10,7 +10,7 @@ class ShellScriptTest < Minitest::Test
   Redirect = Plastic::Hooks::ShellLexer::Redirect
 
   def script(words, redirects: [], stdin: nil)
-    redirects = redirects.map { |op, target, body| Redirect.new(op:, target:, body:) }
+    redirects = redirects.map { |op, target, body| Redirect.new(op:, target:, body:, inner: []) }
     Plastic::Hooks::ShellScript.new(Plastic::Hooks::ShellCommand.new(words, redirects), stdin)
   end
 

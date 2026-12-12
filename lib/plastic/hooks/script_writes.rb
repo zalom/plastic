@@ -18,20 +18,27 @@ module Plastic
       ].freeze
       # An awk program writes when it prints to a file or a command, or runs a command.
       AWK = /\bprintf?\b[^;}]*[>|]|\bsystem\s*\(/
-      LITERAL = /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/
+      LITERAL = /"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|%[qQwWx]?(?:\(([^)]*)\)|\[([^\]]*)\]|\{([^}]*)\}|<([^>]*)>)/
       ROOTED = %r{(?<![\w.])~?/[^\s'"`;,(){}\[\]<>|]+}
       PATH = %r{[/.*?]|\A[~$]}
+      NAME = /\A[A-Za-z_]\w*\z/
 
       # Whether the script shows a write call; `language` is :awk for an awk program.
       def self.writes?(text, language = :program)
         (language == :awk) ? text.match?(AWK) : CALLS.any? { |call| text.match?(call) }
       end
 
-      # The words of the script that look like paths: each word of its strings with a slash, a dot or a glob in it or
-      # a ~ or $ before it, and each rooted word outside its strings. A file mode such as > before a word is dropped.
+      # The words of the script that look like paths: each word of its strings, %q(...) and %w[...] included, with a
+      # slash, a dot or a glob in it or a ~ or $ before it, and each rooted word outside its strings. A file mode such
+      # as > before a word is dropped.
       def self.words(text)
         quoted = text.scan(LITERAL).flat_map { |pair| pair.compact.first.split }.map { |word| word.sub(/\A[+<>|]+/, "") }
         [*quoted.grep(PATH), *text.gsub(LITERAL, " ").scan(ROOTED)].uniq
+      end
+
+      # The values of the variables in `values` that the script names, such as the F of ENV["F"].
+      def self.variables(text, values)
+        values.select { |name, _| name.match?(NAME) && text.match?(/\b#{name}\b/) }.values.flatten
       end
     end
   end
