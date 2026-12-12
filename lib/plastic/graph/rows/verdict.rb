@@ -10,7 +10,7 @@ module Plastic
         include Record
       end
       Verdict::VERDICTS = %w[accept revise].freeze
-      Verdict::ROUNDS = 2
+      Verdict::ROUNDS = 3
     end
   end
 end
