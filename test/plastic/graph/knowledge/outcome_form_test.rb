@@ -29,6 +29,42 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal [false, false], [Form.in_form?("Approved", "approved: the owner on 2026-12-12"), Form.in_form?("Approved", "Approved : the owner on 2026-12-12")]
   end
 
+  def test_text_that_opens_with_its_label_word_in_any_other_way_is_out_of_form_for_every_label
+    texts = {
+      "Merged" => "into main at 4f2a9c1",
+      "Committed" => "at 4f2a9c1",
+      "Delivered" => "resources/output/files because x",
+      "Approved" => "by the owner on 2026-12-12",
+      "Abandoned" => "superseded by intent 12"
+    }
+    openings = ["\t: ", " ", " - ", " — ", "\t", "- ", "– ", "— "]
+
+    assert_equal [[false] * openings.size] * 5, texts.map { |label, text| openings.map { |opening| Form.in_form?(label, "#{label}#{opening}#{text}") } }
+  end
+
+  def test_the_label_word_with_a_dash_right_after_it_and_nothing_more_is_out_of_form
+    labels = %w[Merged Committed Delivered Approved Abandoned]
+
+    assert_equal [false] * 15, labels.product(%w[- – —]).map { |label, dash| Form.in_form?(label, "#{label}#{dash}") }
+  end
+
+  def test_the_three_approvals_the_review_found_are_out_of_form
+    values = ["Approved\t: the owner on 2026-12-12", "Approved by the owner on 2026-12-12", "approved - the owner on 2026-12-12"]
+
+    assert_equal [false, false, false], values.map { |value| Form.in_form?("Approved", value) }
+  end
+
+  def test_text_that_carries_its_label_word_later_or_a_name_that_starts_with_it_stays_in_form
+    values = [["Approved", "the owner on 2026-12-12, Approved: in person"], ["Approved", "approved-by-board on 2026-12-12"],
+      ["Merged", "merged-fix into main at 4f2a9c1"], ["Committed", "committed/v2 at 4f2a9c1"]]
+
+    assert_equal [true] * 4, values.map { |label, text| Form.in_form?(label, text) }
+  end
+
+  def test_a_text_reads_as_outcome_md_reads_it_with_every_asterisk_deleted
+    assert_equal "Approved by the owner on 2026-12-12", Form.unmarked("**Approved** by *the owner* on 2026-12-12")
+  end
+
   def test_the_form_shown_for_a_label_is_its_template
     assert_equal "Approved: <person> on <YYYY-MM-DD>", Form.shown("Approved")
   end
