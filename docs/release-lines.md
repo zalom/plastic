@@ -9,8 +9,8 @@ takes a bug fix or a small feature. After each change lands on `main`, `main` is
 `alpha` and into `beta` by a direct merge with no pull request.
 
 The owner ruled the trunk and the switch on 29 November 2026, the role of each branch on 4
-December, the direct merge on 5 December, and the place of bug fixes and small features on 11
-December 2026.
+December, the direct merge on 5 December, the place of bug fixes and small features on 11
+December, and on 12 December 2026 who cuts a release and where the shared checkout stays.
 
 A push to `alpha`, `beta`, or `main` is the release: `.github/workflows/publish.yml` creates
 the tag and the GitHub release for a version that has no tag yet. A push whose version already
@@ -48,10 +48,15 @@ every push to the three branches and on every pull request into them, so a direc
 7. **`alpha` and `beta` follow `main`.** After each change lands on `main`, `main` is merged into
    `alpha` and into `beta` by a direct merge with no pull request, so both stay mergeable from
    `main`. Each branch keeps its own version.
-8. **A release is cut on the owner's word.** Raising the version in `package.json` on a branch
-   is what publishes a release from it.
+8. **The agent that merged fixes cuts the patch release.** After fixes merge into `main`, the
+   agent that merged them cuts the patch release by its own `chore: release X.Y.Z` commit, as
+   the betas were cut. A minor or major release stays on the owner's word. Raising the version
+   in `package.json` on a branch is what publishes a release from it.
 9. **A branch moves only by a merge or a fast-forward.** No branch is force-pushed, and a pushed
    branch is never rebased.
+10. **The shared checkout stays on `main`.** The shared checkout of the repository stays on
+    `main` and is fast-forwarded after each merge, so a session reads the `AGENTS.md` of the
+    trunk. Work on any other branch runs in a worktree.
 
 A clean install and an update from the previous release prove each release, as the section
 [Prove a release before the push](#prove-a-release-before-the-push) says.
@@ -60,11 +65,13 @@ A clean install and an update from the previous release prove each release, as t
 
 After each change lands on `main`, merge `main` into `alpha` and into `beta` directly, with no pull
 request. Each branch keeps its own version in `package.json`, so the merge never fast-forwards,
-and the version that `main` brings is set back. For `alpha`:
+and the version that `main` brings is set back. The shared checkout stays on `main`, so the merge
+runs in a worktree of the branch. For `alpha`:
 
 ```bash
 git fetch origin
-git switch alpha && git pull --ff-only origin alpha
+git worktree add /path/to/scratch/alpha alpha && cd /path/to/scratch/alpha
+git pull --ff-only origin alpha
 git merge --no-ff --no-commit origin/main
 ```
 
@@ -80,7 +87,8 @@ git push origin alpha
 
 `ruby bin/release-check --branch alpha` must pass before the push: it checks that the branch
 carries a version of its own channel. That version already has its tag, so the push publishes
-nothing, and the test workflow runs the suite on the result. Do the same for `beta`.
+nothing, and the test workflow runs the suite on the result. Remove the worktree with
+`git worktree remove /path/to/scratch/alpha`, then do the same for `beta`.
 
 ## Move tested work from alpha to beta
 
@@ -109,16 +117,16 @@ pull request, so CI runs the suite on the result and the owner reviews the move.
 
 ## Release main
 
-1. On the owner's word, branch from `main`. Move the entries under `## Unreleased` in
-   `CHANGELOG.md` to a heading for the new version, set `package.json` to that version with no
-   suffix, and commit `chore: release X.Y.Z`. A fix to a stable release takes the next patch
-   version.
+1. Branch from `main`. After fixes merge into `main`, the agent that merged them does this for
+   the next patch version; a minor or major release waits for the owner's word. Move the entries
+   under `## Unreleased` in `CHANGELOG.md` to a heading for the new version, set `package.json`
+   to that version with no suffix, and commit `chore: release X.Y.Z`.
 2. Prove the release with the two installs of the next section.
 3. Open a pull request into `main` and merge it once CI passes. The push to `main` publishes the
    release.
-4. Merge `main` into `alpha` and into `beta`, as
-   [Merge main into alpha and beta](#merge-main-into-alpha-and-beta) says. Each branch keeps its
-   own version.
+4. Fast-forward the shared checkout to `main`, then merge `main` into `alpha` and into `beta`,
+   as [Merge main into alpha and beta](#merge-main-into-alpha-and-beta) says. Each branch keeps
+   its own version.
 
 ## Release a beta
 

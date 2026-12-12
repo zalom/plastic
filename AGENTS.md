@@ -97,6 +97,8 @@ Plastic uses trunk-based development. `main` is the trunk and the stable line: i
   scoped commits, not a second worktree.
 - Do isolated feature work in that worktree, not the shared checkout, so parallel sessions and
   the main working copy stay clean. Run and test inside it, then merge the branch back.
+- The shared checkout of the repository stays on `main` and is fast-forwarded after each merge,
+  so a session reads the `AGENTS.md` of the trunk. The owner ruled so on 12 December 2026.
 - Clean up when done: remove the worktree after the branch is merged. Never leave an orphaned
   worktree, and run `git worktree prune` if you hit a stale reference.
 
@@ -139,6 +141,9 @@ written.
   message, never work around the hook.
 - Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`).
 - `package.json` is the one version file. Raise it only to cut a release, as `docs/release-lines.md` says.
+- After fixes merge into `main`, the agent that merged them cuts the patch release by its own
+  `chore: release X.Y.Z` commit, as the betas were cut. A minor or major release stays on the
+  owner's word. The owner ruled so on 12 December 2026.
 - A push to `alpha`, `beta` or `main` is the release. `.github/workflows/publish.yml`
   creates the tag and the GitHub release for a version with no tag yet. It builds the release
   files with `bin/build-release`. Do not create a tag or a release by hand.
