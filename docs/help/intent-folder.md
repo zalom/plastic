@@ -32,7 +32,7 @@ Everything else the work makes or reads. The agent writes here and no core file.
 
 | Folder | Purpose | Sync |
 | --- | --- | --- |
-| `resources/output/reports/` | A report that `plastic intent report` recorded, or one that the setting reports.mandatory names. | recorded |
+| `resources/output/reports/` | A report that `plastic intent report` recorded, or one that the setting reports.mandatory names. Every file in the subfolder that holds such a report, and below it, is a part of that report, such as its build script, figures and published copy. At the root of this folder only the reports, the files they link to and a links file stay. A links file has a name that ends in `links.md` and lists where the reports were published. | recorded |
 | `resources/output/files/` | The files the work delivers. | by type |
 | `resources/references/` | Copies of outside material the work reads. | setting |
 | `resources/tmp/` | Tool output, packets, plans, notes, link lists and parts of a research job. | never |

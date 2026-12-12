@@ -25,6 +25,9 @@ module Plastic
 
         def self.report?(rel) = rel.start_with?(FOLDER)
 
+        # Whether `rel` is a links file at the root of the reports folder.
+        def self.links?(rel) = report?(rel) && Layout.links_file?(rel.delete_prefix(FOLDER))
+
         # Why `rel` is no plain path inside resources/output/reports/, or nil. A plain path has no ., .. or empty part.
         def self.path_problem(rel)
           return "#{rel} is an absolute path; give the path inside the intent folder" if rel.start_with?("/")
@@ -50,6 +53,10 @@ module Plastic
         def mandatory?(rel) = @mandatory.include?(rel.delete_prefix(FOLDER)) && Reports.report?(rel)
 
         def recorded?(intent_id, rel) = !intent_id.nil? && recorded.include?([intent_id, rel])
+
+        # The folders below the reports folder that hold a recorded or mandatory report of the intent among `rels`. Every
+        # file in such a folder, and below it, is a part of its report. The reports folder itself is no report's folder.
+        def folders(intent_id, rels) = rels.select { |rel| listed?(intent_id, rel) }.map { |rel| "#{File.dirname(rel)}/" }.uniq - [FOLDER]
 
         private
 
