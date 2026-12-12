@@ -11,9 +11,7 @@ module Plastic
       # whether a file under resources/ that changed since its last print is kept as
       # written by the commands that print, sync.keep_resources_edits, off unless set.
       SyncSettings = Data.define(:selection, :remove_after_import, :keep_resources_edits) do
-        def self.none = new(selection: SyncSelection.none, remove_after_import: false)
-
-        def initialize(keep_resources_edits: false, **settings) = super
+        def self.none = new(selection: SyncSelection.none, remove_after_import: false, keep_resources_edits: false)
 
         # The same settings, with the recorded reports read from the store `database`.
         def for_store(database) = with(selection: selection.for_store(database))

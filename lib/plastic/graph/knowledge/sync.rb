@@ -83,9 +83,6 @@ module Plastic
         # The printed files a person changed by hand, for the prints `kinds` name and the facts of the call.
         def hand_edited(kinds, facts) = HandEdits.new(@retrieval, @folder, @databases, DeclaredPrints.new(@retrieval, kinds, facts).call).call
 
-        # Prints `prints`, but a file under resources/ that changed since its last print when sync.keep_resources_edits is on.
-        def print_kept(prints) = printer.print(HandEdits.new(@retrieval, @folder, @databases, prints).printable)
-
         def printer = (@printer ||= Printer.new(@folder, @databases, @retrieval))
 
         private

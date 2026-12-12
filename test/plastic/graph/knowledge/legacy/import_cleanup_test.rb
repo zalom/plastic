@@ -16,7 +16,7 @@ class KnowledgeLegacyImportCleanupTest < Plastic::TestCase
     folder.write("INDEX.md", "original")
   end
 
-  def removing = Plastic::Graph::Knowledge::StoreFolder.new(store_root, sync: Plastic::Graph::Knowledge::SyncSettings.new(selection: Plastic::Graph::Knowledge::SyncSelection.none, remove_after_import: true))
+  def removing = Plastic::Graph::Knowledge::StoreFolder.new(store_root, sync: Plastic::Graph::Knowledge::SyncSettings.new(selection: Plastic::Graph::Knowledge::SyncSelection.none, remove_after_import: true, keep_resources_edits: false))
 
   def cleanup(store_folder = folder) = Plastic::Graph::Knowledge::Legacy::ImportCleanup.new(store_folder, store_graphs.retrieval, @plastic_home)
 

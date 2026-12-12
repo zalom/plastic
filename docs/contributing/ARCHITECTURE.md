@@ -326,7 +326,7 @@ operating system frees the lock when its holder ends. No setting turns the lock 
 
 The hand-edit check of a command that prints covers every file it would print. With
 `sync.keep_resources_edits` on, `Graph::Knowledge::Sync::HandEdits` leaves out each file under
-`resources/`, and `Graph::Knowledge::Sync#print_kept` does not print over such a file when it changed
+`resources/`, and `Graph::GraphWriter#print_intent` does not print over such a file when it changed
 since its last print. Its `printed` hash stays as it was, so the next sync up reads the file. The
 setting is off by default, and with it off every file keeps the check.
 
