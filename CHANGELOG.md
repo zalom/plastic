@@ -5,6 +5,8 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 
 ## Unreleased
 
+- `plastic graph show` prints the findings of each done node on a `findings:` line under the node, so a judge told to read the findings of every node finds them without opening `graph.json`. Each line after a line break in the findings is indented by two spaces. With `--json`, the answer carries `result.nodes`, with the fields and the findings of every node, and `result.edges` for each need, next to `result.runs`.
+
 ## 3.0.1
 
 Release 3.0.1 fixes 10 defects of 3.0.0. The newest change comes first.

@@ -26,7 +26,7 @@ module Plastic
         "graph lapsed" => ["Commands::Graph::Lapsed", "List the agent deliveries whose claims lapsed and the command that restarts each"],
         "graph ready" => ["Commands::Graph::Ready", "List the nodes ready to claim"],
         "graph resume" => ["Commands::Graph::Resume", "Say where each named store's work stopped and what runs next"],
-        "graph show" => ["Commands::Graph::Show", "Print every node, with the node it was found in, and every need of an intent"]
+        "graph show" => ["Commands::Graph::Show", "Print every node of an intent, with its findings and the node it was found in, and every need"]
       },
       "chat" => {
         "chat list" => ["Commands::Chat::List", "List the recorded chat messages of every store in time order, from a day on with --since"]

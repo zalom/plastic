@@ -55,6 +55,13 @@ failure, a question or an impediment goes in with `plastic node fail`, `plastic 
 `plastic node impede` instead. `plastic node release` sets a claimed or failed node back to
 `open`, and `plastic node resolve` reopens a `needs_info` or `impeded` node with its answer.
 
+`plastic graph show ID` prints the findings of each done node on a `findings:` line under the
+node, after its `input:` lines. Each line after a line break in the findings is indented by two
+spaces, so no line of the text reads as a new label. A judge reads the findings there, not in
+`graph.json`. With `--json`, `result.nodes` holds every node with its `id`, `title`, `kind`,
+`criterion`, `state`, `claimed_by`, `found_in`, `deadline`, `inputs` and `findings`, which is null
+when the node has none, and `result.edges` holds the `from` and `to` of each need.
+
 Each of `node done`, `node fail`, `node ask` and `node impede` takes `--file PATH`, repeated for
 more than one file. The call reads the changed files of the intent folder, limited to the named
 paths, in the same transaction as the move, so the node's result and the files it changed land
