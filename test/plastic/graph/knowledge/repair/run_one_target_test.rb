@@ -6,8 +6,9 @@ require_relative "../../../../test_helpers/resources_homes"
 
 # Files of one intent folder with the same bytes that the layout sends to one target: the repair moves one of them, deletes
 # the others with their rows, and the links to each of them point at the target. In the first pair the file directly in
-# resources/ sorts first, and in the second it sorts second. The targets of the third pair differ only in letter case, so
-# they name one file on a disk that ignores letter case, as a Mac's does by default, and one spelling on every disk.
+# resources/ sorts first, and in the second it sorts second. The targets of the third pair differ only in letter case, and
+# those of the fourth are the NFC and NFD spellings of one name, so each pair names one file on a Mac's default disk, and
+# one spelling on every disk.
 class RepairRunOneTargetTest < Plastic::TestCase
   include ResourcesHomes
 
@@ -15,7 +16,8 @@ class RepairRunOneTargetTest < Plastic::TestCase
 
   SAME = { "resources/a.md" => "resources/tmp/a.md", "resources/output/a.md" => "resources/tmp/a.md",
            "resources/output/z.md" => "resources/tmp/z.md", "resources/z.md" => "resources/tmp/z.md",
-           "resources/B.md" => "resources/tmp/B.md", "resources/output/b.md" => "resources/tmp/B.md" }.freeze
+           "resources/B.md" => "resources/tmp/B.md", "resources/output/b.md" => "resources/tmp/B.md",
+           "resources/café.md" => "resources/tmp/café.md", "resources/output/café.md" => "resources/tmp/café.md" }.freeze
   BYTES = "# Same\n"
 
   def folder = Plastic::Graph::Knowledge::StoreFolder.new(store_root)
@@ -39,7 +41,7 @@ class RepairRunOneTargetTest < Plastic::TestCase
   def test_one_copy_lands_at_each_target
     repair
 
-    assert_equal [[BYTES] * 3, %w[B.md a.md z.md]], [SAME.values.uniq.map { |rel| files[rel] }, Dir.children(File.join(store_root, INTENT, "resources/tmp")).sort]
+    assert_equal [[BYTES] * 4, %W[B.md a.md café.md z.md]], [SAME.values.uniq.map { |rel| files[rel] }, Dir.children(File.join(store_root, INTENT, "resources/tmp")).sort]
   end
 
   def test_no_file_and_no_row_of_the_pairs_stays_at_its_old_place

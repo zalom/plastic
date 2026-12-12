@@ -4,17 +4,17 @@ require_relative "../../../test_helper"
 require_relative "../../../test_helpers/resources_homes"
 require_relative "../../../../lib/plastic/commands/intent/repair"
 
-# plastic intent repair and its dry run on two files whose targets differ only in letter case. On a disk that ignores
-# letter case, as a Mac's does by default, the two targets are one file, so the plan reads them as one target on every
+# plastic intent repair and its dry run on two files whose targets name one file on a Mac's default disk: they differ only
+# in letter case, or they are the NFC and NFD spellings of one name. The plan reads such targets as one target on every
 # disk. Beside them, an empty .gitkeep placeholder bound for the target of another file is removed, as before.
 class IntentRepairOneTargetCaseTest < Plastic::TestCase
   include ResourcesHomes
 
   fixtures :alpha_synced
 
-  UPPER = "resources/A.md"
-  LOWER = "resources/output/a.md"
-  TARGET = "resources/tmp/A.md"
+  # Each pair: the two files, and the one target, spelled as the first file's target.
+  PAIRS = { case: %w[resources/A.md resources/output/a.md resources/tmp/A.md],
+            form: %W[resources/café.md resources/output/café.md resources/tmp/café.md] }.freeze
   ASK = "move all but one of them away, then run plastic intent repair again"
 
   def setup
@@ -26,24 +26,34 @@ class IntentRepairOneTargetCaseTest < Plastic::TestCase
 
   def files = snapshot(File.join(store_root, INTENT))
 
-  def put(upper, lower) = { UPPER => upper, LOWER => lower }.each { |rel, text| write("#{INTENT}/#{rel}", text) }
+  def put(pair, first, second) = PAIRS.fetch(pair).first(2).zip([first, second]).each { |rel, text| write("#{INTENT}/#{rel}", text) }
 
-  def test_files_with_different_bytes_refuse_the_repair_and_its_dry_run_and_nothing_changes
-    put("# Upper\n", "# Lower\n")
+  def refused(pair)
+    put(pair, "# First\n", "# Second\n")
     before = [files, row_digest]
     results = [repair("1", "--dry-run"), repair("1")]
-    line = "plastic: refused, #{INTENT}/#{UPPER} and #{INTENT}/#{LOWER} would move to #{INTENT}/#{TARGET}, and their bytes differ; #{ASK}"
+    one, two, target = PAIRS.fetch(pair)
+    line = "plastic: refused, #{INTENT}/#{one} and #{INTENT}/#{two} would move to #{INTENT}/#{target}, and their bytes differ; #{ASK}"
 
     assert_equal [[3, "", line]] * 2, results.map { |result| [result.code, result.out, result.err.lines(chomp: true).first] }
     assert_equal before, [files, row_digest]
   end
 
-  def test_files_with_the_same_bytes_leave_one_copy
-    put("# Same\n", "# Same\n")
+  def one_copy(pair)
+    put(pair, "# Same\n", "# Same\n")
     result = repair("1")
+    target = PAIRS.fetch(pair).last
 
-    assert_equal [0, "", ["A.md"], "# Same\n"], [result.code, result.err, Dir.children(File.join(store_root, INTENT, "resources/tmp")), files[TARGET]]
+    assert_equal [0, "", [File.basename(target)], "# Same\n"], [result.code, result.err, Dir.children(File.join(store_root, INTENT, "resources/tmp")), files[target]]
   end
+
+  def test_files_whose_targets_differ_in_letter_case_with_different_bytes_refuse_and_nothing_changes = refused(:case)
+
+  def test_files_whose_targets_differ_in_letter_case_with_the_same_bytes_leave_one_copy = one_copy(:case)
+
+  def test_files_whose_targets_are_nfc_and_nfd_spellings_with_different_bytes_refuse_and_nothing_changes = refused(:form)
+
+  def test_files_whose_targets_are_nfc_and_nfd_spellings_with_the_same_bytes_leave_one_copy = one_copy(:form)
 
   def test_an_empty_placeholder_beside_a_full_one_for_one_target_is_removed_and_the_full_one_moves
     write("#{INTENT}/resources/.gitkeep", "")
