@@ -304,7 +304,7 @@ order, and later hooks read it from the session row.
 | Session end | `plastic hook end` | Sets the end time and the reason, and releases the node claims and the driver claims of the session. |
 | Every other event | Nothing | No hook runs. |
 | Message display (Claude Code) | The screens launcher | Paints the screens when the setting `screens` (set with `plastic config set KEY VALUE`) turns them on. |
-| Status line (Claude Code) | The statusline launcher | Prints the status line when the setting `statusline` (set with `plastic config set KEY VALUE`) turns it on. |
+| Status line (Claude Code) | The statusline launcher | Prints the status line when the setting `statusline` (set with `plastic config set KEY VALUE`) turns it on. When the payload carries a quota meter, it writes the reading, with the session and the harness that wrote it, to the quota cache that `docs/reference/harness-adapters.md` describes. |
 
 ### Sync
 
