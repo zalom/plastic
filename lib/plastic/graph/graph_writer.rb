@@ -38,6 +38,7 @@ module Plastic
       def_delegators "@writers.verdicts", :rounds_left?
       def_delegator "@logged.grants", :write, :grant_round
       def_delegator "@logged.handovers", :write, :hand_over
+      def_delegator "@logged.owner_closes", :write, :close_by_owner
       def_delegators "@writers.links", :add_link, :remove_link
       def_delegator "@writers.links", :target_problem, :link_target_problem
       def_delegator "@writers.links", :refusal, :link_refusal

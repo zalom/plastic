@@ -24,7 +24,7 @@ class NextPlanStepCaseTest < Plastic::TestCase
 
   def test_a_locked_intent_with_no_plan_hands_the_agent_the_plan_step
     alpha_specified(UNKEYED_CRITERION)
-    ran("intent approve 1", "intent auto 1")
+    ran("intent auto 1", "intent approve 1")
 
     assert_case line("next"), code: 0, out: [PLAN_STEP]
   end
@@ -171,6 +171,17 @@ class NextWithoutGoAheadTest < Plastic::TestCase
     result = plastic("next", table: Plastic::CLI::TABLE)
 
     assert_call result, code: 0, out: "1. Ask the owner for the go-ahead. Only after the owner gives it, record it with plastic intent approve 1.\nbecause: the owner must give the go-ahead for intent 1\n"
+  end
+
+  # A future intent refuses the go-ahead until it starts, so its settled spec leads to the start.
+  def test_a_settled_spec_of_a_future_intent_offers_its_start
+    intent = open_intent(status: "future")
+    write("#{intent.dir}/spec.md", "# Spec\n\n## Done criteria\n- [done] ships\n\n## Open Questions\n- none\n")
+    plastic("store", "sync", "up", table: Plastic::CLI::TABLE)
+    result = plastic("next", table: Plastic::CLI::TABLE)
+
+    assert_call result, code: 0, out: ["next: plastic intent start 1",
+      "because: intent 1 is future; its Why phase begins with plastic intent start 1, or with plastic intent auto 1 for agent delivery"]
   end
 end
 

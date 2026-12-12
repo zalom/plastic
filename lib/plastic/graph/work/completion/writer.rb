@@ -63,7 +63,7 @@ module Plastic
 
           def completion_row(intent_id, check)
             criteria = check.criteria
-            { intent_id:, at: Plastic.timestamp(@retrieval.clock.now), session_id: @session, judge: "verdict", criteria:,
+            { intent_id:, at: Plastic.timestamp(@retrieval.clock.now), session_id: @session, judge: Review.new(@retrieval, intent_id).judge, criteria:,
               evidence: Evidence.new(@retrieval, intent_id).by_criterion(criteria.keys), outcome_sha256: check.outcome_hash }
           end
 

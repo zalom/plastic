@@ -261,6 +261,19 @@ class GraphResumeStoresTest < Plastic::TestCase
       "then: plastic intent spec 1 (because intent 1 has no done criteria)", "", "next: plastic intent spec 1 --project b"], shown.reject { |line| line.start_with?("because:") }
   end
 
+  def test_a_future_intent_whose_spec_is_settled_names_its_start_as_its_then_line
+    intent = open_intent(status: "future")
+    write("#{intent.dir}/spec.md", CLEAR_SPEC)
+    plastic("store", "sync", "up", table: Plastic::CLI::TABLE)
+
+    result = call
+
+    assert_equal [0, ""], [result.code, result.err]
+    assert_includes lines(result), "then: plastic intent start 1 (because intent 1 is future; its Why phase begins with plastic intent start 1, " \
+                                   "or with plastic intent auto 1 for agent delivery)"
+    assert_equal "next: plastic intent start 1", next_line(result)
+  end
+
   def test_a_name_that_is_no_project_exits_2_and_lists_the_projects
     register("b")
 

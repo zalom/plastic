@@ -9,7 +9,7 @@ module Plastic
       class Add < Routine
         intent_subject
         argument :title, label: "TITLE", text: "what the node is for"
-        option :criterion, switch: "--criterion KEY", text: "the key of the spec done criterion this node serves", required: true
+        option :criterion, switch: "--criterion KEY", text: "the key of the spec done criterion this node serves; a node serves one, so add a node for each criterion", required: true
         option :kind, switch: "--kind KIND", text: "orchestrator, work or retrieval; work when left out"
         option :found_in, switch: "--found-in NODE", text: "the node of this intent where the new work was found; it orders nothing"
         option :inputs, switch: "--input PATH", text: "a file the node reads; repeat for more, kept in the order given", repeatable: true

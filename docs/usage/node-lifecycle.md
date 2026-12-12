@@ -18,6 +18,9 @@ person talks to, moves a node. The agents it dispatches do the work and report b
 ## Added
 
 `plastic node add` writes an `open` node, keyed to one done criterion of `spec.md`.
+A second `--criterion` with another key exits 2 and adds no node, so a node is added for each
+criterion. Every switch that takes one value is refused the same way when it is given a second,
+different value.
 `plastic edge add ID FROM TO` says that one node needs another. A node is ready when every node
 it needs is done, and `plastic graph ready ID` lists the ready nodes, and for a failed, needs_info or impeded node a `repair:` line naming the nodes that wait on it, the region to re-plan. Only an `open` node can be
 removed.

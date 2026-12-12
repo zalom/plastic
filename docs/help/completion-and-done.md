@@ -16,22 +16,45 @@ An abandoned intent writes why it is dropped, with an `Abandoned:` line, and one
 writes a `Reverted:` line. A guard hook refuses an agent write to outcome.md, so these commands are
 the way to write it.
 
-`plastic intent end ID` takes no options. It closes the intent when the rows allow it:
+`plastic intent end ID` closes the intent when the rows allow it:
 every live node done, every criterion covered, an accepted verdict at or after the newest live
 node change, and one delivery line under `## Verification` in outcome.md, as
 [Store the delivered work](#store-the-delivered-work) describes. With `review.pull_request` set to `required`, it also needs a
 `Pull request:` bullet and an `Approved:` bullet. An unapproved pull request is a refusal
 (exit 3), and a live node claim of another session is a refusal (exit 3). Anything else that is
 missing comes back as a handoff with exit 1, and nothing closes.
+
+Every intent has three review rounds. The third revise stops the intent for the owner, who
+chooses one of four commands: `plastic intent end ID REASON --owner` closes it as done,
+`plastic intent abandon ID` drops it, `plastic intent handover ID FOLLOW_UP REASON --owner`
+hands the last gap to a follow-up intent, and `plastic intent grant ID REASON --owner` gives
+one more round. Each runs only on the owner's word, and an agent never chooses one for the
+owner. The owner's close takes the place of the accepted verdict, and every other check still
+holds. It writes one `closed_by_owner` line, `Closed by the owner: REASON`, to the work log,
+and the completion row names `owner` as its judge. A reason without `--owner`, or `--owner`
+without a reason, exits 2. While a round is left or an accepted verdict counts, the owner's
+close is refused with exit 3 and nothing is written. A note on an intent that waits on the
+owner is written, and its `because:` line names the stop and the four commands.
 Plastic never merges or runs version control.
 
-The completion row holds the judge `verdict` and the evidence built from the rows: each
-criterion key with its done nodes and their findings. The close,
-prints the intent files, and hands the agent the steps that stop the processes and agents the
-intent started. `plastic intent abandon ID` closes an intent that will not ship, once
+The completion row holds the judge, `verdict` or `owner`, and the evidence built from the rows: each
+criterion key with its done nodes and their findings. The close prints the intent files and
+hands the agent the end tail: stop the processes and agents the intent started, remove the
+intent's code worktree, and delete its branch once it is merged. The worktree steps print when the
+store's project names a repository, and they name the repository, the worktree path and the branch
+that `plastic intent start` printed. Version control refuses a worktree with uncommitted changes
+and a branch that is not merged: the agent keeps it, never forces it, and names it to the owner as
+a stop. Plastic runs no version control command. `plastic intent abandon ID` closes an intent that will not ship, once
 outcome.md holds its summary and an `Abandoned:` bullet, which `plastic intent note ID TEXT
 --kind Abandoned` writes. An intent that started also needs a `Reverted:` bullet first; a future
 or open intent with no node has nothing to revert. It writes no completion row.
+Its tail holds the same worktree steps for an intent that started; one that never started made
+no worktree.
+
+`plastic worktree closed` lists the code worktrees that done or abandoned intents left on disk,
+with the branch, the repository, the store and the intent of each, and hands the agent the same
+steps for each. `--stores a,b` reads several stores. It changes no row, so a closed intent stays
+as it is.
 
 Once the intent is closed, it takes no more rulings, nodes or verdicts: a done intent is never
 moved back to active.

@@ -134,6 +134,12 @@ Each page explains one plastic command in six parts: what it does, how to call i
 | [`plastic graph resume`](graph-resume/README.md) | Say where each named store's work stopped and what runs next |
 | [`plastic graph show`](graph-show/README.md) | Print every node of an intent, with its findings and the node it was found in, and every need |
 
+## worktree
+
+| Command | What it does |
+| --- | --- |
+| [`plastic worktree closed`](worktree-closed/README.md) | List the worktrees that done or abandoned intents left, with the steps that close each |
+
 ## chat
 
 | Command | What it does |
