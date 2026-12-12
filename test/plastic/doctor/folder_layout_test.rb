@@ -10,7 +10,7 @@ require_relative "../../../lib/plastic/doctor/folder_layout"
 class DoctorFolderLayoutTest < Plastic::TestCase
   include ResourcesHomes
 
-  Scope = Struct.new(:plastic_home, :projects)
+  Scope = Struct.new(:plastic_home, :projects, :named_slug)
   REPAIR = "plastic intent repair --all --project global"
   LABEL = "layout global 1--alpha:"
   REVISIONS = "# Revisions\n\n## Revision v1 - 2026-08-30\n\nThe first change.\n"
@@ -126,6 +126,13 @@ class DoctorFolderLayoutTest < Plastic::TestCase
     assert_equal ["layout global:", "layout beta:"], found.map(&:label)
   end
 
+  def test_a_named_store_is_the_only_store_checked
+    FileUtils.mkdir_p(File.join(@plastic_home, "stores", "beta"))
+    found = Plastic::Doctor::FolderLayout.checks(Scope.new(@plastic_home, { "beta" => {} }, "beta"))
+
+    assert_equal ["layout beta:"], found.map(&:label)
+  end
+
   def test_the_check_changes_no_file
     put(OLD_FILES)
     before = snapshot(@plastic_home)
@@ -141,7 +148,7 @@ class DoctorFolderLayoutReportsTest < Plastic::TestCase
 
   fixtures :alpha_synced
 
-  Scope = Struct.new(:plastic_home, :projects)
+  Scope = Struct.new(:plastic_home, :projects, :named_slug)
   Reports = Plastic::Graph::Knowledge::Reports
   FOLDER = "resources/output/reports"
 
