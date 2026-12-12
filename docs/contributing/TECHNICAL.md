@@ -67,16 +67,16 @@ report Mutineer writes lives under that same `PLASTIC_TMP`, so a mutant that rea
 finds only the throwaway copy.
 
 Use the merge base with the target branch as the base commit. An older base makes the gate
-measure lines that the branch did not change. For a branch of `alpha`, the base is
-`origin/alpha`.
+measure lines that the branch did not change. For a branch of `main`, the base is
+`origin/main`, and for a branch of `alpha`, the base is `origin/alpha`.
 
 ## The tests
 
 The patterns and the rules for every test are in
 [Test a change](../../CONTRIBUTING.md#test-a-change). This section tells how the runs are built.
 
-CI runs the full suite on every push to `main` and `alpha`, and on every pull request
-into them. It runs `bin/test` with no argument for the unit layer, then `bin/test --e2e` for
+CI runs the full suite on every push to `main`, `beta` and `alpha`, and on every pull request
+into them or into a `plastic/` branch. It runs `bin/test` with no argument for the unit layer, then `bin/test --e2e` for
 the end-to-end (e2e) layer, the acceptance documents.
 
 On a full run, `bin/test` splits the test files in two. It runs the kernel tests under

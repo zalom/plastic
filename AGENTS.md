@@ -75,7 +75,7 @@ The Metrics cops are on for the whole repository in `.rubocop.yml`. `.rubocop_to
 
 #### Branches
 
-Plastic uses trunk-based development. `main` is the trunk: it holds the code that is installed, and every finished change lands on it by its own pull request once CI passes. `alpha` holds experimental work on its way to `main`, and that work reaches `main` behind a config switch that is off by default, in `lib/plastic/config/defaults.rb`, so a user of `main` gets the experimental behavior only after turning the switch on. After each change lands on `main`, `main` is merged into `alpha`. Plastic is open source, so it ships only what is useful to every user. A fix for the data of one store, such as the owner's own, runs once from a source checkout against that store and never merges into `alpha`, `beta` or `main`, not even behind a switch. `beta` is a pre-release of `main` that the owner cuts to try a release; it takes no change of its own. `main` releases a version with no suffix on the `latest` channel, `beta` releases `-beta.N` on the `beta` channel, and `alpha` releases `-alpha.N`. `bin/release-check` enforces the branch-to-suffix pairing. `docs/release-lines.md` holds the full rules.
+Plastic uses trunk-based development. `main` is the trunk and the stable line: it holds the code that is installed. Bug fixes and small features go to `main`, each by its own pull request once CI passes. `alpha` holds only experimental work while it is developed, and that work reaches `main` behind a config switch that is off by default, in `lib/plastic/config/defaults.rb`, so a user of `main` gets the experimental behavior only after turning the switch on. `beta` holds experimental work from `alpha` that passed development, to test locally or install and use; it moves there by a pull request on the owner's word. Neither `alpha` nor `beta` takes a bug fix or a small feature. After each change lands on `main`, `main` is merged into `alpha` and into `beta` by a direct merge with no pull request, and each branch keeps its own version. Plastic is open source, so it ships only what is useful to every user. A fix for the data of one store, such as the owner's own, runs once from a source checkout against that store and never merges into `alpha`, `beta` or `main`, not even behind a switch. `main` releases a version with no suffix on the `latest` channel, `beta` releases `-beta.N` on the `beta` channel, and `alpha` releases `-alpha.N`. `bin/release-check` enforces the branch-to-suffix pairing. `docs/release-lines.md` holds the full rules.
 
 ### Worktrees and node claims
 - One session drives an intent at a time. `plastic intent start` and `plastic intent auto` take the driver claim, which lapses after 15 minutes without a renewal, as a node claim does, and goes when the session ends. Another session is refused with exit 3 and the driver is named; the owner's word, `--take-over REASON`, takes it over.
@@ -132,6 +132,10 @@ written.
 - Plastic follows the trunk-based flow the owner ruled on 29 November 2026: `main` is the trunk
   and holds the installed code, and experimental work on `alpha` reaches `main` behind a config
   switch that is off by default. A migration that is experimental ships behind its switch as well.
+  The owner ruled the role of each branch on 4 December 2026, the direct merge of `main` into
+  `alpha` and `beta` with no pull request on 5 December, and on 11 December that bug fixes and
+  small features go to `main` and never to `alpha` or `beta`. A pull request is for work ordered
+  through an intent that needs the owner's review.
   Plastic ships only what is useful to every user: a fix for one store's data runs once from a
   source checkout and never ships, not even behind a switch (the owner ruled so on 29 November
   2026). Every release first passes a clean install in an empty home and an update from the

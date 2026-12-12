@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY);
 
 1. Name the file by the current UTC time, for example
    `lib/plastic/graph/db/migrate/store/20270105093000_add_node_owner.sql`. The version must sort
-   after every migration of its kind on `alpha`.
+   after every migration of its kind on the branch the work merges into, `main` for a bug fix
+   or a small feature.
 2. Write the SQL. A store migration names the attached file of each table: `main` is
    `knowledge_graph.db`, `work` is `work_graph.db` and `retrieval` is `retrieval_graph.db`. Do
    not write `BEGIN` or `COMMIT`: the migrator runs the whole run in one transaction.
@@ -37,7 +38,7 @@ CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY);
 4. Write the test first: migrate a file at the earlier layout and compare it with a fresh build.
    The layout comparisons in `test/plastic/graph/migration/store_migration_test.rb` and
    `test/plastic/graph/migration/home_migration_test.rb` already run every migration.
-5. Run the gate, `bundle exec ruby bin/verify-change origin/alpha`.
+5. Run the gate against that branch, such as `bundle exec ruby bin/verify-change origin/main`.
 
 The SQL need not run twice, because SQLite has no `ADD COLUMN IF NOT EXISTS`. The run is what
 is idempotent: a migration and its row commit together, so a second run finds the row and
