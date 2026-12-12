@@ -93,7 +93,7 @@ What the folder store/ of a store folder may hold beside its intent folders. `pl
 
 ## Amendments
 
-`plastic intent repair` changes the structure of a done or abandoned intent, and inside its files only a relative link that points at a file it moved. Its renames, moves and removals share one `amended` line for each intent folder, each kind with its reason. Each link it rewrites, in a done intent as in an open one, is an amendment of its own, whose row keeps the exact old and new link.
+`plastic intent repair` changes the structure of a done or abandoned intent, and inside its files only a relative link that points at a file it moved. Its renames, moves and removals share one `amended` line for each intent folder, each kind with its reason. Each link it rewrites, in a done intent as in an open one, is an amendment of its own, whose row keeps the exact old and new link. It reads no link in a Markdown or HTML file whose bytes are not text, such as a page saved compressed: that file moves as it is, and the repair and its dry run name it on one line.
 
 | Change | Reason |
 | --- | --- |
