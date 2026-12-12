@@ -370,6 +370,8 @@ exits 1. A hand edit of the `spec.md` or the `outcome.md` of a done or abandoned
 exit 1, and `Graph::Knowledge::Sync::ClosedEdits` names it; a file whose hash matches an `amended` line of the work
 log passes. A command that declares `previews` takes `--dry-run`: `Graph::DisposableCopy` runs the
 whole chain against a temporary copy of the store and prints what the call would change.
+`previews paths: [:path]` names the arguments that may be an absolute path into the home: the
+preview reads each one as the same path in the copy, and its answer names the path as given.
 
 ### The layout of an intent folder
 
