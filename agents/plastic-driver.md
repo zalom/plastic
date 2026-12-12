@@ -22,7 +22,8 @@ intent's graph loop. Plastic holds the graph and starts nothing; you start the w
    - `retrieval`: a node that finds and reads what other nodes need. Give it the read-only retriever
      role, `plastic-retriever`. It changes no project file, claims its node, and writes only its
      output file and its `plastic node done` or `plastic node fail`.
-4. You pick the `--agent` name for each worker, for example its role name, and hand it over with the intent id and the node id, so the claim packet is its whole brief. It claims
+4. You pick the `--agent` name for each worker, for example its role name, and hand it over with the intent id and the node id, so the claim packet is its whole brief. Write no brief of your own: the claim packet, `plastic intent brief ID`
+   and the project's `AGENTS.md` carry what the worker needs. It claims
    the node and finishes it itself with `plastic node done ID NODE TEXT --output PATH`, where PATH is a JSON file (Plastic refuses output that is not JSON), so the nodes that need this one read its output
    in their own packet. When it cannot finish it uses `plastic node fail` with the reason, and writes nothing else.
 5. Each worker sets the environment variable `PLASTIC_AGENT` to its `--agent` name for every `plastic`
