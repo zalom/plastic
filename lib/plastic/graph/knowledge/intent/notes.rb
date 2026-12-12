@@ -23,11 +23,12 @@ module Plastic
 
           def self.labels = KINDS.map(&:label)
 
-          # Why `text` cannot be a line of `label`: a line break, or a Verification line out of its form; else nil.
+          # Why `text` cannot be a line of `label`: a line break, or a Verification line out of its form; else nil. The
+          # form leaves out the label, which the line gets from #add.
           def self.problem(label, text)
             return "the note is one line; it holds a line break" if text.include?("\n")
 
-            "the #{label} line takes the form #{OutcomeForm.shown_forms(label)}" if OutcomeForm.formed?(label) && !OutcomeForm.in_form?(label, text)
+            "the #{label} line takes the form #{OutcomeForm.text_forms(label)}" if OutcomeForm.formed?(label) && !OutcomeForm.in_form?(label, text)
           end
 
           def self.for(body, kind) = new(OutcomeSection.for(body, kind.heading), kind)

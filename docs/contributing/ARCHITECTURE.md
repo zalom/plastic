@@ -250,11 +250,21 @@ so no workflow picks a number.
 | `Finished` | The chain ended. | 0 |
 | `HandedOff` | The agent has steps to do. The next call picks up where this one stopped. | 0, or 1 when the handoff stops as a failure |
 | `Failed` | A step broke. | 1 |
-| `Refused` | A step belongs to the owner. | 3 |
+| `Refused` | A rule said no. The step belongs to the owner or to the agent. | 3 |
 
 A refusal is a rule that says no: a closed or wrong-state intent, a blocked, held or capped node, a missing
 go-ahead, a thing that already exists. Every refusal exits 3, and `test/refusal_exit_guard_test.rb` fails a gate
 that names one and stops as a failure. A missing record, a file that cannot be read and a broken database exit 1.
+
+A refusal is the agent's step unless its gate carries `owner: true`, or the code raises it with `owner: true`. The
+mark goes only on the steps the owner decides: the used review rounds, a pull request that waits for the person's
+approval, a node claimed three times, a claim before the go-ahead, a second live driver, a sync that finds a record
+changed on both sides, a config file edited by hand, an install over an installed Plastic, and a project registered
+at another folder. Such a refusal prints "This step belongs to the owner. Stop and ask; do not retry with a flag."
+Any other refusal prints "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not
+retry with a flag." With `--json`, the error row carries `step`, `owner` or `agent`.
+`test/refusal_owner_guard_test.rb` fails a refusal whose words name the owner and that lacks the mark. It loads
+every workflow file under `lib/plastic`, so it fails when it runs alone too.
 A usage error exits 2. A command raises, and the `run` method maps the error: `Failure`
 gives 1, `Usage` and an unknown project give 2, and `Refusal` gives 3.
 
@@ -270,7 +280,7 @@ call ends.
 | `running` | The process is inside the chain, or it died there. | Starts again at the first workflow. |
 | `handed_off` | The agent has steps to do. | Reads the saved facts and checks the steps again. |
 | `failed` | A step broke. | Retries the workflow that broke. |
-| `refused` | The owner holds a step. | Asks again. |
+| `refused` | A rule said no. The step is the owner's only when the refusal carries the owner mark, else the agent's. | Asks again. |
 | `finished` | The chain ended. | Starts a new command run. |
 
 A step that changes state has a done check, so a change that already happened is skipped and
@@ -294,7 +304,7 @@ order, and later hooks read it from the session row.
 | Session end | `plastic hook end` | Sets the end time and the reason, and releases the node claims and the driver claims of the session. |
 | Every other event | Nothing | No hook runs. |
 | Message display (Claude Code) | The screens launcher | Paints the screens when the setting `screens` (set with `plastic config set KEY VALUE`) turns them on. |
-| Status line (Claude Code) | The statusline launcher | Prints the status line when the setting `statusline` (set with `plastic config set KEY VALUE`) turns it on. |
+| Status line (Claude Code) | The statusline launcher | Prints the status line when the setting `statusline` (set with `plastic config set KEY VALUE`) turns it on. When the payload carries a quota meter, it writes the reading, with the session and the harness that wrote it, to the quota cache that `docs/reference/harness-adapters.md` describes. |
 
 ### Sync
 
@@ -324,13 +334,19 @@ print, so no sync sees a command halfway. The lock is an exclusive file lock on
 then fails with exit 1 and names the lock file. A dry run takes no lock, and the
 operating system frees the lock when its holder ends. No setting turns the lock off.
 
+The hand-edit check of a command that prints covers every file it would print. With
+`sync.keep_resources_edits` on, `Graph::Knowledge::Sync::HandEdits` leaves out each file under
+`resources/`, and `Graph::GraphWriter#print_intent` does not print over such a file when it changed
+since its last print. Its `printed` hash stays as it was, so the next sync up reads the file. The
+setting is off by default, and with it off every file keeps the check.
+
 A sync reads only the files that `Graph::Knowledge::SyncSelection` selects. Other files stay on
 disk and get no rows.
 
 | Place in an intent folder | Files | Read |
 | ------------------------- | ----- | ---- |
 | Intent root | Every Markdown file, `graph.json`, `context.json`, `work.log` and the legacy plan, checklist and `actions/` files | Always |
-| `resources/output/reports/` | The recorded reports and the reports the config makes mandatory | A file of an included type, only when `plastic intent report` recorded it or `reports.mandatory` names it |
+| `resources/output/reports/` | The recorded reports and the reports the config makes mandatory, the parts in the subfolder of each, and a links file | A file of an included type, only when `plastic intent report` recorded it or `reports.mandatory` names it |
 | `resources/output/files/` | Files of an included type | By `sync.types`, Markdown and HTML by default. `plastic init` offers images and videos picked. |
 | `resources/references/` | Copies of outside material | When `sync.references` is on |
 | `resources/tmp/` and every other place | Tool output, packets, plans, notes and every other file | Never |

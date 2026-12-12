@@ -234,6 +234,12 @@ passages, and prints `search index NAME: rebuilt`. A store whose evidence is gon
 the `plastic store backup list --project NAME` repair. The start hook never rebuilds. `--harness NAME` checks a named harness instead of the one the session row
 records. When nothing names a harness, the doctor exits 2 and lists the registered harnesses.
 
+The store checks are the databases of a store, its AGENTS.md and CLAUDE.md, its backups, its search
+index and its folder layout. With `--project SLUG`, the doctor runs them on the store of that project
+only, so a finding in another store does not fail it. Without `--project`, it runs them on the global
+store and on every registered project's store. The checks of the installation and of the harness run
+in both cases.
+
 The doctor also gives one `layout NAME ID--SLUG:` row for each intent folder that breaks the layout,
 and says what is wrong there: the files outside the layout, the retired files and an old
 `revisions.md`. The retired entries of the store folder, such as `.sessions/`, get one
@@ -277,6 +283,13 @@ A command that prints an intent's files refuses with exit 1, before it writes a 
 those files changed by hand since its last print, and offers `plastic store sync up` to read it
 first. A core file on disk that no row holds counts as changed by hand too, so a hand-written
 `outcome.md` that no sync has read is never built again from empty rows and overwritten.
+
+With `sync.keep_resources_edits` on, a file under `resources/` is left out of that check. An agent
+may edit a report it recorded, or another file under `resources/` that a sync read, and the next
+command goes on. The command does not print over the edited file, and the rows keep their last copy
+until `plastic store sync up`, `plastic intent report` of that report or the result read of `plastic
+node done` reads the new bytes. The core files, `graph.json`, `work.log`, `context.json` and
+`store/index.json` keep the check. The setting is off by default.
 
 `plastic store sync up` fails with exit 1 on a hand edit of the `spec.md` or the `outcome.md` of a
 done or abandoned intent, and offers `plastic store sync down --overwrite PATH` to print the file
@@ -334,12 +347,17 @@ a file that has an older name, and moves each other file to the folder the layou
 the rows with the files, rewrites the relative links that point at a moved file, and runs a sync
 up. A link that named no file before the move is left as it is. A loose Markdown or HTML file moves
 to `resources/tmp/`, and a file directly under `resources/output/` of another type moves to
-`files/`. A file in `resources/output/reports/` that is neither recorded nor mandatory is named and
-moved to `resources/tmp/`. A file that a recorded or mandatory report of any intent links to stays
-where it is. The repair removes the retired files that the layout names, such as an old lock. It turns each
-entry of an old `revisions.md` into an `amended` line with the date of the entry, then removes the
-file. With `--all`, it also removes the retired entries of the store folder, such as `.sessions/`
-and `.tmp/`, and names each entry that holds data and leaves it.
+`files/`. A links file, whose name ends in `links.md` and which lists where the reports were
+published, moves from `resources/` or `resources/output/` to `resources/output/reports/`. A file in
+`resources/output/reports/` that is neither recorded nor mandatory is named and moved to
+`resources/tmp/`, unless it is a links file at the root or lies in the subfolder that holds a
+recorded or mandatory report. That subfolder keeps the parts of its report, such as the build
+script, figures and published copy. The root of the reports folder is no report's subfolder, so a
+report with parts gets a subfolder of its own. A file that a recorded or mandatory report of any
+intent links to stays where it is. The repair removes the retired files that the layout names, such
+as an old lock. It turns each entry of an old `revisions.md` into an `amended` line with the date
+of the entry, then removes the file. With `--all`, it also removes the retired entries of the store
+folder, such as `.sessions/` and `.tmp/`, and names each entry that holds data and leaves it.
 
 A done or abandoned intent keeps its work. The repair changes its structure, and inside its files
 it changes only a relative link that points at a file the repair moved. Its folder gets one
@@ -375,7 +393,7 @@ the usage line without building the command. An unknown command prints the close
 | 0 | Succeeded |
 | 1 | Failed |
 | 2 | Called wrongly |
-| 3 | Refused, because the step belongs to the owner |
+| 3 | Refused. The line under the refusal says whether the step belongs to the owner or to the agent |
 
 ## Starts without Node
 

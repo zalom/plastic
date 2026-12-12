@@ -48,5 +48,5 @@ blocks, and runs `plastic graph lapsed` on a timer to restart the helper it name
 
 Agents run every command without asking. A person
 is in the loop for decisions and the direction of the work only. Exit codes: 0 succeeded,
-1 failed, 2 called wrongly, 3 refused. Exit code 3 is such a decision: report what was
-refused, stop, and never retry with a different flag.
+1 failed, 2 called wrongly, 3 refused. A refusal on the owner's step is such a decision: report it
+and stop. Do what any other asks. Never retry with a flag.

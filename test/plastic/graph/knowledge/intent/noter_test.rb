@@ -19,7 +19,19 @@ class IntentNoterTest < Minitest::Test
   end
 
   def test_a_verification_line_with_a_placeholder_names_its_form
-    assert_equal "the Committed line takes the form 'Committed: <branch> at <commit>'", problem("Committed", "<branch> at <commit>")
+    assert_equal "the Committed line takes the form '<branch> at <commit>'", problem("Committed", "<branch> at <commit>")
+  end
+
+  def test_each_verification_line_out_of_its_form_names_the_text_without_its_label
+    expected = {
+      "Merged" => "the Merged line takes the form '<branch> into <base> at <commit or pull request>'",
+      "Committed" => "the Committed line takes the form '<branch> at <commit>'",
+      "Delivered" => "the Delivered line takes the form 'resources/output/<path> because <reason>'",
+      "Approved" => "the Approved line takes the form '<person> on <YYYY-MM-DD>'",
+      "Abandoned" => "the Abandoned line takes the form 'superseded by intent <id>' or 'dropped because <reason>'"
+    }
+
+    assert_equal expected, expected.keys.to_h { |label| [label, problem(label, "pending")] }
   end
 
   def test_a_verification_line_without_a_form_takes_any_text

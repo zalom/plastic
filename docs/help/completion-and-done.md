@@ -49,7 +49,8 @@ with `plastic intent note ID TEXT --kind Commit`, a line under Notes in `outcome
 
 `plastic intent end` closes an intent once outcome.md records how its work was delivered. The
 Verification section holds one of three delivery lines, each written with `plastic intent note ID TEXT
---kind KIND`, where the kind is `Merged`, `Committed` or `Delivered`:
+--kind KIND`, where the kind is `Merged`, `Committed` or `Delivered`. TEXT is the line without its label,
+such as `alpha into main at 4f2a9c1`, because the command writes the label itself:
 
 | Line | Records | Also needs |
 | --- | --- | --- |
@@ -75,6 +76,8 @@ is open, and then records; it does not judge whether the work needed a report.
 | A plan, a delivery report, an explainer | Only when the owner asks for one, or `reports.mandatory` names it |
 | A product file the work makes | No: it goes to `resources/output/files` |
 | A working file, a link list, a part of a research job | No: it goes to `resources/tmp`; only the synthesis is the report |
+| A part of a report: its build script, figures, data, review or published copy | No: it stays in the subfolder of `resources/output/reports` that holds the report; only the report is recorded |
+| A links file, named `*links.md`, that lists where the reports were published | No: it goes at the root of `resources/output/reports` |
 
 To tell which kind the work is, read three things:
 

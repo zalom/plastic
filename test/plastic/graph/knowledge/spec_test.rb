@@ -44,6 +44,36 @@ class KnowledgeSpecTest < Plastic::TestCase
     assert_equal [[], [], []], [read.done_criteria, read.open_decisions, read.goal_lines]
   end
 
+  def sections(read) = [read.goal_lines, read.done_criteria, read.open_decisions, read.constraints]
+
+  def test_the_untouched_template_holds_no_goal_no_criterion_no_decision_and_no_constraint
+    read = spec(UNWRITTEN_SPEC)
+
+    assert_equal [[[], [], [], []], false], [sections(read), read.written?]
+  end
+
+  def test_the_older_template_with_a_dash_in_its_alternatives_line_and_no_last_newline_is_unwritten_too
+    read = spec(UNWRITTEN_SPEC.sub(": not chosen", " — not chosen").chomp)
+
+    assert_equal [[[], [], [], []], false], [sections(read), read.written?]
+  end
+
+  def test_a_template_with_one_written_line_reads_as_written
+    read = spec(UNWRITTEN_SPEC.sub("- [ ] ...", "- [ ] [c1] It ships"))
+
+    assert_equal [["[c1] It ships"], true], [read.done_criteria, read.written?]
+  end
+
+  def test_the_marker_below_the_first_three_lines_is_text_so_the_spec_reads_as_written
+    read = spec("# Spec: Quote\n\n## Goals\n- ...\n\n## Acceptance Criteria\n- [ ] ...\n\n<!-- plastic:placeholder -->\n")
+
+    assert_equal [["..."], true], [read.done_criteria, read.written?]
+  end
+
+  def test_an_intent_with_no_spec_has_no_written_spec
+    refute_predicate Spec.new(retrieval, "1"), :written?
+  end
+
   def keyed(body) = spec(body).keyed_criteria.map { |criterion| [criterion.key, criterion.text] }
 
   def test_a_bracketed_key_names_the_criterion

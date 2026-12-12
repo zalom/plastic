@@ -17,10 +17,10 @@ module Plastic
 
             def self.for(source) = new(starts(source), source.length)
 
+            # The character offset of each line, read line by line: a trailing newline starts no line.
             def self.starts(source)
-              return [] if source.empty?
-
-              [0, *source.each_char.with_index(1).filter_map { |character, position| position if character == "\n" && position < source.length }]
+              offset = 0
+              source.each_line.map { |line| offset.tap { offset += line.length } }
             end
 
             def initialize(line_starts, length)

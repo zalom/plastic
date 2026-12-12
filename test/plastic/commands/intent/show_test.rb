@@ -13,6 +13,12 @@ class IntentShowCaseTest < Plastic::TestCase
       "node: n1 open Build", "Opened: Alpha", "next: plastic intent brief 1"]
   end
 
+  def test_showing_an_intent_whose_spec_is_the_untouched_template_counts_no_criterion
+    alpha_specified(UNWRITTEN_SPEC)
+
+    assert_case line("intent show 1"), code: 0, out: ["intent: 1 Alpha (future)", "criteria: 0\n"]
+  end
+
   def test_showing_a_missing_intent_exits_1_and_names_it
     assert_case line("intent show 9"), code: 1, out: "", err: ["no intent 9 in this store"]
   end

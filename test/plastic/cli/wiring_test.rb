@@ -70,6 +70,16 @@ class WiringTest < Plastic::TestCase
     refute sync.remove_after_import
   end
 
+  def test_the_graphs_of_a_home_with_no_setting_check_the_files_under_resources
+    refute Plastic::Wiring.sync(@plastic_home).keep_resources_edits
+  end
+
+  def test_the_graphs_carry_the_setting_that_keeps_the_edits_under_resources
+    seed_config(@plastic_home, "global:\n  sync:\n    keep_resources_edits: true\n")
+
+    assert Plastic::Wiring.sync(@plastic_home).keep_resources_edits
+  end
+
   def test_the_graphs_open_with_the_sync_settings_of_the_home
     seed_config(@plastic_home, "global:\n  sync:\n    types: [png]\n")
     FileUtils.mkdir_p(File.join(@plastic_home, "stores", "global"))
