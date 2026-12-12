@@ -31,7 +31,7 @@ module Plastic
       # Reads one shell text, command by command, and returns itself.
       def read(text)
         chunks = ShellLexer.tokens(text).slice_when { |one, other| [one, other].any?(String) }
-        chunks.reduce(nil) { |pipe, (head, *rest)| head.is_a?(String) ? operator(head, pipe) : run([head, *rest], pipe) }
+        chunks.reduce(nil) { |pipe, (head, *rest)| head.is_a?(String) ? operator(head, pipe) : simple_command([head, *rest], pipe) }
         self
       end
 
@@ -44,7 +44,7 @@ module Plastic
         output if PIPES.include?(token)
       end
 
-      def run(tokens, stdin)
+      def simple_command(tokens, stdin)
         words, redirects = tokens.partition { |token| token.is_a?(ShellLexer::Word) }
         [*words, *redirects.filter_map(&:target)].flat_map(&:inner).each { |text| subshell(text) }
         command = expanded_command(words, redirects)
