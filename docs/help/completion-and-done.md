@@ -58,6 +58,9 @@ such as `alpha into main at 4f2a9c1`, because the command writes the label itsel
 | `Committed: <branch> at <commit>` | Code committed straight to its branch, with a commit of 7 to 40 hexadecimal characters | Nothing more |
 | `Delivered: resources/output/<path> because <reason>` | Work that no version control holds, such as a report or a document | Nothing more |
 
+A TEXT that opens with its label word, such as `Merged into main at 4f2a9c1`, fails and writes nothing,
+because the line would carry its label twice.
+
 Delivered files go in the intent folder: reports under `resources/output/reports`, and other
 files under `resources/output/files`. Record a report with `plastic intent report ID PATH`. The
 command adds the line `- PATH` under `## Reports` in outcome.md, and the sync reads the report.
