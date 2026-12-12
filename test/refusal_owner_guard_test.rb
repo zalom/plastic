@@ -10,7 +10,12 @@ class RefusalOwnerGuardTest < Minitest::Test
   OWNER_WORDS = /\bowner\b|person's approval/i
   RAISED = /raise Refused\b.*\bowner\b/
 
-  def self.workflow_files = Dir.glob(File.join(LIB, "**", "*.rb")).select { |path| File.read(path, encoding: "UTF-8").include?("< CodeWorkflow") }
+  # Every file under lib/plastic/workflows, so a workflow that inherits another is read too, and any other file of
+  # lib/plastic that declares a workflow.
+  def self.workflow_files
+    declared = Dir.glob(File.join(LIB, "**", "*.rb")).select { |path| File.read(path, encoding: "UTF-8").include?("< CodeWorkflow") }
+    (Dir.glob(File.join(LIB, "workflows", "**", "*.rb")) | declared).sort
+  end
 
   def self.gates
     workflow_files.each { |path| require path }
