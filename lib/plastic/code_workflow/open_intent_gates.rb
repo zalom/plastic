@@ -28,9 +28,10 @@ module Plastic
       end
 
       # Refuses the Why and the How of a future intent: they begin with plastic intent start or plastic intent auto.
+      # Whether to start, and in which mode, is the owner's call, so the refusal is the owner's step.
       # It follows the gate that finds the intent. `writes:` says whether the call writes; a call that writes nothing passes.
       def started_intent_gate(writes: WRITES)
-        gate FUTURE, stops: :refusal, words: "the intent has not started", offers: "plastic intent start %{intent_id}",
+        gate FUTURE, stops: :refusal, owner: true, words: "the intent has not started", offers: "plastic intent start %{intent_id}",
           because: "the Why and the How of an intent begin when it starts",
           pass: ->(context) { context.intent.status != "future" || !writes.call(context) }
       end
