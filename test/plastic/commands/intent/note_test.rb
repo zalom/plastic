@@ -216,6 +216,15 @@ class IntentNoteVerificationTest < Plastic::TestCase
     assert_equal ["", "plastic: the Delivered line takes the form 'resources/output/<path> because <reason>'\n"], [result.out, result.err]
   end
 
+  def test_a_note_that_carries_its_own_label_fails_and_shows_the_text_without_it
+    with_outcome
+
+    result = call("1", "Merged: #{MERGED}", "--kind", "Merged")
+
+    assert_equal [1, OUTCOME], [result.code, body]
+    assert_equal ["", "plastic: the Merged line takes the form '<branch> into <base> at <commit or pull request>'\n"], [result.out, result.err]
+  end
+
   def test_an_approval_in_its_form_is_written
     with_outcome
 
