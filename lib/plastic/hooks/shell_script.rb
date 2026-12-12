@@ -14,7 +14,7 @@ module Plastic
     # command substitution its words do not show, or a program file that is a process substitution, is unread.
     class ShellScript
       LANGUAGES = {
-        shell: %w[sh bash zsh dash ksh mksh yash posh ash fish csh tcsh], current: %w[eval source .], awk: %w[awk gawk mawk nawk],
+        shell: %w[sh bash zsh dash ksh mksh yash posh ash fish csh tcsh], current: %w[eval source . alias], awk: %w[awk gawk mawk nawk],
         program: %w[ruby python perl node bun deno osascript]
       }.flat_map { |language, verbs| verbs.product([language]) }.to_h.freeze
       HERE = %w[<< <<- <<<].freeze
@@ -50,7 +50,7 @@ module Plastic
       def texts
         return [] unless @language
         return [awk_program].compact if @language == :awk
-        return [@command.words.drop(1).join(" ")] if @command.verb == "eval"
+        return words_text if %w[eval alias].include?(@command.verb)
         return shell_texts if @language == :shell
 
         inline = @command.scripts_after_flags
@@ -79,6 +79,12 @@ module Plastic
       end
 
       private
+
+      # The words of eval joined, or the value of each alias, as the script of the command.
+      def words_text = (@command.verb == "eval") ? [@command.words.drop(1).join(" ")] : aliased
+
+      # The value of each alias the command defines, read as a shell script as the words of eval are.
+      def aliased = @command.words.drop(1).filter_map { |word| word[/\A[^=]+=(.*)\z/m, 1] }
 
       def options = ShellOptions.new(@command.words.drop(1))
 

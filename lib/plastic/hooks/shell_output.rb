@@ -64,7 +64,7 @@ module Plastic
       def self.echoed(words)
         flags = words.take_while { |word| word.match?(ECHO_FLAGS) }
         text = words.drop(flags.size).join(" ")
-        (flags.any? { |flag| flag.include?("n") }) ? text : "#{text}\n"
+        ShellCommand.marked((flags.any? { |flag| flag.include?("n") }) ? text : "#{text}\n")
       end
 
       def self.printf(words)

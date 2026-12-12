@@ -38,7 +38,7 @@ module Plastic
 
       # The values of the variables in `values` that the script names, such as the F of ENV["F"].
       def self.variables(text, values)
-        values.select { |name, _| name.match?(NAME) && text.match?(/\b#{name}\b/) }.values.flatten
+        values.select { |name, _| name.match?(NAME) && text.match?(/\b#{name}\b/) }.values.flatten.flat_map { |value| [value, *value.split] }.uniq
       end
     end
   end

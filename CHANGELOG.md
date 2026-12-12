@@ -5,7 +5,7 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 
 ## Unreleased
 
-- The guard hook refuses only real writes to a store. A read of an intent's files passes, and a command word, a quoted pattern, a glob or a variable that the line does not assign is no longer taken for a store path. The guard reads the scripts that a shell, an interpreter, `eval` or `source` runs, given with `-c`, on standard input, in a here-document or through a pipe, and it refuses a script made from the output of a substitution that it cannot see.
+- The guard hook refuses only real writes to a store. A read of an intent's files passes, and a command word, a quoted pattern, a glob or a variable that the line does not assign is no longer taken for a store path. The guard reads the scripts that a shell, an interpreter, `eval` or `source` runs, given with `-c`, on standard input, in a here-document or through a pipe, and it refuses a script made from the output of a substitution that it cannot see, or from text with an escape it does not decode. It reads the value of an alias as a script, and it no longer splits an assignment into words.
 
 ## 3.0.1
 

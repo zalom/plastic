@@ -71,14 +71,26 @@ module Plastic
       end
 
       def expanded_command(words, redirects)
-        ShellCommand.new(words.flat_map { |word| words_of(word) }, redirects.flat_map { |redirect| expanded(redirect) })
+        ShellCommand.new(words.zip(assigned(words)).flat_map { |word, assignment| words_of(word, assignment) },
+          redirects.flat_map { |redirect| expanded(redirect) })
+      end
+
+      # Whether each word is an assignment, NAME=VALUE, before the command or after export, local, declare, readonly or
+      # typeset, which the shell never splits into words.
+      def assigned(words)
+        verb = nil
+        words.map do |word|
+          assignment = word.text.match?(ShellCommand::ASSIGNMENT) && (verb.nil? || ShellCommand::DECLARE.include?(verb))
+          verb ||= word.text unless word.text.match?(ShellCommand::ASSIGNMENT) || ShellCommand::RESERVED.include?(word.text)
+          assignment
+        end
       end
 
       # The words a word gives: the output of its substitutions and the values of its variables put in, split where
-      # they put a space when it stands outside quotes.
-      def words_of(word)
+      # they put a space when it stands outside quotes, unless it is an assignment.
+      def words_of(word, assignment = false)
         texts = expand(ShellOutput.value(word.text, word.substituted))
-        word.split ? texts.flat_map(&:split) : texts
+        (word.split && !assignment) ? texts.flat_map(&:split) : texts
       end
 
       def follow(command, script)

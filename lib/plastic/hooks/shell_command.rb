@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "shell_lexer"
+
 module Plastic
   module Hooks
     # One simple command of a shell line, from its words and its redirections: the paths it writes, the folder a cd
@@ -47,10 +49,14 @@ module Plastic
 
       attr_reader :words, :redirects, :verb
 
+      # A text of echo or printf that holds a backslash, with the mark of text the guard cannot read put after it: a
+      # shell or zsh decodes the escapes of echo and printf, and the guard does not.
+      def self.marked(text) = text.include?("\\") ? "#{text}#{ShellLexer::SUBSTITUTED}" : text
+
       # The text printf prints: its format filled from its values, once for each round of them, with \n as a newline.
       def self.printed(format = "", *values)
         rounds = values.empty? ? [[]] : values.each_slice([format.scan(FORMAT).size, 1].max)
-        rounds.map { |round| format.gsub(FORMAT) { round.shift.to_s } }.join.gsub("\\n", "\n")
+        marked(rounds.map { |round| format.gsub(FORMAT) { round.shift.to_s } }.join.gsub("\\n", "\n"))
       end
 
       # The variables a list of words assigns, each to its list of values.
@@ -92,7 +98,7 @@ module Plastic
 
       # The text this command passes down a pipe: its here-document body, the text printf prints, or else its
       # arguments.
-      def output = @redirects.filter_map(&:body).first || ((@verb == "printf") ? self.class.printed(*arguments) : arguments.join(" "))
+      def output = @redirects.filter_map(&:body).first || ((@verb == "printf") ? self.class.printed(*arguments) : self.class.marked(arguments.join(" ")))
 
       # The words after each flag that gives a script, such as the -e of ruby or of sed.
       def scripts_after_flags

@@ -354,7 +354,9 @@ command names, because that script may write any file. Such output comes from a 
 substitution that runs any other command, as in `eval "$(ssh-agent -s)"` or
 `bash -c "$(cat tool.sh)"`, and from a process substitution, as in `bash <(curl -s URL)` or
 `source <(tool)`. Run the command inside the substitution on its own first, then pass the script
-as text.
+as text. The same holds for a script that holds an escape the guard does not decode: a `$'...'` text,
+or `echo` or `printf` text, with a backslash in it, given to a shell, `eval` or an interpreter. The
+value of an alias is read as a script when the alias is defined.
 
 The guard reads the words of a command and runs nothing, so it cannot see:
 

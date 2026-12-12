@@ -12,9 +12,16 @@ class ShellPiecesTest < Minitest::Test
   def word(line) = Plastic::Hooks::ShellLexer.tokens(line).first
 
   def test_quotes_and_escapes_are_removed_and_an_expansion_stays_as_written
-    { %('a b'"c"\\ d) => "a bc d", "$'it\\'s'" => "it's", %("${D:-x}"/$E) => "${D:-x}/$E" }.each do |line, text|
+    { %('a b'"c"\\ d) => "a bc d", "$'ab'" => "ab", %("${D:-x}"/$E) => "${D:-x}/$E" }.each do |line, text|
       assert_equal text, word(line).text, line
     end
+  end
+
+  def test_a_dollar_quote_with_an_escape_holds_the_marked_placeholder_of_text_the_guard_cannot_read
+    found = word("$'a\\nb'")
+
+    assert_equal "anb#{SUBSTITUTED}", found.text
+    assert_equal 1, found.substituted.size
   end
 
   def test_a_substitution_stands_in_the_word_as_a_marked_placeholder

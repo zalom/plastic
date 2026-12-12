@@ -58,7 +58,16 @@ module Plastic
       # An escaped character as itself; an escaped newline joins two lines.
       def escaped = @text << @scanner[1].delete("\n")
 
-      def ansi = @text << @scanner[1].gsub(/\\(.)/m, '\1')
+      # The text of $'...'. An escape in it is not decoded: the word stands for text the guard cannot read, so a
+      # script it gives is unread.
+      def ansi
+        text = @scanner[1]
+        @text << text.gsub(/\\(.)/m, '\1')
+        return unless text.include?("\\")
+
+        @substituted << MARK
+        @text << SUBSTITUTED
+      end
 
       def matched
         text = @scanner.matched
