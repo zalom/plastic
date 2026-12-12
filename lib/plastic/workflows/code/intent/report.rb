@@ -47,8 +47,7 @@ module Plastic
           end
 
           read "say what was recorded" do |context|
-            path = context.report.path
-            context.print(context.restated ? Report.restated_words(path) : Report.words(context.state, path))
+            context.print(Report.said(context))
           end
 
           outcome :done, offers: "plastic next", because: "the outcome lists the report and the sync reads it"
@@ -61,6 +60,12 @@ module Plastic
           def self.restate(context) = (context[:restated] = context.work.restate_report(context.report, text(context)))
 
           def self.write(context) = (context[:reference] = context.work.report_intent(context.report, text(context)))
+
+          # What the command says it did, naming the report by its path inside the intent folder.
+          def self.said(context)
+            path = context.report.path
+            context.restated ? restated_words(path) : words(context.state, path)
+          end
 
           # What the command says: a first record, a record again of a changed file, or that nothing was written.
           def self.words(state, path)

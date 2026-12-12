@@ -14,6 +14,8 @@ class WorkflowReportTest < Minitest::Test
   end
   Mandatory = Struct.new(:names) { def mandatory?(path) = names.include?(path) }
   Settings = Struct.new(:selection)
+  Said = Struct.new(:report, :state, :restated)
+  PATH = "resources/output/reports/a.html"
   Selection = Struct.new(:reports)
 
   def test_the_step_passes_the_report_file_and_the_setting_text
@@ -24,5 +26,15 @@ class WorkflowReportTest < Minitest::Test
     Plastic::Workflows::Code::Intent::Report.write(context)
 
     assert_equal [[report, "mandatory"], "uri"], [work.given, context.reference]
+  end
+
+  def said(state, restated) = Plastic::Workflows::Code::Intent::Report.said(Said.new(Plastic::Graph::Knowledge::Intent::ReportFile.new(Intent.new("1", "store/1--x"), PATH), state, restated))
+
+  def test_a_first_record_names_the_path_inside_the_intent_folder
+    assert_equal "reported: #{PATH}", said(Plastic::Graph::Knowledge::Intent::Reporter::State.new(:new, "abc"), nil)
+  end
+
+  def test_a_rewritten_outcome_line_names_the_path_inside_the_intent_folder
+    assert_equal Plastic::Workflows::Code::Intent::Report.restated_words(PATH), said(nil, true)
   end
 end
