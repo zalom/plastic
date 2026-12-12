@@ -7,6 +7,8 @@ require_relative "../../../lib/plastic/hooks/shell_writes"
 class ShellWritesTest < Minitest::Test
   def paths(line) = Plastic::Hooks::ShellWrites.paths(line)
 
+  def unread(line) = Plastic::Hooks::ShellWrites.new.read(line).unread
+
   def test_a_cd_word_is_no_path
     assert_empty paths("cd /s/store && ls")
     assert_equal ["/s/store/spec.md"], paths("cd /s/store && touch spec.md")
@@ -117,5 +119,34 @@ class ShellWritesTest < Minitest::Test
   def test_a_link_writes_the_path_it_links_to_as_well
     assert_equal ["/s", "/tmp/l"], paths("ln -sfn /s /tmp/l; cat /tmp/l/spec.md")
     assert_empty paths("ls -l /s /tmp/l")
+  end
+
+  def test_a_script_that_a_substitution_prints_is_read
+    [%(bash -c "$(cat <<'EOF'\nrm /s/spec.md\nEOF\n)"), %(sh -c "`echo rm /s/spec.md`"), %(eval "$(printf 'rm %s' /s/spec.md)"),
+      %(S="$(cat <<< 'rm /s/spec.md')"; bash -c "$S"), %(ruby -e "$(echo 'File.write(%q(/s/spec.md), 1)')"),
+      %(bash <<< "$(echo "$(echo rm) /s/spec.md")")].each do |line|
+      assert_equal ["/s/spec.md"], paths(line), line
+    end
+    assert_empty paths(%(bash -c "$(cat <<'EOF'\ncat /s/spec.md\nEOF\n)"))
+  end
+
+  def test_a_word_that_a_substitution_prints_is_read_where_it_stands
+    assert_equal ["/s/spec.md"], paths(%(rm "$(echo /s/spec.md)"))
+    assert_equal ["/s/spec.md"], paths(%($(echo rm) /s/spec.md))
+    assert_empty paths(%(git commit -m "$(cat <<'EOF'\nrm /s/spec.md\nEOF\n)"))
+  end
+
+  def test_a_script_that_holds_a_substitution_its_words_do_not_show_is_unread
+    assert_equal ["$()"], unread(%(eval "$(ssh-agent -s)"))
+    assert_equal ["cd $() && ls"], unread(%(bash -c "cd $(git rev-parse --show-toplevel) && ls"))
+    assert_equal ["$()\n"], unread("bash -s <<EOF\n$(cat a.sh)\nEOF")
+    assert_equal ["$()"], unread(%(X="$(cat a.sh)"; sh -c "$X"))
+    assert_equal ["$()"], unread(%(echo "$(cat a.sh)" | sh))
+  end
+
+  def test_a_substitution_outside_a_script_leaves_the_line_read
+    [%(X="$(cat a.sh)"; echo "$X"), %(bash "$(pwd)/tool.sh"), %(bash -c 'echo $(date)'), "bash <<'EOF'\necho $(date)\nEOF"].each do |line|
+      assert_empty unread(line), line
+    end
   end
 end

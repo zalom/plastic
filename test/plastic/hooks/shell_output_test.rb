@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+require_relative "../../test_helper"
+require_relative "../../../lib/plastic/hooks/shell_output"
+
+# The text a command substitution prints, as far as its words show it, and a word with that text put in.
+class ShellOutputTest < Minitest::Test
+  def printed(text) = Plastic::Hooks::ShellOutput.printed(text)
+
+  def test_cat_prints_the_body_of_its_here_document_or_here_string
+    assert_equal "rm a\nrm b", printed("cat <<'EOF'\nrm a\nrm b\nEOF\n")
+    assert_equal "rm a", printed("cat - <<< 'rm a'")
+  end
+
+  def test_echo_and_printf_print_their_words
+    assert_equal "rm a", printed("echo rm a")
+    assert_equal "rm a", printed("printf 'rm %s' a")
+    assert_equal "rm a\nrm b", printed("echo rm a; echo rm b")
+    assert_equal "ab", printed("echo -n a && echo b")
+  end
+
+  def test_a_nested_substitution_prints_its_output_in_place
+    assert_equal "rm a", printed(%(echo "$(echo rm) a"))
+    assert_equal "rm a", printed("cat <<EOF\n$(echo rm) a\nEOF")
+  end
+
+  def test_a_substitution_whose_output_the_words_do_not_show_stays_unread
+    assert_equal "$()", printed("echo $(cat a.sh)")
+  end
+
+  def test_a_command_whose_output_the_words_do_not_show_prints_no_known_text
+    ["cat a.sh", "curl -s https://example.org", "echo a | sed s/a/b/", "echo a || echo b", "echo a > f",
+      "cat a.sh <<< 'rm a'", "(echo a)", "echo a &"].each do |text|
+      assert_nil printed(text), text
+    end
+  end
+
+  def test_a_word_gets_the_output_of_each_substitution_its_words_show
+    assert_equal "a/$()", Plastic::Hooks::ShellOutput.value("$()/$()", ["echo a", "cat a.sh"])
+  end
+end

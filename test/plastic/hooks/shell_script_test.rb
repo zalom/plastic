@@ -72,4 +72,30 @@ class ShellScriptTest < Minitest::Test
     assert_equal ["/s/out.md"], script(["awk", %({print > "/s/out.md"}), "/s/in.md"]).written
     assert_empty script(["awk", "$3 >= 480 {print}", "/s/in.md"]).written
   end
+
+  def test_a_shell_with_s_reads_its_script_on_standard_input_and_takes_its_operands_as_arguments
+    assert_equal ["A\n"], script(%w[bash -s -- a], redirects: [["<<", "EOF", "A\n"]]).texts
+    assert_equal ["A"], script(%w[sh -xs a b], stdin: "A").texts
+    assert_equal({ "0" => ["bash"], "1" => ["a"], "@" => ["a"], "*" => ["a"] }, script(%w[bash -s a]).positional)
+  end
+
+  def test_a_double_dash_or_another_flag_after_c_comes_before_the_script
+    [%w[sh -c -- A _ a], %w[bash -c -x A _ a], %w[bash -cx A _ a], %w[bash -o pipefail -c A _ a], %w[bash --norc -c -- A _ a],
+      %w[ksh -ec A _ a]].each do |words|
+      assert_equal [["A"], ["a"]], [script(words).texts, script(words).positional["1"]], words.join(" ")
+    end
+  end
+
+  def test_a_shell_given_a_program_file_reads_no_script
+    assert_empty script(%w[bash tool.sh a], redirects: [["<<<", "A", "A\n"]]).texts
+    assert_empty script(%w[bash -e tool.sh], stdin: "A").texts
+  end
+
+  def test_a_script_that_holds_a_substitution_its_words_do_not_show_is_unread
+    assert_predicate script(["bash", "-c", "cd $() && ls"]), :unread?
+    assert_predicate script(["eval", "$()"]), :unread?
+    assert_predicate script(["ruby"], redirects: [["<<<", "$()", "$()\n"]]), :unread?
+    refute_predicate script(["bash", "-c", "rm a"]), :unread?
+    refute_predicate script(["bash", "$()/tool.sh"]), :unread?
+  end
 end

@@ -98,4 +98,37 @@ class ShellLexerTest < Minitest::Test
   def test_a_variable_stays_in_its_word
     assert_equal ["echo", "$D/a", "${D}/b"], texts(%(echo "$D/a" ${D}/b))
   end
+
+  def test_a_quote_or_a_parenthesis_in_a_here_document_inside_a_substitution_stays_in_its_body
+    line = %|echo "$(cat <<'EOF'\nit's "a) b\nEOF\n)" > out; rm f|
+
+    assert_equal ["cat <<'EOF'\nit's \"a) b\nEOF\n"], tokens(line)[1].inner
+    assert_equal ["echo", "$()", ";", "rm", "f"], texts(line).grep_v(Redirect)
+    assert_equal "out", redirects(line).first.target.text
+  end
+
+  def test_a_comment_inside_a_substitution_ends_at_its_line
+    assert_equal ["echo a # it's\n"], tokens("x=$(echo a # it's\n) y").first.inner
+  end
+
+  def test_a_here_document_delimiter_right_before_the_closing_parenthesis_ends_the_body
+    line = "x=$(cat <<EOF\na)b\nEOF); rm f"
+
+    assert_equal ["cat <<EOF\na)b\nEOF"], tokens(line).first.inner
+    assert_equal ["x=$()", ";", "rm", "f"], texts(line)
+  end
+
+  def test_a_word_keeps_the_texts_of_the_substitutions_whose_output_stands_in_it
+    found = tokens(%(echo "$(echo a)"`echo b` ${X:-$(echo c)} $(( $(echo 1) + 1 )) <(echo d)))
+
+    assert_equal [[], ["echo a", "echo b"], ["echo c"], [], []], found.map(&:substituted)
+  end
+
+  def test_a_here_string_and_an_unquoted_here_document_keep_their_substitutions
+    heredoc = redirects("cat <<EOF\n\$x $(echo a)\nEOF").first
+
+    assert_equal ["echo a"], redirects(%(cat <<< "$(echo a)")).first.substituted
+    assert_equal ["$x $()\n", ["echo a"]], [heredoc.body, heredoc.substituted]
+    assert_empty redirects("cat <<'EOF'\n$(echo a)\nEOF").first.substituted
+  end
 end
