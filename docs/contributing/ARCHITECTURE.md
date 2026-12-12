@@ -324,13 +324,19 @@ print, so no sync sees a command halfway. The lock is an exclusive file lock on
 then fails with exit 1 and names the lock file. A dry run takes no lock, and the
 operating system frees the lock when its holder ends. No setting turns the lock off.
 
+The hand-edit check of a command that prints covers every file it would print. With
+`sync.keep_resources_edits` on, `Graph::Knowledge::Sync::HandEdits` leaves out each file under
+`resources/`, and `Graph::GraphWriter#print_intent` does not print over such a file when it changed
+since its last print. Its `printed` hash stays as it was, so the next sync up reads the file. The
+setting is off by default, and with it off every file keeps the check.
+
 A sync reads only the files that `Graph::Knowledge::SyncSelection` selects. Other files stay on
 disk and get no rows.
 
 | Place in an intent folder | Files | Read |
 | ------------------------- | ----- | ---- |
 | Intent root | Every Markdown file, `graph.json`, `context.json`, `work.log` and the legacy plan, checklist and `actions/` files | Always |
-| `resources/output/reports/` | The recorded reports and the reports the config makes mandatory | A file of an included type, only when `plastic intent report` recorded it or `reports.mandatory` names it |
+| `resources/output/reports/` | The recorded reports and the reports the config makes mandatory, the parts in the subfolder of each, and a links file | A file of an included type, only when `plastic intent report` recorded it or `reports.mandatory` names it |
 | `resources/output/files/` | Files of an included type | By `sync.types`, Markdown and HTML by default. `plastic init` offers images and videos picked. |
 | `resources/references/` | Copies of outside material | When `sync.references` is on |
 | `resources/tmp/` and every other place | Tool output, packets, plans, notes and every other file | Never |

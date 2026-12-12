@@ -11,8 +11,9 @@ module Plastic
         # answer is the path inside it too, or nil when the file stays where it is: a core file, a file already in a
         # resources folder, machine state, or a file of an older layout that the repair removes or amends. A file of an
         # older layout that the layout moves or renames goes where its entry says. A file under resources/ is sorted by its
-        # type: Markdown, HTML and scratch go to the tmp folder, since the reports folder holds only a recorded report or
-        # one the setting reports.mandatory names. Any other file the layout does not allow goes whole to the tmp folder.
+        # type: a links file directly in resources/ or resources/output/ goes to the reports folder, and Markdown, HTML and
+        # scratch go to the tmp folder, since the reports folder holds only the recorded and mandatory reports with their
+        # parts. Any other file the layout does not allow goes whole to the tmp folder.
         module Classification
           def self.destination(rel)
             return if kept?(rel)
@@ -33,6 +34,7 @@ module Plastic
           end
 
           def self.by_type(rel)
+            return "#{Layout.resource(:reports)}#{rel}" if Layout.links_file?(rel)
             return "#{Layout.resource(:tmp)}#{rel}" if rel.match?(Layout.scratch) || Layout.tmp_types.include?(SyncSelection.type_of(rel))
 
             "#{Layout.resource(:files)}#{rel}"
