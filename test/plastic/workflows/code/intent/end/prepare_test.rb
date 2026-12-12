@@ -172,7 +172,7 @@ class PrepareEndingRecordsTest < PrepareEndingFixture
     review_on
     accepted_intent(records: MERGE_RECORDS + PULL_REQUEST)
 
-    assert_raises(Plastic::Refused) { prepare }
+    assert_predicate assert_raises(Plastic::Refused) { prepare }, :owner?
   end
 
   def test_with_no_config_no_pull_request_bullets_are_asked_and_no_approval_is_awaited

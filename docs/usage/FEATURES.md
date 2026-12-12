@@ -375,7 +375,7 @@ the usage line without building the command. An unknown command prints the close
 | 0 | Succeeded |
 | 1 | Failed |
 | 2 | Called wrongly |
-| 3 | Refused, because the step belongs to the owner |
+| 3 | Refused. The line under the refusal says whether the step belongs to the owner or to the agent |
 
 ## Starts without Node
 

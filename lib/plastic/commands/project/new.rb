@@ -59,7 +59,7 @@ module Plastic
           def register_in(file, projects)
             known = projects[slug]
             return if known && CLI::ProjectsFile.same_folder?(known, path)
-            raise Refused, "#{slug} is registered at #{known}, not at #{path}; edit projects.yml to move it" if known
+            raise Refused.new("#{slug} is registered at #{known}, not at #{path}; edit projects.yml to move it", owner: true) if known
 
             file.add(slug, path)
           end

@@ -69,6 +69,24 @@ class JsonOutputTest < Plastic::TestCase
 
     assert_equal "refused", document.dig("result", "error", "kind")
   end
+
+  def test_a_refusal_of_the_owners_step_says_so
+    output.refused("the owner holds it", step: "owner")
+
+    assert_equal({ "kind" => "refused", "message" => "the owner holds it", "step" => "owner" }, document.dig("result", "error"))
+  end
+
+  def test_a_refusal_of_any_other_step_says_the_step_is_the_agents
+    output.refused("node n1 is open; it cannot move to done")
+
+    assert_equal "agent", document.dig("result", "error", "step")
+  end
+
+  def test_a_failure_says_no_step
+    output.failed("it broke")
+
+    refute document.dig("result", "error").key?("step")
+  end
 end
 
 class JsonShapeTest < Plastic::TestCase

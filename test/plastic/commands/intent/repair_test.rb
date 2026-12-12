@@ -93,6 +93,13 @@ class IntentRepairCommandTest < Plastic::TestCase
     assert_includes result.err, "held #{INTENT}"
   end
 
+  def test_a_repair_under_a_live_node_claim_gives_the_step_to_the_agent
+    claim_node(Plastic.timestamp(Time.now))
+    result = repair("1")
+
+    assert_equal [3, true, true], [result.code, result.err.end_with?("\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"), result.out.include?("next: plastic status\n")]
+  end
+
   def test_all_repairs_the_free_intents_names_the_held_and_exits_3
     claim_node(Plastic.timestamp(Time.now))
     result = repair("--all")

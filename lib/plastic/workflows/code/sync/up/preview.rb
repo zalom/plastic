@@ -63,8 +63,8 @@ module Plastic
 
             # The gates of the conflicts, before and after the real run writes.
             def self.conflict_gates(direction)
-              gate SyncRefusals::REFUSED_BEFORE.fetch(direction), stops: :refusal, pass: ->(context) { as_real?(context, :writes?) }
-              gate SyncRefusals::REFUSED_AFTER.fetch(direction), stops: :refusal, pass: ->(context) { as_real?(context, :settled?) }
+              gate SyncRefusals::REFUSED_BEFORE.fetch(direction), stops: :refusal, owner: true, pass: ->(context) { as_real?(context, :writes?) }
+              gate SyncRefusals::REFUSED_AFTER.fetch(direction), stops: :refusal, owner: true, pass: ->(context) { as_real?(context, :settled?) }
             end
 
             # The gates of the files that sync up reads.

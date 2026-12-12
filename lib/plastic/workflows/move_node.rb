@@ -48,7 +48,7 @@ module Plastic
 
       def self.move(verb)
         shape = MOVES.fetch(verb)
-        sets :intent, :problem, :moved, :held_elsewhere, :first_ready
+        sets :intent, :problem, :moved, :held_elsewhere, :unclaimed, :first_ready
         intent_steps
         output_steps if verb == :done_node
         move_steps(verb, shape)
@@ -79,16 +79,25 @@ module Plastic
         gate "%{problem}", stops: :refusal,
           words: "another session took the claim of the node after it lapsed",
           pass: ->(context) { !context.held_elsewhere }
-        move_gates
+        move_gates(verb, shape.fetch(:state))
       end
 
-      def self.move_gates
+      def self.move_gates(verb, state)
         gate "%{problem}", stops: :failure,
           words: "the node is not in the intent",
           pass: ->(context) { moved?(context) || !context.retrieval.node(context.intent_id, context.id).nil? }
+        claim_gate(state) if RESULT_VERBS.include?(verb)
         gate "%{problem}", stops: :refusal,
           words: "the state of the node does not allow this move",
           pass: method(:moved?)
+      end
+
+      # A move that ends a run needs the claim first: the refusal hands the agent the claim as its next step.
+      def self.claim_gate(state)
+        gate "%{problem}", stops: :refusal, offers: "plastic node claim %{intent_id} %{id} --agent NAME",
+          because: "node %{id} is open, and only a claimed node moves to #{state}",
+          words: "the node is open, so no session holds its claim",
+          pass: ->(context) { !context.unclaimed }
       end
 
       def self.forget_refusal(context)
@@ -124,9 +133,13 @@ module Plastic
 
       def self.settle(context, moved, state)
         context[:problem] = moved ? nil : refusal(context, state)
-        context[:held_elsewhere] = !moved && held_elsewhere?(context)
+        stuck = !moved
+        context[:held_elsewhere] = stuck && held_elsewhere?(context)
+        context[:unclaimed] = stuck && open?(context)
         context[:moved] = !context.problem
       end
+
+      def self.open?(context) = context.retrieval.node(context.intent_id, context.id)&.open? == true
 
       def self.fields(context, shape) = shape.fetch(:fields).to_h { |name, source| [name, context.public_send(source || name)] }
 

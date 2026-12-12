@@ -168,6 +168,7 @@ class IntentEndPullRequestTest < Plastic::TestCase
 
     assert_equal [3, "in_progress"], [result.code, retrieval.intent("1").status]
     assert_match(/approval/i, result.err + result.out)
+    assert result.err.end_with?(OWNER_LINE), "the approval is the owner's step"
   end
 
   def test_required_with_no_verdict_and_no_pull_request_lists_both

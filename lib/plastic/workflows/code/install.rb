@@ -24,7 +24,7 @@ module Plastic
         gate "%{broken} is not valid JSON; nothing was changed. Fix the file and run this again", stops: :failure,
           pass: ->(context) { context.broken.nil? }
         gate "Plastic is already installed; run plastic init to add a harness, or pass --reinstall to sync the files again",
-          stops: :refusal, pass: ->(context) { context.reinstall || !context.present }
+          stops: :refusal, owner: true, pass: ->(context) { context.reinstall || !context.present }
 
         step "install the core files", done: ->(context) { !context.installed.nil? },
           changes: { home: "The core files are copied into the Plastic home" } do |context|

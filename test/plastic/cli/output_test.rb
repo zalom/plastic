@@ -58,10 +58,18 @@ class OutputTest < Plastic::TestCase
     assert_equal "plastic: missing ID\nplastic intent show ID\n", @err.string
   end
 
-  def test_refused_names_the_owner
-    output.refused("the owner holds it")
+  def test_a_refusal_of_the_owners_step_names_the_owner
+    output.refused("the owner holds it", step: "owner")
 
     assert_equal "plastic: refused, the owner holds it\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n",
+      @err.string
+  end
+
+  def test_a_refusal_of_any_other_step_gives_the_step_to_the_agent
+    output.refused("node n1 is open; it cannot move to done")
+
+    assert_equal "plastic: refused, node n1 is open; it cannot move to done\n" \
+                 "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n",
       @err.string
   end
 

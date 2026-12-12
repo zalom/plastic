@@ -76,8 +76,9 @@ read the graph again.
   unit layer, the end-to-end layer and the gate. This holds for you and for each worker you start.
 - One driver for each intent. Two drivers on one intent claim nodes against each other. Give your
   session its own `PLASTIC_SESSION` when you run next to another one.
-- Exit code 3 means Plastic refused the call. Stop that node, report what was refused, and do not
-  retry with other options.
+- Exit code 3 means Plastic refused the call. When the refusal says the step belongs to the
+  owner, stop that node and report what was refused. When it belongs to the agent, do what it
+  asks or run its `next:` line. Do not retry with other options.
 - After three runs of one node, the next claim moves it to `needs_info` with a question for the
   owner. Stop that node and report the question.
 - A decision that belongs to the owner goes to the owner; you decide nothing that a ruling or the

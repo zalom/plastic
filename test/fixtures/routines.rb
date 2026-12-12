@@ -51,7 +51,7 @@ module Fixtures
     end
 
     class Hold < Plastic::CodeWorkflow
-      gate "the owner holds %{mode}", stops: :refusal, pass: ->(c) { c.mode != "hold" }
+      gate "the owner holds %{mode}", stops: :refusal, owner: true, pass: ->(c) { c.mode != "hold" }
       gate "the check broke on %{mode}", stops: :failure, pass: ->(c) { c.mode != "break" }
 
       outcome :done, because: "passed %{mode}"
@@ -59,7 +59,7 @@ module Fixtures
 
     class Offer < Plastic::CodeWorkflow
       gate "the check broke on %{mode}", stops: :failure, offers: "plastic kernel two %{mode}", pass: ->(c) { c.mode != "break" }
-      gate "the owner holds %{mode}", stops: :refusal, offers: "plastic kernel two %{mode}", pass: ->(c) { c.mode != "hold" }
+      gate "the owner holds %{mode}", stops: :refusal, owner: true, offers: "plastic kernel two %{mode}", pass: ->(c) { c.mode != "hold" }
       gate "nothing follows %{mode}", stops: :failure, pass: ->(c) { c.mode != "plain" }
       gate "the rule stops %{mode}", stops: :failure, offers: "plastic kernel two %{mode}", because: "the rule behind %{mode}",
         pass: ->(c) { c.mode != "ruled" }
