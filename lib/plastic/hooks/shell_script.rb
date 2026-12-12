@@ -1,21 +1,29 @@
 # frozen_string_literal: true
 
 require_relative "script_writes"
+require_relative "shell_lexer"
+require_relative "shell_options"
 
 module Plastic
   module Hooks
     # The scripts an interpreter command runs, and what they may write. A script comes after an inline flag such as
     # -e, -c or --eval; with none, and no program file named, it comes on standard input: a here-document, a
-    # here-string or the text of the command before it on a pipe. A program file is not read. A script given to a
-    # shell, and the words of eval, are read as shell commands by the caller; any other script writes only when its
-    # text shows a write call.
+    # here-string or the text of the command before it on a pipe. A shell reads its options as ShellOptions says. A
+    # program file is not read. A script given to a shell, and the words of eval, are read as shell commands by the
+    # caller; any other script writes only when its text shows a write call. A script that holds the output of a
+    # command substitution its words do not show, or a program file that is a process substitution, is unread.
     class ShellScript
       LANGUAGES = {
-        shell: %w[sh bash zsh dash ksh fish], current: %w[eval source .], awk: %w[awk gawk mawk nawk],
+        shell: %w[sh bash zsh dash ksh mksh yash posh ash fish csh tcsh], current: %w[eval source .], awk: %w[awk gawk mawk nawk],
         program: %w[ruby python perl node bun deno osascript]
       }.flat_map { |language, verbs| verbs.product([language]) }.to_h.freeze
       HERE = %w[<< <<- <<<].freeze
       STANDARD_INPUT = [nil, "-", "/dev/stdin"].freeze
+      # The languages that read a script on standard input when they are given none, and what stands in a script for
+      # the output of a command substitution and for a process substitution.
+      READS_INPUT = %i[shell current program].freeze
+      SUBSTITUTED = ShellLexer::SUBSTITUTED
+      PROCESS = ShellLexer::PROCESS
 
       def initialize(command, stdin)
         @command = command
@@ -30,10 +38,9 @@ module Plastic
       # Whether the shell itself runs the script, as for eval and source, so that its cd and its variables stay.
       def current? = @language == :current
 
-      # The positional parameters of a script given to a shell with -c: $0 and on from the words after the script,
-      # and $@ and $* for all of them but $0.
+      # The positional parameters of a script given to a shell: $0 and on, and $@ and $* for all of them but $0.
       def positional
-        zero, *rest = @command.after_script
+        zero, *rest = (@language == :shell) ? options.parameters(@command.words.first) : []
         return {} unless zero
 
         rest.each.with_index(1).to_h { |word, index| [index.to_s, [word]] }.merge("0" => [zero], "@" => rest, "*" => rest)
@@ -44,12 +51,24 @@ module Plastic
         return [] unless @language
         return [awk_program].compact if @language == :awk
         return [@command.words.drop(1).join(" ")] if @command.verb == "eval"
+        return shell_texts if @language == :shell
 
         inline = @command.scripts_after_flags
         return inline unless inline.empty?
 
         STANDARD_INPUT.include?(operands.first) ? [stdin].compact : []
       end
+
+      # The texts of its scripts that hold the output of a substitution the guard cannot read: a script with $() in
+      # it, one piped from a command given a process substitution, and a program file or a standard input that a
+      # process substitution gives.
+      def unread
+        piped = stdin
+        found = texts.select { |text| text.include?(SUBSTITUTED) || (text == piped && text.include?(PROCESS)) }
+        [*found, *[program, input].select { |word| word == PROCESS }]
+      end
+
+      def unread? = unread.any?
 
       # The words a script that writes may write: the paths in its text, the values of the variables in `values` that
       # it names, and the arguments of a program it is given.
@@ -60,6 +79,29 @@ module Plastic
       end
 
       private
+
+      def options = ShellOptions.new(@command.words.drop(1))
+
+      def shell_texts
+        shell = options
+        script = shell.script
+        return [script] if script
+
+        shell.stdin? ? [stdin].compact : []
+      end
+
+      # The program file the command runs instead of a script it is given, or nil.
+      def program
+        return options.file if @language == :shell
+        operands.first if %i[current program].include?(@language) && texts.empty?
+      end
+
+      # The word a < redirection names when the command reads its script there, or nil.
+      def input
+        return unless READS_INPUT.include?(@language) && texts.empty? && program.nil?
+
+        @command.redirects.find { |redirect| redirect.op == "<" }&.target
+      end
 
       def arguments = (@language == :program) ? operands - texts - ["-"] : []
 

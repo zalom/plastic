@@ -3,22 +3,27 @@
 require_relative "shell_command"
 require_relative "shell_folder"
 require_relative "shell_lexer"
+require_relative "shell_output"
 require_relative "shell_script"
 
 module Plastic
   module Hooks
     # The paths a shell command line writes, as far as its words show. The line is read as the shell reads it, one
     # simple command at a time: the target of an output redirection, the files a command such as rm, mv, cp, tee, an
-    # editor, dd or sed -i changes, and what a script that shows a write call names. A command substitution and a
-    # script given to a shell, with the words after it as its arguments, are read as commands of their own; the words
-    # of eval and what source reads are read as commands of the shell itself. A variable the line assigns is expanded;
-    # a word that holds any other variable, except the home folders, is left out, as is a relative path after a cd to
-    # a folder the words do not show. A read, such as cat, grep or sqlite3, names no path, and a program file is not
-    # read.
+    # editor, dd or sed -i changes, and what a script that shows a write call names. A command substitution and a script
+    # given to a shell, with its positional parameters, are read as commands of their own; the words of eval and what
+    # source reads are read as commands of the shell itself. A variable the line assigns, the default value of one it
+    # does not assign, and the output of a substitution whose words show it, are put in, and a word outside quotes is
+    # split where they put a space; a word that holds any other variable, except the home folders, is left out, as is a
+    # relative path after a cd to a folder the words do not show. A read, such as cat, grep or sqlite3, names no path,
+    # and a program file is not read. A script that holds the output of a substitution the words do not show is unread,
+    # and is kept in unread.
     class ShellWrites
       PIPES = %w[| |&].freeze
       VARIABLE = /\$(?:\{(\w+|[@*])\}|(\w+|[@*]))/
-      HOMES = %r{\A(?:~|\$\{?(?:PLASTIC_)?HOME\}?)(?=/|\z)}
+      HOMES = ShellCommand::HOMES
+      # A ${NAME:-WORD}, ${NAME-WORD}, ${NAME:=WORD} or ${NAME=WORD} expansion, which gives WORD when NAME is not set.
+      DEFAULT = /\$\{(\w+):?[-=]([^{}]*)\}/
 
       def self.paths(line) = new.read(line).paths
 
@@ -26,9 +31,13 @@ module Plastic
         @folder = ShellFolder.new
         @values = {}
         @found = []
+        @unread = []
       end
 
       def paths = @found.uniq
+
+      # The scripts of the line that hold the output of a substitution the words do not show.
+      def unread = @unread.uniq
 
       # Reads one shell text, command by command, and returns itself.
       def read(text)
@@ -51,16 +60,31 @@ module Plastic
         [*words, *redirects].flat_map(&:inner).each { |text| subshell(text) }
         command = expanded_command(words, redirects)
         follow(command, ShellScript.new(command, stdin))
+        command.runs.each { |words| run(words) }
         command.output
       end
 
+      # Reads a command that another command runs from its own words, such as the -exec of find, in a subshell.
+      def run(words)
+        command = ShellCommand.new(words)
+        isolated { follow(command, ShellScript.new(command, nil)) }
+      end
+
       def expanded_command(words, redirects)
-        ShellCommand.new(words.flat_map { |word| expand(word.text) }, redirects.flat_map { |redirect| expanded(redirect) })
+        ShellCommand.new(words.flat_map { |word| words_of(word) }, redirects.flat_map { |redirect| expanded(redirect) })
+      end
+
+      # The words a word gives: the output of its substitutions and the values of its variables put in, split where
+      # they put a space when it stands outside quotes.
+      def words_of(word)
+        texts = expand(ShellOutput.value(word.text, word.substituted))
+        word.split ? texts.flat_map(&:split) : texts
       end
 
       def follow(command, script)
         @values.merge!(command.assignments)
         record(command.written)
+        @unread.concat(script.unread)
         script.shell? ? read_scripts(script) : record(script.written(@values.merge(command.environment)))
         @folder.change(known(command.folder)) if command.cd?
       end
@@ -72,11 +96,13 @@ module Plastic
       end
 
       # Reads a text in a subshell, which keeps its cd and its variables to itself.
-      def subshell(text, positional = {})
+      def subshell(text, positional = {}) = isolated(positional) { read(text) }
+
+      def isolated(positional = {})
         outside = @values
         @values = @values.merge(positional)
         @folder.enter
-        read(text)
+        yield
         @folder.leave
         @values = outside
       end
@@ -88,18 +114,31 @@ module Plastic
         word if word && !word.empty? && !word.sub(HOMES, "").include?("$")
       end
 
+      # A redirection with the output of its substitutions put in its body, once for each text its word gives.
       def expanded(redirect)
+        body = redirect.body
+        filled = redirect.with(body: body && ShellOutput.value(body, redirect.substituted))
         target = redirect.target
-        target ? expand(target.text).map { |text| redirect.with(target: text) } : [redirect]
+        target ? expand(ShellOutput.value(target.text, target.substituted)).map { |text| filled.with(target: text) } : [filled]
       end
 
       # The texts of a word with each variable the line assigned put in, one text for each value of a loop variable.
       def expand(text)
+        text = defaulted(text)
         names = text.scan(VARIABLE).flatten.compact.uniq.select { |name| @values.key?(name) }
         names.reduce([text]) do |texts, name|
           quoted = Regexp.escape(name)
           pattern = /\$(?:\{#{quoted}\}|#{quoted}(?!\w))/
           texts.flat_map { |each| @values[name].map { |value| each.gsub(pattern) { value } } }
+        end
+      end
+
+      # A text with each expansion that has a default value read as that value when the line does not assign its
+      # variable, as the shell reads it when the variable is not set.
+      def defaulted(text)
+        text.gsub(DEFAULT) do
+          name, word = Regexp.last_match.captures
+          @values.key?(name) ? "${#{name}}" : word
         end
       end
     end

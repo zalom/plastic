@@ -3,11 +3,25 @@
 module Plastic
   module Hooks
     # One simple command of a shell line, from its words and its redirections: the paths it writes, the folder a cd
-    # moves to, the variables it assigns and the text it passes down a pipe. Its words are read after any leading
-    # reserved word such as if or do, any assignment, and any wrapper such as sudo with its options.
+    # moves to, the variables it assigns, the text it passes down a pipe, and the commands it runs from its own words.
+    # Its words are read after any leading reserved word such as if or do, any assignment, and any wrapper such as
+    # sudo, timeout or xargs with its options. A verb that holds a variable or a substitution the words do not show
+    # may be any command, so each argument of it counts as written.
     class ShellCommand
       RESERVED = %w[! { } if then else elif do while until].freeze
-      WRAPPERS = %w[sudo env command nohup exec builtin nice time].freeze
+      # The commands that run the command after them, each with the options whose value is the next word, and the
+      # number of operands before that command, such as the duration of timeout.
+      NONE = /(?!)/
+      WRAPPERS = {
+        "sudo" => [/\A-[ugCDhprtTU]\z/, 0], "doas" => [/\A-[uC]\z/, 0], "env" => [/\A-[uCSP]\z/, 0], "command" => [NONE, 0],
+        "nohup" => [NONE, 0], "busybox" => [NONE, 0], "exec" => [/\A-a\z/, 0], "builtin" => [NONE, 0], "time" => [NONE, 0],
+        "nice" => [/\A-n\z/, 0], "ionice" => [/\A-[cnp]\z/, 0], "stdbuf" => [/\A-[ioe]\z/, 0], "timeout" => [/\A-[sk]\z/, 1],
+        "xargs" => [/\A-[IdEaLnPs]\z/, 0]
+      }.freeze
+      # The options of ssh whose value is the next word, and the words after which find runs a command.
+      SSH_VALUED = /\A-[BbcDEeFIiJLlmOoPpQRSWw]\z/
+      FIND_RUNS = %w[-exec -execdir -ok -okdir].freeze
+      FIND_ENDS = %w[; +].freeze
       DECLARE = %w[export local declare readonly typeset].freeze
       ASSIGNMENT = /\A([A-Za-z_]\w*)=(.*)\z/m
       OUTPUT = %w[> >> >| &> &>> <>].freeze
@@ -17,10 +31,19 @@ module Plastic
       }.flat_map { |kind, verbs| verbs.product([kind]) }.to_h.freeze
       IN_PLACE = { "sed" => /\A(?:-[a-zA-Z]*i|--in-place)/, "perl" => /\A-(?![rIMmCEKTxFW0])[a-zA-Z]*i/ }
         .then { |flags| flags.merge("ruby" => flags["perl"]) }.freeze
-      # The flag whose next word is a script: -e or -f for sed, and -e, -c, -E or --eval for an interpreter.
-      SCRIPT_FLAG = { "sed" => /\A(?:-[a-zA-Z]*[ef]|--expression|--file)\z/ }.tap { |flags| flags.default = /\A(?:--eval|-[a-zA-Z]*[ecE])\z/ }.freeze
+      # The flag whose next word is a script, alone or at the end of a cluster of flags: -e or -f for sed, -e for ruby
+      # and osascript, -e or -E for perl, -c for python, -e, -p, --eval or --print for node and bun, and -e, -c, -E or
+      # --eval for any other command. A cluster that starts with a flag whose value is attached, such as -rtime, gives
+      # no script.
+      SCRIPT_FLAG = {
+        "sed" => /\A(?:-[a-zA-Z]*[ef]|--expression|--file)\z/, "ruby" => /\A-(?![rIECxFKTW])[a-zA-Z0-9]*e\z/,
+        "perl" => /\A-(?![rIMmCxFW])[a-zA-Z0-9]*[eE]\z/, "python" => /\A-[a-zA-Z]*c\z/, "osascript" => /\A-e\z/,
+        "node" => /\A(?:--eval|--print|-[a-zA-Z]*[ep])\z/, "bun" => /\A(?:--eval|--print|-[a-zA-Z]*[ep])\z/
+      }.tap { |flags| flags.default = /\A(?:--eval|-[a-zA-Z]*[ecE])\z/ }.freeze
       # A conversion of a printf format, such as %s or %-5d.
       FORMAT = /%[-+ #0-9.]*[a-zA-Z]/
+      # A home folder at the start of a word, which the guard reads as the folder it names.
+      HOMES = %r{\A(?:~|\$\{?(?:PLASTIC_)?HOME\}?)(?=/|\z)}
 
       attr_reader :words, :redirects, :verb
 
@@ -44,7 +67,7 @@ module Plastic
       end
 
       # The words this command writes to: the target of each output redirection and the files its verb changes.
-      def written = [*redirected, *changed]
+      def written = [*redirected, *(unknown? ? arguments : changed)]
 
       # The variables a command of assignments alone, an export or a for loop sets, each to its list of values.
       def assignments
@@ -72,24 +95,43 @@ module Plastic
       def output = @redirects.filter_map(&:body).first || ((@verb == "printf") ? self.class.printed(*arguments) : arguments.join(" "))
 
       # The words after each flag that gives a script, such as the -e of ruby or of sed.
-      def scripts_after_flags = @words.each_cons(2).filter_map { |flag, value| value if flag.match?(SCRIPT_FLAG[@verb]) }
-
-      # The words after the first script a flag gives, such as the arguments of the script of sh -c.
-      def after_script = @words.drop_while { |word| !word.match?(SCRIPT_FLAG[@verb]) }.drop(2)
+      def scripts_after_flags
+        flag = SCRIPT_FLAG[@verb.sub(/[\d.]+\z/, "")]
+        @words.each_cons(2).filter_map { |given, value| value if given.match?(flag) }
+      end
 
       def arguments = @words.drop(1).reject { |word| word.empty? || word.start_with?("-") }
 
+      # The commands this command runs from its own words, each as its words: what each -exec of find runs, and the
+      # command ssh sends, which a shell runs as a script.
+      def runs
+        case @verb
+        when "find" then @words.slice_before { |word| FIND_RUNS.include?(word) }.drop(1).map { |part| part.drop(1).take_while { |word| !FIND_ENDS.include?(word) } }
+        when "ssh" then remote
+        else []
+        end
+      end
+
       private
 
-      # The words after the leading reserved words, assignments, and wrappers with their options.
+      # The words after the leading reserved words, assignments, and wrappers with their options and operands.
       def command_words(words)
-        wrapped = false
-        words.drop_while do |word|
-          wrapper = WRAPPERS.include?(word)
-          leading = wrapper || RESERVED.include?(word) || word.match?(ASSIGNMENT) || (wrapped && word.start_with?("-"))
-          wrapped ||= wrapper
-          leading
-        end
+        rest = words.drop_while { |word| RESERVED.include?(word) || word.match?(ASSIGNMENT) }
+        valued, operands = WRAPPERS[File.basename(rest.first.to_s)]
+        valued ? command_words(after_options(rest.drop(1), valued).drop(operands)) : rest
+      end
+
+      # The words after the options at their start, with the value of each option that matches `valued`.
+      def after_options(words, valued)
+        index = 0
+        index += words[index].match?(valued) ? 2 : 1 while words[index].to_s.start_with?("-")
+        words.drop(index)
+      end
+
+      # The command ssh sends to its host, as a script given to a shell, when it sends one.
+      def remote
+        command = after_options(@words.drop(1), SSH_VALUED).drop(1)
+        command.empty? ? [] : [["sh", "-c", command.join(" ")]]
       end
 
       def loop? = @verb == "for" && @words[2] == "in"
@@ -117,6 +159,10 @@ module Plastic
         else []
         end
       end
+
+      # Whether the verb comes from a variable or a substitution the words do not show, so that the command may be
+      # any command, and each of its arguments counts as written.
+      def unknown? = @words.first.to_s.sub(HOMES, "").include?("$")
 
       # The files sed, perl or ruby change in place: its arguments other than its script.
       def in_place
