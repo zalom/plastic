@@ -41,6 +41,10 @@ module Plastic
 
         def self.formed?(label) = FORMS.key?(label)
 
+        # The text as outcome.md is read: every asterisk, the Markdown mark of bold and italic, deleted. The note check
+        # and the reader of outcome.md both read a line through it, so they judge it the same way.
+        def self.unmarked(text) = text.delete("*")
+
         # Every form of the line, as a line of outcome.md holds it, quoted and joined by or.
         def self.shown_forms(label) = Array(SHOWN.fetch(label)).map { |form| "'#{form}'" }.join(" or ")
 
