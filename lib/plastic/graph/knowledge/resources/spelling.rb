@@ -4,15 +4,21 @@ module Plastic
   module Graph
     module Knowledge
       module Resources
-        # One spelling for the paths that differ only in letter case, which name one file on a disk that ignores letter
-        # case, as a Mac's does by default: the first of them given. The sort spells each target this way, so the plan
-        # reads the same on every disk.
+        # One spelling for the paths that name one file on a Mac's default disk, which ignores letter case and Unicode
+        # normalization: the first of them given. Such paths differ in letter case, as `A.md` and `a.md` do, or are the
+        # NFC and NFD spellings of one name, or differ in full case folding, as capital and final sigma do. The sort
+        # spells each target this way, so the plan reads the same on every disk.
         class Spelling
-          # `path` with its letters in lower case; a path whose bytes are not valid in its encoding stays as it is.
-          def self.key(path) = path.valid_encoding? ? path.downcase : path
+          # `path`'s bytes read as UTF-8, whatever encoding it is labelled with, in normalization form NFC with full case
+          # folding. A path whose bytes are not valid UTF-8 is its own key, byte for byte: no disk that folds names
+          # accepts such a name.
+          def self.key(path)
+            text = String.new(path, encoding: Encoding::UTF_8)
+            text.valid_encoding? ? text.unicode_normalize(:nfc).downcase(:fold) : path.b
+          end
 
           # `found`, each file that moves with its target, with each target spelled as a file of `files` that stays, or as the
-          # first target, that differs from it only in letter case. `files` are every file of the folder.
+          # first target, that names one file with it. `files` are every file of the folder.
           def self.targets(found, files)
             spelling = new([*(files - found.keys), *found.values])
             found.transform_values { |to| spelling.of(to) }
@@ -22,7 +28,7 @@ module Plastic
             @first = paths.group_by { |path| Spelling.key(path) }.transform_values(&:first)
           end
 
-          # The first given path that differs from `path` only in letter case, or `path` itself.
+          # The first given path that names one file with `path`, or `path` itself.
           def of(path) = @first.fetch(Spelling.key(path), path)
         end
       end
