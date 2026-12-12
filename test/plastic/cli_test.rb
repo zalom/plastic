@@ -97,7 +97,7 @@ class CliTest < Plastic::TestCase
     document = JSON.parse(call.out)
 
     assert_equal 3, call.code
-    assert_equal({ "kind" => "refused", "message" => "the owner holds hold" }, document.dig("result", "error"))
+    assert_equal({ "kind" => "refused", "message" => "the owner holds hold", "step" => "owner" }, document.dig("result", "error"))
     assert_empty call.err
   end
 

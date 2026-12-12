@@ -14,7 +14,7 @@ module Plastic
   #   Finished   exit 0  the workflows reached their end
   #   HandedOff  exit 0  the agent has steps to do; 1 with stops: :failure
   #   Failed     exit 1  a step broke, or a gate stopped the call as a failure
-  #   Refused    exit 3  a gate stopped the call as a refusal: the owner's step
+  #   Refused    exit 3  a gate stopped the call as a refusal: the owner's step with owner: true, else the agent's
   #
   # The printed lines live on the Context, not on these values.
   Finished = Data.define(:next_command, :because) do
