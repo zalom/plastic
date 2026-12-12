@@ -69,7 +69,7 @@ class EdgeAddTest < Plastic::TestCase
 
     assert_equal 3, result.code
     assert_empty result.out
-    assert_equal "plastic: refused, edge n1 to n2 is refused: n2 is removed\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", result.err
+    assert_equal "plastic: refused, edge n1 to n2 is refused: n2 is removed\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", result.err
   end
 
   def test_a_loop_exits_3_and_only_one_edge_row_exists
@@ -81,7 +81,7 @@ class EdgeAddTest < Plastic::TestCase
     result = call("1", "n2", "n1")
 
     assert_equal 3, result.code
-    assert_equal "plastic: refused, edge n2 to n1 is refused: it would loop, n2 -> n1 -> n2\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", result.err
+    assert_equal "plastic: refused, edge n2 to n1 is refused: it would loop, n2 -> n1 -> n2\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", result.err
     assert_equal 1, store_graphs.databases.fetch(:store).rows("SELECT * FROM edges").size
   end
 
@@ -93,7 +93,7 @@ class EdgeAddTest < Plastic::TestCase
 
     result = call("1", "n1", "n2")
 
-    assert_equal [3, "plastic: refused, edge n1 to n2 is refused: it is already there\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n"], [result.code, result.err]
+    assert_equal [3, "plastic: refused, edge n1 to n2 is refused: it is already there\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"], [result.code, result.err]
     assert_equal 1, store_graphs.databases.fetch(:store).rows("SELECT * FROM edges").size
   end
 

@@ -97,12 +97,11 @@
 <path d="M 268 89 L 268 106" class="wire-end"/>
 <path d="M 268 106 L 246 106" class="wire-end"/>
 <path d="M 254 101 L 246 106 L 254 111 Z" class="head"/>
-<rect x="588" y="56" width="222" height="100" rx="6" class="stop-refusal"/>
+<rect x="588" y="56" width="222" height="83" rx="6" class="stop-refusal"/>
 <text x="600" y="76" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 1 OR 3</text>
-<text x="600" y="96" class="t" text-anchor="start">A check fails or the step</text>
-<text x="600" y="113" class="t" text-anchor="start">belongs to the owner. The</text>
-<text x="600" y="130" class="t" text-anchor="start">events below show each</text>
-<text x="600" y="147" class="t" text-anchor="start">check.</text>
+<text x="600" y="96" class="t" text-anchor="start">A check fails or a rule</text>
+<text x="600" y="113" class="t" text-anchor="start">says no. The events below</text>
+<text x="600" y="130" class="t" text-anchor="start">show each check.</text>
 <path d="M 544 89 L 588 89" class="wire-refusal"/>
 <path d="M 580 84 L 588 89 L 580 94 Z" class="head"/>
 <path d="M 417 122 L 417 186 L 417 186 L 417 194" class="wire"/>

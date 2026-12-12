@@ -86,7 +86,7 @@ class IntentAutoTest < Plastic::TestCase
 
     result = call("1")
 
-    assert_call result, code: 3, err: "plastic: refused, intent 1 is archived\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n",
+    assert_call result, code: 3, err: "plastic: refused, intent 1 is archived\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n",
       out: "next: plastic intent unarchive 1\nbecause: an archived intent cannot start; unarchive it first\n"
     assert_equal ["future", []], [status_of("1"), retrieval.unarchived_intents]
   end

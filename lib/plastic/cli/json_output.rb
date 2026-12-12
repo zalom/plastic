@@ -26,8 +26,9 @@ module Plastic
         out.puts JSON.pretty_generate(result.document(project))
       end
 
-      def error_document(message, kind, offer)
-        row("error", { "kind" => kind, "message" => message })
+      # A refusal's row also says whose step it is: "owner" or "agent".
+      def error_document(message, kind, offer, step: nil)
+        row("error", { "kind" => kind, "message" => message, "step" => step }.compact)
         next_step(offer.command, because: offer.because)
         flush
       end

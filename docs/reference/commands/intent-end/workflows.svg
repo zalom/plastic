@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 544" width="846" height="544" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 535" width="846" height="535" role="img" xml:space="preserve">
 <title>The workflows of one call of plastic intent end, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -97,71 +97,70 @@
 <path d="M 274 97 L 274 97" class="wire-end"/>
 <path d="M 274 97 L 252 97" class="wire-end"/>
 <path d="M 260 92 L 252 97 L 260 102 Z" class="head"/>
-<rect x="594" y="56" width="222" height="100" rx="6" class="stop-refusal"/>
+<rect x="594" y="56" width="222" height="83" rx="6" class="stop-refusal"/>
 <text x="606" y="76" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 1 OR 3</text>
-<text x="606" y="96" class="t" text-anchor="start">A check fails or the step</text>
-<text x="606" y="113" class="t" text-anchor="start">belongs to the owner. The</text>
-<text x="606" y="130" class="t" text-anchor="start">events below show each</text>
-<text x="606" y="147" class="t" text-anchor="start">check.</text>
+<text x="606" y="96" class="t" text-anchor="start">A check fails or a rule</text>
+<text x="606" y="113" class="t" text-anchor="start">says no. The events below</text>
+<text x="606" y="130" class="t" text-anchor="start">show each check.</text>
 <path d="M 550 97 L 594 97" class="wire-refusal"/>
 <path d="M 586 92 L 594 97 L 586 102 Z" class="head"/>
-<path d="M 423 139 L 423 178 L 157 178 L 157 186" class="wire"/>
-<text x="157" y="200" class="k" text-anchor="middle">the intent still needs records or</text>
-<text x="157" y="214" class="k" text-anchor="middle">a verdict before it can end</text>
-<path d="M 157 224 L 157 238" class="wire"/>
-<path d="M 152 230 L 157 238 L 162 230 Z" class="head"/>
-<rect x="30" y="238" width="254" height="83" rx="6" class="lane-agent"/>
-<text x="42" y="258" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="42" y="278" class="t" text-anchor="start">Has the agent write the records</text>
-<text x="42" y="295" class="t" text-anchor="start">the close needs and have the</text>
-<text x="42" y="312" class="t" text-anchor="start">work judged.</text>
-<path d="M 157 321 L 157 347" class="wire"/>
-<path d="M 152 339 L 157 347 L 162 339 Z" class="head"/>
-<rect x="30" y="347" width="254" height="100" rx="6" class="stop-handoff"/>
-<text x="42" y="367" class="tag tag-handoff" text-anchor="start">HANDS OFF, EXIT 1</text>
-<text x="42" y="387" class="t" text-anchor="start">Intent &lt;intent id&gt; cannot end</text>
-<text x="42" y="404" class="t" text-anchor="start">yet. &lt;missing&gt;.</text>
-<text x="42" y="421" class="t" text-anchor="start">next: plastic intent end</text>
-<text x="42" y="438" class="t" text-anchor="start">&lt;intent id&gt;</text>
-<path d="M 423 139 L 423 178 L 423 178 L 423 186" class="wire"/>
-<text x="423" y="200" class="k" text-anchor="middle">the delivery of the work is not</text>
-<text x="423" y="214" class="k" text-anchor="middle">recorded yet</text>
-<path d="M 423 224 L 423 238" class="wire"/>
-<path d="M 418 230 L 423 238 L 428 230 Z" class="head"/>
-<rect x="296" y="238" width="254" height="83" rx="6" class="lane-agent"/>
-<text x="308" y="258" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="308" y="278" class="t" text-anchor="start">Has the agent record how the</text>
-<text x="308" y="295" class="t" text-anchor="start">work of the intent was</text>
-<text x="308" y="312" class="t" text-anchor="start">delivered.</text>
-<path d="M 423 321 L 423 347" class="wire"/>
-<path d="M 418 339 L 423 347 L 428 339 Z" class="head"/>
-<rect x="296" y="347" width="254" height="100" rx="6" class="stop-handoff"/>
-<text x="308" y="367" class="tag tag-handoff" text-anchor="start">HANDS OFF, EXIT 1</text>
-<text x="308" y="387" class="t" text-anchor="start">The agent records the delivery</text>
-<text x="308" y="404" class="t" text-anchor="start">in outcome.md.</text>
-<text x="308" y="421" class="t" text-anchor="start">next: plastic intent end</text>
-<text x="308" y="438" class="t" text-anchor="start">&lt;intent id&gt;</text>
-<path d="M 423 139 L 423 178 L 689 178 L 689 186" class="wire"/>
-<text x="689" y="200" class="k" text-anchor="middle">the records, the verdict and the</text>
-<text x="689" y="214" class="k" text-anchor="middle">delivery are in place</text>
-<path d="M 689 224 L 689 238" class="wire"/>
-<path d="M 684 230 L 689 238 L 694 230 Z" class="head"/>
-<rect x="562" y="238" width="254" height="66" rx="6" class="lane-code"/>
-<text x="574" y="258" class="tag tag-code" text-anchor="start">Code Workflow</text>
-<text x="574" y="278" class="t" text-anchor="start">Closes the intent and ends its</text>
-<text x="574" y="295" class="t" text-anchor="start">run of work.</text>
-<path d="M 689 304 L 689 326 L 689 326 L 689 334" class="wire"/>
-<text x="689" y="348" class="k" text-anchor="middle">intent &lt;intent id&gt; is closed</text>
-<path d="M 689 358 L 689 372" class="wire"/>
-<path d="M 684 364 L 689 372 L 694 364 Z" class="head"/>
-<rect x="562" y="372" width="254" height="66" rx="6" class="lane-agent"/>
-<text x="574" y="392" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="574" y="412" class="t" text-anchor="start">Has the agent stop what the</text>
-<text x="574" y="429" class="t" text-anchor="start">intent started.</text>
-<path d="M 689 438 L 689 464" class="wire"/>
-<path d="M 684 456 L 689 464 L 694 456 Z" class="head"/>
-<rect x="562" y="464" width="254" height="66" rx="6" class="stop-end"/>
-<text x="574" y="484" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="574" y="504" class="t" text-anchor="start">The agent stops the processes</text>
-<text x="574" y="521" class="t" text-anchor="start">and agents the intent started.</text>
+<path d="M 423 139 L 423 169 L 157 169 L 157 177" class="wire"/>
+<text x="157" y="191" class="k" text-anchor="middle">the intent still needs records or</text>
+<text x="157" y="205" class="k" text-anchor="middle">a verdict before it can end</text>
+<path d="M 157 215 L 157 229" class="wire"/>
+<path d="M 152 221 L 157 229 L 162 221 Z" class="head"/>
+<rect x="30" y="229" width="254" height="83" rx="6" class="lane-agent"/>
+<text x="42" y="249" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="42" y="269" class="t" text-anchor="start">Has the agent write the records</text>
+<text x="42" y="286" class="t" text-anchor="start">the close needs and have the</text>
+<text x="42" y="303" class="t" text-anchor="start">work judged.</text>
+<path d="M 157 312 L 157 338" class="wire"/>
+<path d="M 152 330 L 157 338 L 162 330 Z" class="head"/>
+<rect x="30" y="338" width="254" height="100" rx="6" class="stop-handoff"/>
+<text x="42" y="358" class="tag tag-handoff" text-anchor="start">HANDS OFF, EXIT 1</text>
+<text x="42" y="378" class="t" text-anchor="start">Intent &lt;intent id&gt; cannot end</text>
+<text x="42" y="395" class="t" text-anchor="start">yet. &lt;missing&gt;.</text>
+<text x="42" y="412" class="t" text-anchor="start">next: plastic intent end</text>
+<text x="42" y="429" class="t" text-anchor="start">&lt;intent id&gt;</text>
+<path d="M 423 139 L 423 169 L 423 169 L 423 177" class="wire"/>
+<text x="423" y="191" class="k" text-anchor="middle">the delivery of the work is not</text>
+<text x="423" y="205" class="k" text-anchor="middle">recorded yet</text>
+<path d="M 423 215 L 423 229" class="wire"/>
+<path d="M 418 221 L 423 229 L 428 221 Z" class="head"/>
+<rect x="296" y="229" width="254" height="83" rx="6" class="lane-agent"/>
+<text x="308" y="249" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="308" y="269" class="t" text-anchor="start">Has the agent record how the</text>
+<text x="308" y="286" class="t" text-anchor="start">work of the intent was</text>
+<text x="308" y="303" class="t" text-anchor="start">delivered.</text>
+<path d="M 423 312 L 423 338" class="wire"/>
+<path d="M 418 330 L 423 338 L 428 330 Z" class="head"/>
+<rect x="296" y="338" width="254" height="100" rx="6" class="stop-handoff"/>
+<text x="308" y="358" class="tag tag-handoff" text-anchor="start">HANDS OFF, EXIT 1</text>
+<text x="308" y="378" class="t" text-anchor="start">The agent records the delivery</text>
+<text x="308" y="395" class="t" text-anchor="start">in outcome.md.</text>
+<text x="308" y="412" class="t" text-anchor="start">next: plastic intent end</text>
+<text x="308" y="429" class="t" text-anchor="start">&lt;intent id&gt;</text>
+<path d="M 423 139 L 423 169 L 689 169 L 689 177" class="wire"/>
+<text x="689" y="191" class="k" text-anchor="middle">the records, the verdict and the</text>
+<text x="689" y="205" class="k" text-anchor="middle">delivery are in place</text>
+<path d="M 689 215 L 689 229" class="wire"/>
+<path d="M 684 221 L 689 229 L 694 221 Z" class="head"/>
+<rect x="562" y="229" width="254" height="66" rx="6" class="lane-code"/>
+<text x="574" y="249" class="tag tag-code" text-anchor="start">Code Workflow</text>
+<text x="574" y="269" class="t" text-anchor="start">Closes the intent and ends its</text>
+<text x="574" y="286" class="t" text-anchor="start">run of work.</text>
+<path d="M 689 295 L 689 317 L 689 317 L 689 325" class="wire"/>
+<text x="689" y="339" class="k" text-anchor="middle">intent &lt;intent id&gt; is closed</text>
+<path d="M 689 349 L 689 363" class="wire"/>
+<path d="M 684 355 L 689 363 L 694 355 Z" class="head"/>
+<rect x="562" y="363" width="254" height="66" rx="6" class="lane-agent"/>
+<text x="574" y="383" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="574" y="403" class="t" text-anchor="start">Has the agent stop what the</text>
+<text x="574" y="420" class="t" text-anchor="start">intent started.</text>
+<path d="M 689 429 L 689 455" class="wire"/>
+<path d="M 684 447 L 689 455 L 694 447 Z" class="head"/>
+<rect x="562" y="455" width="254" height="66" rx="6" class="stop-end"/>
+<text x="574" y="475" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="574" y="495" class="t" text-anchor="start">The agent stops the processes</text>
+<text x="574" y="512" class="t" text-anchor="start">and agents the intent started.</text>
 </svg>
