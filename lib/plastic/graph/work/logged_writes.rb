@@ -7,6 +7,7 @@ require_relative "logged_nodes"
 require_relative "logged_records"
 require_relative "round_grant"
 require_relative "gap_handover"
+require_relative "owner_close"
 
 module Plastic
   module Graph
@@ -35,6 +36,8 @@ module Plastic
         def grants = RoundGrant.new(@log)
 
         def handovers = GapHandover.new(@log)
+
+        def owner_closes = OwnerClose.new(@log)
       end
     end
   end
