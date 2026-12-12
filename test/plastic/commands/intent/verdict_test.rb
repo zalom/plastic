@@ -203,3 +203,48 @@ class IntentVerdictRefusalTest < Plastic::TestCase
     end
   end
 end
+
+# Done criterion c2 of intent 546: no agent judges its own work. A verdict under the PLASTIC_AGENT name of an agent that
+# ran a node of the intent is refused; a judge under its own name, or a call that names no agent, records it.
+class IntentVerdictOwnWorkTest < Plastic::TestCase
+  include LifecycleHelper
+
+  AGENT_LINE = "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
+
+  def verdicts = work_rows("verdicts")
+
+  def verdict_as(agent, *args)
+    plastic("intent", "verdict", "1", *args, table: Plastic::CLI::TABLE, env: { "PLASTIC_SESSION" => "delivery", "PLASTIC_AGENT" => agent })
+  end
+
+  def setup
+    super
+    specified
+    delivered_nodes
+  end
+
+  def test_an_accept_by_the_agent_that_ran_a_node_exits_3_names_the_rule_and_writes_no_row
+    result = verdict_as("tester", "accept", "Every criterion holds")
+
+    assert_equal [3, []], [result.code, verdicts]
+    assert_includes result.err, "agent tester ran a node of intent 1, and no agent judges its own work"
+  end
+
+  def test_a_revise_by_the_agent_that_ran_a_node_is_refused_as_well
+    assert_equal [3, []], [verdict_as("tester", "revise", "One edge fails").code, verdicts]
+  end
+
+  def test_the_refusal_is_the_agents_step_and_offers_the_judge_step
+    result = verdict_as("tester", "accept", "Every criterion holds")
+
+    assert_equal [true, true], [result.err.end_with?("\n#{AGENT_LINE}"), result.out.include?("next: plastic intent judge 1\n")]
+  end
+
+  def test_a_judge_under_its_own_name_records_the_verdict
+    assert_equal [0, 1], [verdict_as("judge-1", "accept", "Every criterion holds").code, verdicts.size]
+  end
+
+  def test_a_verdict_that_names_no_agent_is_recorded
+    assert_equal [0, 1], [cli("intent", "verdict", "1", "accept", "Every criterion holds").code, verdicts.size]
+  end
+end

@@ -213,6 +213,17 @@ class IntentNoteVerificationTest < Plastic::TestCase
     assert_equal ["", "plastic: the Merged line takes the form '<branch> into <base> at <commit or pull request>'\n"], [result.out, result.err]
   end
 
+  # Done criterion c3 of intent 546: a Merged note starts with its branch, so a note that names only the base fails.
+  def test_a_merged_note_that_names_no_branch_fails_names_the_form_and_writes_nothing
+    with_outcome
+
+    results = ["main at abc1234", "main at pull request 5"].map { |text| call("1", text, "--kind", "Merged") }
+
+    assert_equal [[1, ""]] * 2, results.map { |result| [result.code, result.out] }
+    assert_equal ["plastic: the Merged line takes the form '<branch> into <base> at <commit or pull request>'\n"] * 2, results.map(&:err)
+    assert_equal OUTCOME, body
+  end
+
   def test_a_delivered_note_not_in_its_form_shows_the_text_without_its_label
     with_outcome
 
