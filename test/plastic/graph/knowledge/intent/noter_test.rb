@@ -14,6 +14,17 @@ class IntentNoterTest < Minitest::Test
     assert_equal "the note is one line; it holds a line break", problem("Report", "a\nb")
   end
 
+  def test_a_note_with_any_line_break_names_the_problem
+    breaks = ["\r", "\r\n", "\v", "\f", "\u0085", " ", " "]
+
+    assert_equal ["the note is one line; it holds a line break"] * breaks.size, breaks.map { |found| problem("Report", "a#{found}b") }
+  end
+
+  def test_a_verification_line_is_read_without_its_asterisks_as_outcome_md_reads_it
+    assert_equal ["the Approved line takes the form '<person> on <YYYY-MM-DD>'", nil],
+      [problem("Approved", "*Approved* by the owner on 2026-12-12"), problem("Approved", "**the owner** on 2026-12-12")]
+  end
+
   def test_a_verification_line_in_its_form_has_no_problem
     assert_nil problem("Committed", "plastic/1 at abc1234")
   end
