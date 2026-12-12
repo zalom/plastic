@@ -88,8 +88,8 @@ class DoctorCommandTest < Plastic::TestCase
   def test_the_help_says_that_a_named_project_limits_the_store_checks
     help = call("doctor", "--help").out
 
-    assert_includes help, "--project SLUG checks the store of that project only"
-    assert_includes help, "Without --project, it checks the global store and every registered project's store."
+    assert_includes help, "With `--project SLUG`, the doctor checks the store of that project only"
+    assert_includes help, "Without `--project`, it checks the global store and every registered project's store."
   end
 
   def test_a_second_doctor_run_changes_no_file_under_the_home

@@ -115,6 +115,7 @@ plastic rollback                      # Switch back to the previous release
 plastic uninstall                     # Remove Plastic from the agents you pick. Your stores stay.
 plastic version                       # The installed version and its channel
 plastic doctor                        # The installation, the databases and the hooks of this agent
+plastic doctor --project SLUG         # The same, with the store checks of one project only
 ```
 
 ## Help
