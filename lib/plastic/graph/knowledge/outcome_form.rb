@@ -32,9 +32,11 @@ module Plastic
 
         # Text that opens with its own label word, such as 'Approved: the owner on <date>', 'Approved by the owner on
         # <date>' or 'Approved - the owner on <date>', is out of form, because the note command writes the label itself.
-        # The word opens the text when a space or a tab, a colon, a dash set apart from the next word, or the end of the
-        # text follows it, so a name that only starts with the word, such as the branch merged-fix, does not open with it.
-        def self.labelled?(label, words) = words.match?(/\A#{Regexp.escape(label)}(?:[[:blank:]]|:|[-–—]+(?:[[:blank:]]|\z)|\z)/i)
+        # The word opens the text unless the character after it continues a name: a letter or a digit, or a run of
+        # hyphens, underscores, dots or slashes that a letter or a digit follows. So the branches merged-fix,
+        # merged_code_paths, merged.v2 and committed/v2 do not open with it, and a closing mark, a comma, a dash, a space,
+        # a colon or the end of the text does.
+        def self.labelled?(label, words) = words.match?(/\A#{Regexp.escape(label)}(?![[:alnum:]]|[-_.\/]+[[:alnum:]])/i)
         private_class_method :labelled?
 
         def self.shown(label) = Array(SHOWN.fetch(label)).first
