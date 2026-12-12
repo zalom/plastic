@@ -7,10 +7,22 @@ module Plastic
   module Graph
     module Retrieval
       class Evidence
-        # A current document that supplies its head, passage and FTS rows.
-        IntegrityDocument = Data.define(:intent_id, :path, :body, :updated_at, :digest) do
+        # A current document that supplies its head, passage and FTS rows. It extracts and splits its text once, when the
+        # first of those rows needs its passages, so the passage rows and the FTS rows share one split.
+        class IntegrityDocument
+          attr_reader :intent_id, :path, :body, :updated_at, :digest
+
           def self.from_row(row, digester: Digest::SHA256) = new(**row.transform_keys(&:to_sym), digest: digester.hexdigest(row.fetch("body")))
-          def passages = Evidence::Text.passages(Evidence::Text.extract_with_lines(path, body))
+
+          def initialize(intent_id:, path:, body:, updated_at:, digest:)
+            @intent_id = intent_id
+            @path = path
+            @body = body
+            @updated_at = updated_at
+            @digest = digest
+          end
+
+          def passages = (@passages ||= Evidence::Text.passages(Evidence::Text.extract_with_lines(path, body)))
           def head_values = [intent_id, path, digest]
           def passage_values = passages.map { |passage| [digest, intent_id, path, *passage.values_at(:position, :body, :line_start, :line_end)] }
           def passage_rows(origin_id) = passages.map { |passage| { sha256: digest, intent_id:, path:, origin_id:, **passage } }
