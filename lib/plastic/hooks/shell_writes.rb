@@ -60,12 +60,12 @@ module Plastic
         [*words, *redirects].flat_map(&:inner).each { |text| subshell(text) }
         command = expanded_command(words, redirects)
         follow(command, ShellScript.new(command, stdin))
-        command.runs.each { |words| run(words) }
+        command.runs.each { |started| read_started(started) }
         command.output
       end
 
       # Reads a command that another command runs from its own words, such as the -exec of find, in a subshell.
-      def run(words)
+      def read_started(words)
         command = ShellCommand.new(words)
         isolated { follow(command, ShellScript.new(command, nil)) }
       end
