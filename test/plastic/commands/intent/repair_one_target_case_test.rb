@@ -5,8 +5,9 @@ require_relative "../../../test_helpers/resources_homes"
 require_relative "../../../../lib/plastic/commands/intent/repair"
 
 # plastic intent repair and its dry run on two files whose targets name one file on a Mac's default disk: they differ only
-# in letter case, or they are the NFC and NFD spellings of one name. The plan reads such targets as one target on every
-# disk. Beside them, an empty .gitkeep placeholder bound for the target of another file is removed, as before.
+# in letter case, they are the NFC and NFD spellings of one name, or they hold one letter with two combining marks in
+# another order and case, as j with caron and dot below does. The plan reads such targets as one target on every disk.
+# Beside them, an empty .gitkeep placeholder bound for the target of another file is removed, as before.
 class IntentRepairOneTargetCaseTest < Plastic::TestCase
   include ResourcesHomes
 
@@ -14,7 +15,8 @@ class IntentRepairOneTargetCaseTest < Plastic::TestCase
 
   # Each pair: the two files, and the one target, spelled as the first file's target.
   PAIRS = { case: %w[resources/A.md resources/output/a.md resources/tmp/A.md],
-            form: %W[resources/café.md resources/output/café.md resources/tmp/café.md] }.freeze
+            form: %W[resources/caf\u00E9.md resources/output/cafe\u0301.md resources/tmp/caf\u00E9.md],
+            marks: %W[resources/output/J\u0323\u030C.md resources/\u01F0\u0323.md resources/tmp/J\u0323\u030C.md] }.freeze
   ASK = "move all but one of them away, then run plastic intent repair again"
 
   def setup
@@ -61,6 +63,8 @@ class IntentRepairOneTargetCaseTest < Plastic::TestCase
   def test_files_whose_targets_are_nfc_and_nfd_spellings_with_different_bytes_refuse_and_nothing_changes = refused(:form)
 
   def test_files_whose_targets_are_nfc_and_nfd_spellings_with_the_same_bytes_leave_one_copy = one_copy(:form)
+
+  def test_files_whose_targets_hold_one_letter_with_two_marks_in_another_order_with_different_bytes_refuse = refused(:marks)
 
   def test_an_empty_placeholder_beside_a_full_one_for_one_target_is_removed_and_the_full_one_moves
     write("#{INTENT}/resources/.gitkeep", "")

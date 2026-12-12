@@ -4,12 +4,12 @@ require_relative "../../../../test_helper"
 require_relative "../../../../../lib/plastic/graph/knowledge/resources/spelling"
 
 # One spelling for the paths that name one file on a Mac's default disk: the first of them given. They differ in letter
-# case, in Unicode normalization or under Unicode's full case rules.
+# case, in Unicode normalization, in the order of their combining marks or under Unicode's full case rules.
 class KnowledgeResourcesSpellingTest < Plastic::TestCase
   Spelling = Plastic::Graph::Knowledge::Resources::Spelling
 
-  NFC = "resources/tmp/café.md"
-  NFD = "resources/tmp/café.md"
+  NFC = "resources/tmp/caf\u00E9.md"
+  NFD = "resources/tmp/cafe\u0301.md"
 
   def test_a_path_takes_the_spelling_of_the_first_given_path_that_differs_from_it_only_in_letter_case
     spelling = Spelling.new(%w[resources/tmp/A.md resources/tmp/a.md resources/tmp/b.md])
@@ -26,9 +26,13 @@ class KnowledgeResourcesSpellingTest < Plastic::TestCase
   end
 
   def test_capital_and_final_sigma_and_sharp_s_against_ss_are_one_path
-    spelling = Spelling.new(%W[resources/tmp/Σ.md resources/tmp/STRASSE.md])
+    spelling = Spelling.new(%W[resources/tmp/\u03A3.md resources/tmp/STRASSE.md])
 
-    assert_equal %W[resources/tmp/Σ.md resources/tmp/STRASSE.md], %W[resources/tmp/ς.md resources/tmp/straße.md].map { |path| spelling.of(path) }
+    assert_equal %W[resources/tmp/\u03A3.md resources/tmp/STRASSE.md], %W[resources/tmp/\u03C2.md resources/tmp/stra\u00DFe.md].map { |path| spelling.of(path) }
+  end
+
+  def test_a_letter_with_two_marks_in_either_order_and_either_case_is_one_path
+    assert_equal "resources/tmp/\u01F0\u0323.md", Spelling.new(["resources/tmp/\u01F0\u0323.md"]).of("resources/tmp/J\u0323\u030C.md")
   end
 
   def test_a_path_is_read_as_utf8_whatever_encoding_it_is_labelled_with
