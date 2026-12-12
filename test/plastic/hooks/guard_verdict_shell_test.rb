@@ -5,7 +5,7 @@ require_relative "../../../lib/plastic/hooks/guard_verdict"
 
 # How the guard reads a shell command: the folder each cd moves to, the variables and globs of a write, and the scripts
 # of the interpreters. A read passes, and a program file is not read. Each write form has a sample the guard must catch
-# and one it must leave alone.
+# and one it must leave alone. GuardVerdictSubstitutionTest holds the forms of a substitution and of standard input.
 class GuardVerdictShellTest < Plastic::TestCase
   include LifecycleHelper
 
@@ -14,144 +14,6 @@ class GuardVerdictShellTest < Plastic::TestCase
     "awk '{print > \"FILE\"}' /dev/null", "sh -c 'rm \"$1\"' _ FILE", "printf '%s\\n' 'rm FILE' | sh", "eval \"echo x > FILE\"",
     "cat <<EOF\n$(rm FILE)\nEOF", "echo ${NOPE:-$(rm FILE)}", "echo $(( $(rm FILE; echo 1) + 1 ))",
     "F=FILE ruby -e 'File.write(ENV[\"F\"], 1)'", "ln -sfn FILE /tmp/guard-link"].freeze
-
-  # The forms of the second review and their neighbors: a quote in a here-document inside a substitution, a shell that
-  # reads its script on standard input with -s, a -- or another flag after -c, and a script or a word that a
-  # substitution prints. Each is split from the next by a line of three dashes.
-  PRINTED_FORMS = <<~'FORMS'.split("\n---\n").map(&:chomp).freeze
-    echo "$(cat <<'EOF'
-    it's
-    EOF
-    )" > FILE
-    ---
-    git commit -m "$(cat <<'EOF'
-    fix: don't break
-    EOF
-    )" && rm FILE
-    ---
-    X="$(cat <<'EOF'
-    say "hi
-    EOF
-    )"; rm FILE
-    ---
-    X="$(cat <<'EOF'
-    it's here
-    EOF
-    )"; echo "$X" > FILE
-    ---
-    echo "${X:-$(cat <<'EOF'
-    it's
-    EOF
-    )}" > FILE
-    ---
-    echo $(cat <<'EOF'
-    it's (a
-    EOF
-    ) > FILE
-    ---
-    diff <(cat <<'EOF'
-    it's
-    EOF
-    ) /dev/null; rm FILE
-    ---
-    x=$(cat <<EOF
-    a)b
-    EOF); rm FILE
-    ---
-    echo "$(echo a # it's
-    )" > FILE
-    ---
-    bash -s -- FILE <<'EOF'
-    rm "$1"
-    EOF
-    ---
-    bash -s FILE <<'EOF'
-    rm "$1"
-    EOF
-    ---
-    bash -s x <<'EOF'
-    rm FILE
-    EOF
-    ---
-    sh -s x <<< 'rm FILE'
-    ---
-    zsh -s -- a FILE <<< 'rm "$2"'
-    ---
-    printf 'rm "$1"' | dash -xs FILE
-    ---
-    ksh -es -- FILE <<< 'rm "$@"'
-    ---
-    bash -c -- 'rm FILE'
-    ---
-    sh -c -- 'rm "$1"' _ FILE
-    ---
-    bash -c -x 'rm FILE'
-    ---
-    bash -cx 'rm FILE'
-    ---
-    sudo bash -o pipefail -c -- 'rm "$0"' FILE
-    ---
-    zsh -c -- 'rm FILE'
-    ---
-    bash -c "$(cat <<'EOF'
-    rm FILE
-    EOF
-    )"
-    ---
-    ruby -e "$(cat <<'EOF'
-    File.write("FILE", "x")
-    EOF
-    )"
-    ---
-    python3 -c "$(cat <<EOF
-    import os; os.remove("FILE")
-    EOF
-    )"
-    ---
-    node -e "$(cat <<'EOF'
-    require("fs").unlinkSync("FILE")
-    EOF
-    )"
-    ---
-    perl -e "$(cat <<'EOF'
-    unlink "FILE";
-    EOF
-    )"
-    ---
-    eval "$(cat <<'EOF'
-    rm FILE
-    EOF
-    )"
-    ---
-    sh -c "$(printf 'rm %s' FILE)"
-    ---
-    bash -c "$(echo rm FILE)"
-    ---
-    sh -c "`cat <<'EOF'
-    rm FILE
-    EOF
-    `"
-    ---
-    S1="$(cat <<'EOF'
-    rm FILE
-    EOF
-    )"; bash -c "$S1"
-    ---
-    bash <<< "$(echo "$(echo rm) FILE")"
-    ---
-    $(echo rm) FILE
-    ---
-    D=FILE; zsh -c "$(echo rm "$D")"
-    ---
-    source /dev/stdin <<< "$(cat <<'EOF'
-    rm FILE
-    EOF
-    )"
-    ---
-    bash -s <<EOF
-    $(echo rm FILE)
-    EOF
-  FORMS
 
   def setup
     super
@@ -249,26 +111,5 @@ class GuardVerdictShellTest < Plastic::TestCase
     assert_nil verdict.reason("Write", { file_path: path("resources") })
     assert_nil shell("mkdir -p #{path("resources")}")
     refute_nil shell("mkdir -p #{path("notes")}")
-  end
-
-  def test_each_form_a_substitution_or_standard_input_gives_is_refused_on_a_core_file_and_passes_under_resources
-    PRINTED_FORMS.each do |form|
-      refute_nil shell(form.gsub("FILE", path("spec.md"))), form
-      assert_nil shell(form.gsub("FILE", path("resources/tmp/a.md"))), form
-    end
-  end
-
-  def test_a_script_that_a_substitution_prints_unseen_is_refused_whatever_it_names
-    [%(eval "$(ssh-agent -s)"), %(bash -c "$(cat /tmp/x.sh)"), %(ruby -e "$(curl -s https://example.org/x.rb)"),
-      %(X="$(sed 1d /tmp/x)"; sh -c "$X"), %(bash -s a <<< "$(cat /tmp/x.sh)")].each do |command|
-      assert_match(/command substitution/, shell(command), command)
-    end
-  end
-
-  def test_a_substitution_that_gives_no_script_passes
-    [%(X="$(cat /tmp/x)"; echo "$X"), %(bash "$(pwd)/tool.sh"), %(bash -c 'echo $(date)'),
-      %(git commit -m "$(git log -1 --format=%s)")].each do |command|
-      assert_nil shell(command), command
-    end
   end
 end

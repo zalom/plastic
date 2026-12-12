@@ -8,6 +8,7 @@ require_relative "../../../lib/plastic/hooks/shell_lexer"
 class ShellLexerTest < Minitest::Test
   Word = Plastic::Hooks::ShellLexer::Word
   Redirect = Plastic::Hooks::ShellLexer::Redirect
+  SUBSTITUTED = Plastic::Hooks::ShellLexer::SUBSTITUTED
 
   def tokens(line) = Plastic::Hooks::ShellLexer.tokens(line)
 
@@ -51,7 +52,7 @@ class ShellLexerTest < Minitest::Test
   end
 
   def test_a_redirection_with_no_word_has_no_target
-    assert_equal [Redirect.new(op: "<<<", target: nil, body: "\n", inner: []), Redirect.new(op: ">", target: nil, body: nil, inner: [])],
+    assert_equal [Redirect.new(op: "<<<", target: nil, body: "\n", inner: [], substituted: []), Redirect.new(op: ">", target: nil, body: nil, inner: [], substituted: [])],
       redirects("cat <<<; echo >")
     assert_equal "x\n", redirects("cat <<\nx\n").first.body
   end
@@ -59,7 +60,7 @@ class ShellLexerTest < Minitest::Test
   def test_a_command_substitution_stands_in_its_word_and_keeps_its_text
     word = tokens(%(R="$(cd .. && pwd)"/x)).first
 
-    assert_equal "R=$()/x", word.text
+    assert_equal "R=#{SUBSTITUTED}/x", word.text
     assert_equal ["cd .. && pwd"], word.inner
   end
 
@@ -78,7 +79,7 @@ class ShellLexerTest < Minitest::Test
 
   def test_a_parameter_expansion_keeps_its_command_substitutions
     assert_equal ["rm a"], tokens("echo ${X:-$(rm a)}").last.inner
-    assert_equal "${X:-$()}", tokens("echo ${X:-$(rm a)}").last.text
+    assert_equal "${X:-#{SUBSTITUTED}}", tokens("echo ${X:-$(rm a)}").last.text
     assert_empty tokens("echo ${X:-a}").last.inner
   end
 
@@ -103,7 +104,7 @@ class ShellLexerTest < Minitest::Test
     line = %|echo "$(cat <<'EOF'\nit's "a) b\nEOF\n)" > out; rm f|
 
     assert_equal ["cat <<'EOF'\nit's \"a) b\nEOF\n"], tokens(line)[1].inner
-    assert_equal ["echo", "$()", ";", "rm", "f"], texts(line).grep_v(Redirect)
+    assert_equal ["echo", SUBSTITUTED, ";", "rm", "f"], texts(line).grep_v(Redirect)
     assert_equal "out", redirects(line).first.target.text
   end
 
@@ -115,7 +116,7 @@ class ShellLexerTest < Minitest::Test
     line = "x=$(cat <<EOF\na)b\nEOF); rm f"
 
     assert_equal ["cat <<EOF\na)b\nEOF"], tokens(line).first.inner
-    assert_equal ["x=$()", ";", "rm", "f"], texts(line)
+    assert_equal ["x=#{SUBSTITUTED}", ";", "rm", "f"], texts(line)
   end
 
   def test_a_word_keeps_the_texts_of_the_substitutions_whose_output_stands_in_it
@@ -125,10 +126,14 @@ class ShellLexerTest < Minitest::Test
   end
 
   def test_a_here_string_and_an_unquoted_here_document_keep_their_substitutions
-    heredoc = redirects("cat <<EOF\n\$x $(echo a)\nEOF").first
+    heredoc = redirects("cat <<EOF\n$x $(echo a)\nEOF").first
 
     assert_equal ["echo a"], redirects(%(cat <<< "$(echo a)")).first.substituted
-    assert_equal ["$x $()\n", ["echo a"]], [heredoc.body, heredoc.substituted]
+    assert_equal ["$x #{SUBSTITUTED}\n", ["echo a"]], [heredoc.body, heredoc.substituted]
     assert_empty redirects("cat <<'EOF'\n$(echo a)\nEOF").first.substituted
+  end
+
+  def test_a_dollar_and_parentheses_written_in_quotes_stay_as_written
+    assert_equal ["echo", "$()", "$()"], texts(%(echo '$()' "\\$()"))
   end
 end

@@ -8,9 +8,11 @@ require_relative "../../../lib/plastic/hooks/shell_script"
 # The scripts an interpreter command runs, and what a script that writes may write.
 class ShellScriptTest < Minitest::Test
   Redirect = Plastic::Hooks::ShellLexer::Redirect
+  SUBSTITUTED = Plastic::Hooks::ShellLexer::SUBSTITUTED
+  PROCESS = Plastic::Hooks::ShellLexer::PROCESS
 
   def script(words, redirects: [], stdin: nil)
-    redirects = redirects.map { |op, target, body| Redirect.new(op:, target:, body:, inner: []) }
+    redirects = redirects.map { |op, target, body| Redirect.new(op:, target:, body:, inner: [], substituted: []) }
     Plastic::Hooks::ShellScript.new(Plastic::Hooks::ShellCommand.new(words, redirects), stdin)
   end
 
@@ -92,10 +94,28 @@ class ShellScriptTest < Minitest::Test
   end
 
   def test_a_script_that_holds_a_substitution_its_words_do_not_show_is_unread
-    assert_predicate script(["bash", "-c", "cd $() && ls"]), :unread?
-    assert_predicate script(["eval", "$()"]), :unread?
-    assert_predicate script(["ruby"], redirects: [["<<<", "$()", "$()\n"]]), :unread?
-    refute_predicate script(["bash", "-c", "rm a"]), :unread?
-    refute_predicate script(["bash", "$()/tool.sh"]), :unread?
+    [script(["bash", "-c", "cd #{SUBSTITUTED} && ls"]), script(["eval", SUBSTITUTED]),
+      script(["ruby"], redirects: [["<<<", SUBSTITUTED, "#{SUBSTITUTED}\n"]])].each do |given|
+      assert_predicate given, :unread?
+    end
+  end
+
+  def test_a_script_that_a_process_substitution_gives_is_unread
+    [script(["source", PROCESS]), script(["bash", PROCESS]), script(["bash"], redirects: [["<", PROCESS]]),
+      script(["ruby"], redirects: [["<", PROCESS]]), script(["bash"], stdin: PROCESS)].each do |given|
+      assert_predicate given, :unread?
+    end
+  end
+
+  def test_a_script_with_no_substitution_in_it_is_read
+    [script(["bash", "-c", "rm a"]), script(["bash", "#{SUBSTITUTED}/tool.sh"]),
+      script(["ruby"], redirects: [["<<", "RUBY", "puts \"$()\"\n"]]), script(["ruby", "-wc", SUBSTITUTED]),
+      script(["awk", "-f", "a.awk"], redirects: [["<", PROCESS]]), script(["eval", "diff", PROCESS, PROCESS])].each do |given|
+      refute_predicate given, :unread?
+    end
+  end
+
+  def test_a_shell_given_dev_stdin_reads_its_script_there
+    assert_equal ["A\n"], script(%w[bash /dev/stdin], redirects: [["<<<", "A", "A\n"]]).texts
   end
 end

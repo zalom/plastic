@@ -10,7 +10,7 @@ class ShellCommandTest < Minitest::Test
   Redirect = Plastic::Hooks::ShellLexer::Redirect
 
   def command(line, redirects = [])
-    Plastic::Hooks::ShellCommand.new(line.split, redirects.map { |op, target, body| Redirect.new(op:, target:, body:, inner: []) })
+    Plastic::Hooks::ShellCommand.new(line.split, redirects.map { |op, target, body| Redirect.new(op:, target:, body:, inner: [], substituted: []) })
   end
 
   def written(line, redirects = []) = command(line, redirects).written

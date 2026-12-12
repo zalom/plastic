@@ -43,16 +43,6 @@ class ShellWritesTest < Minitest::Test
     assert_equal ["$HOME/spec.md", "${PLASTIC_HOME}/a.md"], paths("rm $HOME/spec.md ${PLASTIC_HOME}/a.md")
   end
 
-  def test_a_folder_from_a_command_substitution_is_unknown
-    assert_empty paths(%(R="$(cd .. && pwd)"; cd "$R" && rm spec.md))
-    assert_equal ["/s/spec.md"], paths(%(R="$(cd .. && pwd)"; cd "$R" && rm /s/spec.md))
-  end
-
-  def test_a_command_inside_a_substitution_is_read
-    assert_equal ["/s/spec.md"], paths("x=$(rm /s/spec.md)")
-    assert_empty paths("x=$(cat /s/spec.md)")
-  end
-
   def test_a_for_loop_writes_each_of_its_words
     assert_equal ["/s/a.md", "/s/b.md"], paths("for f in a b; do rm /s/$f.md; done")
     assert_empty paths("for f in a b; do cat /s/$f.md; done")
@@ -95,16 +85,6 @@ class ShellWritesTest < Minitest::Test
     assert_empty paths(%(source /dev/stdin <<< "cat /s/spec.md"))
   end
 
-  def test_a_command_substitution_in_an_unquoted_here_document_body_is_read
-    assert_equal ["/s/a.md", "/s/b.md"], paths("cat <<EOF\n$(rm /s/a.md)\n`rm /s/b.md`\nEOF")
-    assert_empty paths("cat <<'EOF'\n$(rm /s/a.md)\n`rm /s/b.md`\nEOF")
-  end
-
-  def test_a_command_substitution_in_a_parameter_or_an_arithmetic_expansion_is_read
-    assert_equal ["/s/a.md", "/s/b.md"], paths("echo ${NOPE:-$(rm /s/a.md)} $(( $(rm /s/b.md; echo 1) + 1 ))")
-    assert_empty paths("echo ${NOPE:-$(cat /s/a.md)} $(( $(cat /s/b.md) + 1 ))")
-  end
-
   def test_a_writing_script_writes_the_variables_it_names
     assert_equal ["/s/spec.md"], paths(%(F=/s/spec.md ruby -e 'File.write(ENV["F"], 1)'))
     assert_equal ["/s/spec.md"], paths(%(export F=/s/spec.md; ruby -e 'File.write(ENV["F"], 1)'))
@@ -121,32 +101,33 @@ class ShellWritesTest < Minitest::Test
     assert_empty paths("ls -l /s /tmp/l")
   end
 
-  def test_a_script_that_a_substitution_prints_is_read
-    [%(bash -c "$(cat <<'EOF'\nrm /s/spec.md\nEOF\n)"), %(sh -c "`echo rm /s/spec.md`"), %(eval "$(printf 'rm %s' /s/spec.md)"),
-      %(S="$(cat <<< 'rm /s/spec.md')"; bash -c "$S"), %(ruby -e "$(echo 'File.write(%q(/s/spec.md), 1)')"),
-      %(bash <<< "$(echo "$(echo rm) /s/spec.md")")].each do |line|
-      assert_equal ["/s/spec.md"], paths(line), line
+  def test_a_default_value_is_read_when_the_line_does_not_assign_its_variable
+    assert_equal ["/s/spec.md"], paths("rm ${D:-/s/spec.md}")
+    assert_equal ["/t"], paths("D=/t; rm ${D:-/s/spec.md}")
+    assert_equal ["/s/spec.md"], paths(%(bash -c "${X:-$(echo rm /s/spec.md)}"))
+  end
+
+  def test_a_verb_the_words_do_not_show_writes_each_of_its_arguments
+    assert_equal ["/s/a.md"], paths("$X /s/a.md")
+    assert_equal ["/s/a.md"], paths(%(bash -c "$X /s/a.md"))
+    assert_empty paths("$HOME/bin/tool /s/a.md")
+  end
+
+  def test_a_wrapper_runs_the_command_after_its_options
+    ["timeout -s KILL 5 rm /s/a.md", "xargs -n 1 rm /s/a.md", "busybox rm /s/a.md", "nice -n 5 rm /s/a.md",
+      "/usr/bin/sudo -u root rm /s/a.md", "env -i /bin/sh -c 'rm /s/a.md'"].each do |line|
+      assert_equal ["/s/a.md"], paths(line), line
     end
-    assert_empty paths(%(bash -c "$(cat <<'EOF'\ncat /s/spec.md\nEOF\n)"))
   end
 
-  def test_a_word_that_a_substitution_prints_is_read_where_it_stands
-    assert_equal ["/s/spec.md"], paths(%(rm "$(echo /s/spec.md)"))
-    assert_equal ["/s/spec.md"], paths(%($(echo rm) /s/spec.md))
-    assert_empty paths(%(git commit -m "$(cat <<'EOF'\nrm /s/spec.md\nEOF\n)"))
+  def test_find_runs_each_exec_and_ssh_runs_its_command_in_a_shell
+    assert_equal ["/s/a.md", "/s/b.md", "/s/c.md"], paths("find /s -exec rm /s/a.md \\; -execdir rm /s/b.md +; ssh -p 22 host 'rm /s/c.md'")
+    assert_empty paths("find /s -exec cat {} \\; ; ssh host cat /s/a.md")
   end
 
-  def test_a_script_that_holds_a_substitution_its_words_do_not_show_is_unread
-    assert_equal ["$()"], unread(%(eval "$(ssh-agent -s)"))
-    assert_equal ["cd $() && ls"], unread(%(bash -c "cd $(git rev-parse --show-toplevel) && ls"))
-    assert_equal ["$()\n"], unread("bash -s <<EOF\n$(cat a.sh)\nEOF")
-    assert_equal ["$()"], unread(%(X="$(cat a.sh)"; sh -c "$X"))
-    assert_equal ["$()"], unread(%(echo "$(cat a.sh)" | sh))
-  end
-
-  def test_a_substitution_outside_a_script_leaves_the_line_read
-    [%(X="$(cat a.sh)"; echo "$X"), %(bash "$(pwd)/tool.sh"), %(bash -c 'echo $(date)'), "bash <<'EOF'\necho $(date)\nEOF"].each do |line|
-      assert_empty unread(line), line
+  def test_each_shell_reads_its_script
+    %w[sh bash zsh dash ksh mksh yash posh ash fish csh tcsh].each do |shell|
+      assert_equal ["/s/a.md"], paths("#{shell} -c 'rm /s/a.md'"), shell
     end
   end
 end
