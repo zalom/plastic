@@ -381,6 +381,10 @@ The refusal names the target and each file, and it names every such conflict of 
 line, before anything changes. Files with the same bytes that would move to one target leave one
 copy there. The repair moves one of them and removes the others with their rows, as it removes a
 file whose target already holds its bytes, and the links to each of them point at the target.
+Targets that differ only in letter case, such as `resources/tmp/A.md` and `resources/tmp/a.md`,
+are one target, since a disk that ignores letter case, as a Mac's does by default, holds them as one
+file. The repair spells such a target as the file already there or as the first of them, on every
+disk. An empty `.gitkeep` is never part of such a conflict, since the repair removes it.
 Each done or abandoned intent whose folder lacks a file that the layout requires in its state, such
 as `outcome.md`, gets one `missing` line in the run and in `--dry-run`. The repair lists it only
 and writes no such file, since the work of a closed intent is not written again. A second run
