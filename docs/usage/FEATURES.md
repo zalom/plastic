@@ -278,6 +278,13 @@ those files changed by hand since its last print, and offers `plastic store sync
 first. A core file on disk that no row holds counts as changed by hand too, so a hand-written
 `outcome.md` that no sync has read is never built again from empty rows and overwritten.
 
+With `sync.keep_resources_edits` on, a file under `resources/` is left out of that check. An agent
+may edit a report it recorded, or another file under `resources/` that a sync read, and the next
+command goes on. The command does not print over the edited file, and the rows keep their last copy
+until `plastic store sync up`, `plastic intent report` of that report or the result read of `plastic
+node done` reads the new bytes. The core files, `graph.json`, `work.log`, `context.json` and
+`store/index.json` keep the check. The setting is off by default.
+
 `plastic store sync up` fails with exit 1 on a hand edit of the `spec.md` or the `outcome.md` of a
 done or abandoned intent, and offers `plastic store sync down --overwrite PATH` to print the file
 from its rows again. A link that `plastic intent repair` rewrote in such a file, with its
