@@ -15,8 +15,8 @@ module Plastic
             say: "Stop the processes and the agents that intent %{intent_id} started: servers, watchers, background jobs and subagents. " \
               "Plastic runs none of them and stops none of them."
 
-          step "remove the worktree of intent %{intent_id}", done: ->(context) { context.worktree_path.nil? }, say: WorktreeClose::REMOVE
-          step "delete the merged branch of intent %{intent_id}", done: ->(context) { context.worktree_path.nil? }, say: WorktreeClose::DELETE
+          step "remove the worktree the intent left", done: ->(context) { context.worktree_path.nil? }, say: WorktreeClose::REMOVE
+          step "delete the merged branch the intent left", done: ->(context) { context.worktree_path.nil? }, say: WorktreeClose::DELETE
 
           outcome :handoff, offers: nil, because: "the agent winds down what the intent started"
           outcome :done, unreachable: true, offers: nil, because: "nothing the intent started is left running"

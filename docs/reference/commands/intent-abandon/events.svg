@@ -182,14 +182,14 @@
 <circle cx="44" cy="968" r="8" class="badge"/>
 <text x="44" y="972" class="badge-t" text-anchor="middle">10</text>
 <text x="64" y="971" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="64" y="991" class="t" text-anchor="start">Remove the worktree of intent &lt;intent id&gt;.</text>
+<text x="64" y="991" class="t" text-anchor="start">Remove the worktree the intent left.</text>
 <path d="M 64 1000 L 64 1026" class="wire"/>
 <path d="M 59 1018 L 64 1026 L 69 1018 Z" class="head"/>
 <rect x="24" y="1026" width="400" height="51" rx="6" class="lane-agent"/>
 <circle cx="44" cy="1045" r="8" class="badge"/>
 <text x="44" y="1049" class="badge-t" text-anchor="middle">11</text>
 <text x="64" y="1048" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="64" y="1068" class="t" text-anchor="start">Delete the merged branch of intent &lt;intent id&gt;.</text>
+<text x="64" y="1068" class="t" text-anchor="start">Delete the merged branch the intent left.</text>
 <path d="M 424 1049 L 480 1049" class="wire-end"/>
 <path d="M 472 1044 L 480 1049 L 472 1054 Z" class="head"/>
 <rect x="480" y="1026" width="330" height="46" rx="6" class="stop-end"/>
