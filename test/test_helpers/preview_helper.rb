@@ -48,15 +48,18 @@ module Plastic
 
       def home_graphs(home) = Plastic::Graph.open(home:, store: "global")
 
-      def twin_run(*argv)
+      def twin_run(*argv, &) = twin_run_in(->(_home) { argv }, &)
+
+      # As twin_run, with the words `argv_of` gives for each home, for a call that names a path inside its home.
+      def twin_run_in(argv_of)
         first, second = twin_homes
         Plastic::Graph.create(home: first, store: "global")
         yield first
         FileUtils.mkdir_p(File.dirname(second))
         FileUtils.cp_r(first, File.dirname(second))
         before = snapshot(first)
-        previewed = call_in(first, *argv, "--dry-run")
-        Twins.new(previewed:, applied: call_in(second, *argv), before:, after: snapshot(first), first:, second:)
+        previewed = call_in(first, *argv_of.call(first), "--dry-run")
+        Twins.new(previewed:, applied: call_in(second, *argv_of.call(second)), before:, after: snapshot(first), first:, second:)
       end
 
       def twin_homes

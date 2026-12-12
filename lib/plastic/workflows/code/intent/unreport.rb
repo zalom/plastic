@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "../../../code_workflow"
-require_relative "../../../graph/knowledge/intent/report_file"
 
 module Plastic
   module Workflows
@@ -12,7 +11,7 @@ module Plastic
         class Unreport < CodeWorkflow
           clear_declarations
 
-          sets :intent, :problem, :removed
+          sets :intent, :report, :problem, :removed
 
           read "find the intent" do |context|
             context[:intent] = context.retrieval.intent(context.intent_id)
@@ -21,7 +20,8 @@ module Plastic
           gate "no intent %{intent_id} in this store", stops: :failure, pass: ->(context) { !context.intent.nil? }
 
           read "check the record" do |context|
-            context[:problem] = context.work.unreport_problem(Unreport.of(context), context.to_tmp)
+            context[:report] = context.work.report_file(context.intent, context.path)
+            context[:problem] = context.work.unreport_problem(context.report, context.to_tmp)
           end
 
           gate "%{problem}", stops: :failure,
@@ -31,7 +31,7 @@ module Plastic
           step "remove the report", done: ->(context) { !context.removed.nil? },
             changes: { knowledge: "The rows of the report are dropped, its line leaves the Reports list of the outcome, and its file is deleted or moved to resources/tmp/",
                        work: "A removed line with the reason follows the reported line, and a closed intent gets an amended line" } do |context|
-            context[:removed] = context.work.unreport_intent(Unreport.of(context), context.reason, to_tmp: context.to_tmp)
+            context[:removed] = context.work.unreport_intent(context.report, context.reason, to_tmp: context.to_tmp)
           end
 
           read "say what was removed" do |context|
@@ -39,9 +39,6 @@ module Plastic
           end
 
           outcome :done, offers: "plastic next", because: "the report is no longer recorded, and the sync no longer reads it"
-
-          # The file of the report the command names.
-          def self.of(context) = Plastic::Graph::Knowledge::Intent::ReportFile.new(context.intent, context.path)
         end
       end
     end
