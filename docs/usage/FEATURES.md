@@ -334,12 +334,17 @@ a file that has an older name, and moves each other file to the folder the layou
 the rows with the files, rewrites the relative links that point at a moved file, and runs a sync
 up. A link that named no file before the move is left as it is. A loose Markdown or HTML file moves
 to `resources/tmp/`, and a file directly under `resources/output/` of another type moves to
-`files/`. A file in `resources/output/reports/` that is neither recorded nor mandatory is named and
-moved to `resources/tmp/`. A file that a recorded or mandatory report of any intent links to stays
-where it is. The repair removes the retired files that the layout names, such as an old lock. It turns each
-entry of an old `revisions.md` into an `amended` line with the date of the entry, then removes the
-file. With `--all`, it also removes the retired entries of the store folder, such as `.sessions/`
-and `.tmp/`, and names each entry that holds data and leaves it.
+`files/`. A links file, whose name ends in `links.md` and which lists where the reports were
+published, moves from `resources/` or `resources/output/` to `resources/output/reports/`. A file in
+`resources/output/reports/` that is neither recorded nor mandatory is named and moved to
+`resources/tmp/`, unless it is a links file at the root or lies in the subfolder that holds a
+recorded or mandatory report. That subfolder keeps the parts of its report, such as the build
+script, figures and published copy. The root of the reports folder is no report's subfolder, so a
+report with parts gets a subfolder of its own. A file that a recorded or mandatory report of any
+intent links to stays where it is. The repair removes the retired files that the layout names, such
+as an old lock. It turns each entry of an old `revisions.md` into an `amended` line with the date
+of the entry, then removes the file. With `--all`, it also removes the retired entries of the store
+folder, such as `.sessions/` and `.tmp/`, and names each entry that holds data and leaves it.
 
 A done or abandoned intent keeps its work. The repair changes its structure, and inside its files
 it changes only a relative link that points at a file the repair moved. Its folder gets one

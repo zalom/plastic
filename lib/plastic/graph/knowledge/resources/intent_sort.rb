@@ -15,9 +15,10 @@ module Plastic
         # The sort of one intent folder: the files that move, and the text of the files whose links change. A Markdown or
         # HTML file whose bytes are not text moves as it is, and none of its links is read.
         # Paths are relative to the store folder. Given the store's `reports`, a file of resources/output/reports/ that is
-        # neither recorded nor mandatory moves to resources/tmp/; with none, the reports folder is left as it is. A recorded or
-        # mandatory report is never rewritten. `plan` is the sort of the whole store: its moves by old path, and the paths it
-        # keeps, which a recorded or mandatory report of any intent links to. A kept file stays where it is.
+        # neither recorded nor mandatory moves to resources/tmp/, unless it is a part in the folder of such a report or a
+        # links file at the root; with none, the reports folder is left as it is. A recorded or mandatory report is never
+        # rewritten. `plan` is the sort of the whole store: its moves by old path, and the paths it keeps, which a recorded
+        # or mandatory report of any intent links to. A kept file stays where it is.
         class IntentSort
           Rewrite = Data.define(:path, :text, :was) do
             def undo(folder) = (folder.write(path, was) if folder.exist?(path))
@@ -83,10 +84,16 @@ module Plastic
           def destination(rel) = (Classification.destination(rel) || unasked_destination(rel) unless @plan.kept.include?("#{@dir}/#{rel}"))
 
           def unasked_destination(rel)
-            return unless @reports && Knowledge::Reports.report?(rel) && !Classification.machine?(rel) && !listed?(rel)
+            return unless @reports && Knowledge::Reports.report?(rel) && !Classification.machine?(rel) && !report_file?(rel)
 
             "#{Layout.resource(:tmp)}#{rel.delete_prefix(Knowledge::Reports::FOLDER)}"
           end
+
+          # Whether the file `rel` of the reports folder is in the layout: a recorded or mandatory report, a part in the
+          # folder of one, or a links file at the root.
+          def report_file?(rel) = listed?(rel) || Knowledge::Reports.links?(rel) || report_folders.any? { |dir| rel.start_with?(dir) }
+
+          def report_folders = (@report_folders ||= @reports.folders(intent_id, files))
 
           def intent_id = SyncSelection.intent_of(@dir)
 
