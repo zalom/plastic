@@ -5,6 +5,8 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 
 ## Unreleased
 
+- `plastic intent note` refuses a note text that opens with its label word in more ways. Before, the word in underscores, backticks or quotes, followed by a comma, a period, a semicolon or a dash with no space, or after a non-breaking or other Unicode space was written with the label twice. Now each exits 1 with the form of the line and writes nothing. A name that only starts with the word, such as the branch `merged-fix`, `merged_code_paths`, `merged.v2` or `committed/v2`, stays in form. The reader of outcome.md judges a stored line the same way.
+
 ## 3.0.2
 
 Release 3.0.2 brings 8 fixes and small features to 3.0.1. The newest change comes first.
