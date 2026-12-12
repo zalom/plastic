@@ -225,7 +225,11 @@ delivery line: `Merged:` for a merged pull request or `Committed:` for a direct 
 `Delivered:` for files in the intent folder under `resources/output`. `Workflows::Agent::Intent::End::CheckDelivery` hands the
 agent the steps for a delivery line that is missing or refused. When review by pull request is on (the default is off), the section
 also has a `Pull request:` line, and an `Approved:` line once the owner approves. Closing
-hands the agent the wind-down steps in `Workflows::Agent::Shared::WindDownIntent`.
+hands the agent the wind-down steps in `Workflows::Agent::Shared::WindDownIntent`: stop what the
+intent started and, when the store's project names a repository, remove the code worktree and delete
+its branch once it is merged, in the words of `Workflows::WorktreeClose`. An abandon hands over the
+same worktree steps for an intent that started. `plastic worktree closed` lists the worktrees that
+closed intents left and hands over the same steps for each.
 Every intent has three review rounds, set in `lib/plastic/graph/rows/verdict.rb`. The third revise stops the intent for the owner, and
 `Workflows::ReviewRound` names the owner's four commands. One of them is `plastic intent end ID REASON --owner`, the owner's word
 that the work is done: `Graph::Work::OwnerClose` writes one `closed_by_owner` work log line, `Graph::Work::Completion::Review` reads it as the

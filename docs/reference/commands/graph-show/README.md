@@ -1,6 +1,6 @@
 # plastic graph show
 
-Print every node, with the node it was found in, and every need of an intent.
+Print every node of an intent, with its findings and the node it was found in, and every need.
 
 ```sh
 plastic graph show ID

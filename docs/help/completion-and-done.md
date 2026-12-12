@@ -38,12 +38,23 @@ owner is written, and its `because:` line names the stop and the four commands.
 Plastic never merges or runs version control.
 
 The completion row holds the judge, `verdict` or `owner`, and the evidence built from the rows: each
-criterion key with its done nodes and their findings. The close,
-prints the intent files, and hands the agent the steps that stop the processes and agents the
-intent started. `plastic intent abandon ID` closes an intent that will not ship, once
+criterion key with its done nodes and their findings. The close prints the intent files and
+hands the agent the end tail: stop the processes and agents the intent started, remove the
+intent's code worktree, and delete its branch once it is merged. The worktree steps print when the
+store's project names a repository, and they name the repository, the worktree path and the branch
+that `plastic intent start` printed. Version control refuses a worktree with uncommitted changes
+and a branch that is not merged: the agent keeps it, never forces it, and names it to the owner as
+a stop. Plastic runs no version control command. `plastic intent abandon ID` closes an intent that will not ship, once
 outcome.md holds its summary and an `Abandoned:` bullet, which `plastic intent note ID TEXT
 --kind Abandoned` writes. An intent that started also needs a `Reverted:` bullet first; a future
 or open intent with no node has nothing to revert. It writes no completion row.
+Its tail holds the same worktree steps for an intent that started; one that never started made
+no worktree.
+
+`plastic worktree closed` lists the code worktrees that done or abandoned intents left on disk,
+with the branch, the repository, the store and the intent of each, and hands the agent the same
+steps for each. `--stores a,b` reads several stores. It changes no row, so a closed intent stays
+as it is.
 
 Once the intent is closed, it takes no more rulings, nodes or verdicts: a done intent is never
 moved back to active.
