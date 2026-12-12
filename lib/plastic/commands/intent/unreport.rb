@@ -8,7 +8,7 @@ module Plastic
       # Removes a report recorded by mistake with `plastic intent report`: the rows that hold it, its line under
       # `## Reports` in the outcome, and its file, which `--to-tmp` moves to resources/tmp/ instead of deleting it. The
       # work log keeps the `reported` line and gains a `removed` line with the reason; a closed intent also gets an
-      # `amended` line for its changed outcome.
+      # `amended` line, for its changed outcome or, when the outcome no longer listed the report, for the file.
       class Unreport < Routine
         intent_subject
         argument :path, label: "PATH", text: "the recorded report, a path inside the intent folder under resources/output/reports/"
