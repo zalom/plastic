@@ -251,6 +251,17 @@ class IntentNoteVerificationTest < Plastic::TestCase
     assert_equal ["", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"], [result.out, result.err]
   end
 
+  def test_an_approval_that_opens_with_its_label_word_in_any_other_way_fails_and_leaves_the_outcome
+    with_outcome
+
+    results = ["Approved by the owner on 2026-12-12", "Approved\t: the owner on 2026-12-12", "Approved - the owner on 2026-12-12"].map do |text|
+      call("1", text, "--kind", "Approved")
+    end
+
+    assert_equal [[1, "", "plastic: the Approved line takes the form '<person> on <YYYY-MM-DD>'\n"]] * 3, results.map { |result| [result.code, result.out, result.err] }
+    assert_equal OUTCOME, body
+  end
+
   def test_a_commit_note_not_in_its_form_fails_and_names_the_form
     with_outcome
 

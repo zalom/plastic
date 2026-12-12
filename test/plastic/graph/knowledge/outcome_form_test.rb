@@ -29,6 +29,25 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal [false, false], [Form.in_form?("Approved", "approved: the owner on 2026-12-12"), Form.in_form?("Approved", "Approved : the owner on 2026-12-12")]
   end
 
+  def test_text_that_opens_with_its_label_word_in_any_other_way_is_out_of_form_for_every_label
+    texts = {
+      "Merged" => "into main at 4f2a9c1",
+      "Committed" => "at 4f2a9c1",
+      "Delivered" => "resources/output/files because x",
+      "Approved" => "by the owner on 2026-12-12",
+      "Abandoned" => "superseded by intent 12"
+    }
+    openings = ["\t: ", " ", " - ", " — ", "\t"]
+
+    assert_equal [[false] * openings.size] * 5, texts.map { |label, text| openings.map { |opening| Form.in_form?(label, "#{label}#{opening}#{text}") } }
+  end
+
+  def test_the_three_approvals_the_review_found_are_out_of_form
+    values = ["Approved\t: the owner on 2026-12-12", "Approved by the owner on 2026-12-12", "approved - the owner on 2026-12-12"]
+
+    assert_equal [false, false, false], values.map { |value| Form.in_form?("Approved", value) }
+  end
+
   def test_the_form_shown_for_a_label_is_its_template
     assert_equal "Approved: <person> on <YYYY-MM-DD>", Form.shown("Approved")
   end
