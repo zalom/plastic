@@ -5,6 +5,7 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 
 ## Unreleased
 
+- The release rules follow the branch flow the owner ruled on 4, 5 and 11 December 2026: `main` is the trunk and the stable line and takes the bug fixes and small features, `alpha` holds experimental work while it is developed, and `beta` holds experimental work from `alpha` that passed development. After each change lands on `main`, `main` is merged into `alpha` and into `beta` by a direct merge with no pull request, and each branch keeps its own version. `docs/release-lines.md` gives the steps.
 - The release rules follow the trunk-based flow the owner ruled on 29 November 2026: `main` is the trunk and holds the installed code, experimental work on `alpha` reaches `main` behind a config switch that is off by default, `main` is merged into `alpha` after each change, and `beta` is a pre-release of `main` that the owner cuts. Plastic ships only what is useful to every user, so a fix for the data of one store runs once from a source checkout and never merges into a release branch. `docs/release-lines.md` gives the steps.
 
 ## 3.0.0
