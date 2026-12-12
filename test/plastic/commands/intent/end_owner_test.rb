@@ -45,6 +45,16 @@ class IntentEndOwnerTest < Plastic::TestCase
     assert_includes File.read(store_path("store/1--alpha/work.log")), LINE
   end
 
+  def test_the_owner_close_of_an_intent_in_a_repository_hands_over_the_removal_of_its_worktree_and_of_its_merged_branch
+    rounds_used
+    repo = register_repo
+    worktree = File.join(repo, ".claude", "worktrees", "1--alpha")
+
+    assert_call owner_close(REASON, "--owner"), code: 0, err: "", out: ["1. Stop the processes and the agents that intent 1 started",
+      "2. Remove the worktree of intent 1 at #{worktree} from the repository at #{repo}.",
+      "3. Delete the branch plastic/1--alpha of the repository at #{repo} once it is merged."]
+  end
+
   def test_the_completion_row_of_the_owner_close_names_the_owner_as_its_judge
     rounds_used
     owner_close(REASON, "--owner")

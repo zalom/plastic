@@ -3,6 +3,7 @@
 require_relative "../../../code_workflow"
 require_relative "../../../harnesses/cost_fill"
 require_relative "../../../graph/work/completion/review"
+require_relative "../../worktree_close"
 
 module Plastic
   module Workflows
@@ -12,9 +13,10 @@ module Plastic
         # close writes its work log line first, so the completion names the owner as its judge.
         class End < CodeWorkflow
           summary "Closes the intent and ends its run of work."
-          sets :ended, :costs_filled
+          sets :ended, :costs_filled, *WorktreeClose::FACTS
 
           read("forget the close of an earlier call") { |context| context[:ended] = false }
+          read("name the code worktree") { |context| WorktreeClose.read(context, Workflows::Worktree.of(context.scope, context.retrieval.intent(context.intent_id))) }
 
           step "record the owner's close", done: ->(context) { !context.owner || Plastic::Graph::Work::Completion::Review.of(context).closed_by_owner? },
             changes: { work: "The owner's close is written to the work log as one `closed_by_owner` line with the reason" } do |context|
