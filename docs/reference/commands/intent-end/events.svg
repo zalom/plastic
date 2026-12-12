@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 1318" width="834" height="1318" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 1538" width="834" height="1538" role="img" xml:space="preserve">
 <title>The events of one call of plastic intent end, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -187,37 +187,57 @@
 <circle cx="44" cy="1043" r="8" class="badge"/>
 <text x="44" y="1047" class="badge-t" text-anchor="middle">8</text>
 <text x="64" y="1046" class="tag tag-code" text-anchor="start">Code Workflow</text>
-<text x="64" y="1066" class="t" text-anchor="start">Close the intent.</text>
+<text x="64" y="1066" class="t" text-anchor="start">Name the code worktree.</text>
 <path d="M 64 1075 L 64 1101" class="wire"/>
 <path d="M 59 1093 L 64 1101 L 69 1093 Z" class="head"/>
 <rect x="24" y="1101" width="400" height="51" rx="6" class="lane-code"/>
 <circle cx="44" cy="1120" r="8" class="badge"/>
 <text x="44" y="1124" class="badge-t" text-anchor="middle">9</text>
 <text x="64" y="1123" class="tag tag-code" text-anchor="start">Code Workflow</text>
-<text x="64" y="1143" class="t" text-anchor="start">Fill the cost of the runs.</text>
+<text x="64" y="1143" class="t" text-anchor="start">Close the intent.</text>
 <path d="M 64 1152 L 64 1178" class="wire"/>
 <path d="M 59 1170 L 64 1178 L 69 1170 Z" class="head"/>
-<rect x="24" y="1178" width="400" height="51" rx="6" class="lane-agent"/>
+<rect x="24" y="1178" width="400" height="51" rx="6" class="lane-code"/>
 <circle cx="44" cy="1197" r="8" class="badge"/>
 <text x="44" y="1201" class="badge-t" text-anchor="middle">10</text>
-<text x="64" y="1200" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="64" y="1220" class="t" text-anchor="start">Stop what intent &lt;intent id&gt; started.</text>
-<path d="M 424 1209 L 480 1209" class="wire-end"/>
-<path d="M 472 1204 L 480 1209 L 472 1214 Z" class="head"/>
-<rect x="480" y="1178" width="330" height="62" rx="6" class="stop-end"/>
-<text x="492" y="1196" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="492" y="1214" class="t" text-anchor="start">The agent stops the processes and agents the</text>
-<text x="492" y="1230" class="t" text-anchor="start">intent started.</text>
-<rect x="24" y="1270" width="14" height="14" rx="3" class="lane-code"/>
-<text x="44" y="1282" class="k" text-anchor="start">Code Workflow</text>
-<rect x="140" y="1270" width="14" height="14" rx="3" class="lane-agent"/>
-<text x="160" y="1282" class="k" text-anchor="start">Agent Workflow</text>
-<rect x="259" y="1270" width="14" height="14" rx="3" class="stop-failure"/>
-<text x="279" y="1282" class="k" text-anchor="start">Stops with a failure</text>
-<rect x="395" y="1270" width="14" height="14" rx="3" class="stop-refusal"/>
-<text x="415" y="1282" class="k" text-anchor="start">Stops for the owner</text>
-<rect x="533" y="1270" width="14" height="14" rx="3" class="stop-handoff"/>
-<text x="553" y="1282" class="k" text-anchor="start">Hands off, run again</text>
-<rect x="675" y="1270" width="14" height="14" rx="3" class="stop-end"/>
-<text x="695" y="1282" class="k" text-anchor="start">Ends</text>
+<text x="64" y="1200" class="tag tag-code" text-anchor="start">Code Workflow</text>
+<text x="64" y="1220" class="t" text-anchor="start">Fill the cost of the runs.</text>
+<path d="M 64 1229 L 64 1255" class="wire"/>
+<path d="M 59 1247 L 64 1255 L 69 1247 Z" class="head"/>
+<rect x="24" y="1255" width="400" height="51" rx="6" class="lane-agent"/>
+<circle cx="44" cy="1274" r="8" class="badge"/>
+<text x="44" y="1278" class="badge-t" text-anchor="middle">11</text>
+<text x="64" y="1277" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="64" y="1297" class="t" text-anchor="start">Stop what intent &lt;intent id&gt; started.</text>
+<path d="M 64 1306 L 64 1332" class="wire"/>
+<path d="M 59 1324 L 64 1332 L 69 1324 Z" class="head"/>
+<rect x="24" y="1332" width="400" height="51" rx="6" class="lane-agent"/>
+<circle cx="44" cy="1351" r="8" class="badge"/>
+<text x="44" y="1355" class="badge-t" text-anchor="middle">12</text>
+<text x="64" y="1354" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="64" y="1374" class="t" text-anchor="start">Remove the worktree of intent &lt;intent id&gt;.</text>
+<path d="M 64 1383 L 64 1409" class="wire"/>
+<path d="M 59 1401 L 64 1409 L 69 1401 Z" class="head"/>
+<rect x="24" y="1409" width="400" height="51" rx="6" class="lane-agent"/>
+<circle cx="44" cy="1428" r="8" class="badge"/>
+<text x="44" y="1432" class="badge-t" text-anchor="middle">13</text>
+<text x="64" y="1431" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="64" y="1451" class="t" text-anchor="start">Delete the merged branch of intent &lt;intent id&gt;.</text>
+<path d="M 424 1432 L 480 1432" class="wire-end"/>
+<path d="M 472 1427 L 480 1432 L 472 1437 Z" class="head"/>
+<rect x="480" y="1409" width="330" height="46" rx="6" class="stop-end"/>
+<text x="492" y="1427" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="492" y="1445" class="t" text-anchor="start">The agent winds down what the intent started.</text>
+<rect x="24" y="1490" width="14" height="14" rx="3" class="lane-code"/>
+<text x="44" y="1502" class="k" text-anchor="start">Code Workflow</text>
+<rect x="140" y="1490" width="14" height="14" rx="3" class="lane-agent"/>
+<text x="160" y="1502" class="k" text-anchor="start">Agent Workflow</text>
+<rect x="259" y="1490" width="14" height="14" rx="3" class="stop-failure"/>
+<text x="279" y="1502" class="k" text-anchor="start">Stops with a failure</text>
+<rect x="395" y="1490" width="14" height="14" rx="3" class="stop-refusal"/>
+<text x="415" y="1502" class="k" text-anchor="start">Stops for the owner</text>
+<rect x="533" y="1490" width="14" height="14" rx="3" class="stop-handoff"/>
+<text x="553" y="1502" class="k" text-anchor="start">Hands off, run again</text>
+<rect x="675" y="1490" width="14" height="14" rx="3" class="stop-end"/>
+<text x="695" y="1502" class="k" text-anchor="start">Ends</text>
 </svg>

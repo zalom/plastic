@@ -14,7 +14,7 @@ module Plastic
           sets :ended, :costs_filled, *WorktreeClose::FACTS
 
           read("forget the close of an earlier call") { |context| context[:ended] = false }
-          read("name the code worktree") { |context| WorktreeClose.read(context, Worktree.of(context.scope, context.retrieval.intent(context.intent_id))) }
+          read("name the code worktree") { |context| WorktreeClose.read(context, Workflows::Worktree.of(context.scope, context.retrieval.intent(context.intent_id))) }
 
           step "close the intent", done: ->(context) { context.ended == true },
             changes: { work: "The intent is marked done, its completion is saved and its driver claim is released" } do |context|

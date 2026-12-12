@@ -138,6 +138,6 @@
 <path d="M 545 470 L 550 478 L 555 470 Z" class="head"/>
 <rect x="423" y="478" width="254" height="66" rx="6" class="stop-end"/>
 <text x="435" y="498" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="435" y="518" class="t" text-anchor="start">The agent stops the processes</text>
-<text x="435" y="535" class="t" text-anchor="start">and agents the intent started.</text>
+<text x="435" y="518" class="t" text-anchor="start">The agent winds down what the</text>
+<text x="435" y="535" class="t" text-anchor="start">intent started.</text>
 </svg>

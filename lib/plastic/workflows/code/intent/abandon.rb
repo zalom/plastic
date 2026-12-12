@@ -25,7 +25,7 @@ module Plastic
 
           outcome :done, offers: nil, because: "intent %{intent_id} is abandoned"
 
-          def self.worktree(context) = context.started ? Worktree.of(context.scope, context.retrieval.intent(context.intent_id)) : nil
+          def self.worktree(context) = context.started ? Workflows::Worktree.of(context.scope, context.retrieval.intent(context.intent_id)) : nil
         end
       end
     end
