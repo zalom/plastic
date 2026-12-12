@@ -37,6 +37,13 @@ class NodeClaimCaseTest < Plastic::TestCase
       err: ["node n1 needs a node that is not done; plastic graph ready 1 lists the nodes to claim"]
   end
 
+  def test_claiming_a_node_whose_need_is_open_gives_the_step_to_the_agent
+    chained
+
+    assert_case line("node claim 1 n1 --agent tester"), code: 3, out: "",
+      err: "plastic: refused, node n1 needs a node that is not done; plastic graph ready 1 lists the nodes to claim\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
+  end
+
   def test_claiming_in_a_missing_intent_exits_1_and_names_it
     assert_case line("node claim 9 n1 --agent tester"), code: 1, out: "", err: ["no intent 9 in this store"]
   end
@@ -163,7 +170,7 @@ class NodeClaimTest < Plastic::TestCase
   def test_a_claim_before_the_go_ahead_exits_3_and_names_the_approval
     result = unapproved_claim
 
-    assert_equal 3, result.code
+    assert_equal [3, true], [result.code, result.err.end_with?(OWNER_LINE)]
     assert_includes result.err, "intent 1 has no go-ahead; the owner approves it with plastic intent approve 1"
   end
 
@@ -199,7 +206,7 @@ class NodeClaimRefusalTest < Plastic::TestCase
 
     assert_equal 3, result.code
     assert_empty result.out
-    assert_equal "plastic: refused, node n1 is done; it cannot move to claimed\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", result.err
+    assert_equal "plastic: refused, node n1 is done; it cannot move to claimed\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", result.err
   end
 
   def test_claiming_a_needs_info_node_is_refused
@@ -212,7 +219,7 @@ class NodeClaimRefusalTest < Plastic::TestCase
 
     assert_equal 3, result.code
     assert_empty result.out
-    assert_equal "plastic: refused, node n1 is needs_info; it cannot move to claimed\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", result.err
+    assert_equal "plastic: refused, node n1 is needs_info; it cannot move to claimed\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", result.err
   end
 
   def test_claiming_a_removed_node_is_refused
@@ -224,7 +231,7 @@ class NodeClaimRefusalTest < Plastic::TestCase
 
     assert_equal 3, result.code
     assert_empty result.out
-    assert_equal "plastic: refused, node n1 is removed; it cannot move to claimed\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", result.err
+    assert_equal "plastic: refused, node n1 is removed; it cannot move to claimed\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", result.err
   end
 
   def test_claiming_an_already_claimed_node_is_refused
@@ -260,7 +267,7 @@ class NodeClaimStartTest < Plastic::TestCase
     store_graphs.work.add_node(intent_id: "1", title: "Build", criterion: "done")
   end
 
-  def refusal(status) = "plastic: refused, intent 1 is #{status}; start it with plastic intent start 1, or with plastic intent auto 1 for agent delivery\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n"
+  def refusal(status) = "plastic: refused, intent 1 is #{status}; start it with plastic intent start 1, or with plastic intent auto 1 for agent delivery\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
 
   def test_a_node_of_a_future_intent_exits_3_and_offers_intent_start
     intent_with_node("future")
@@ -285,7 +292,7 @@ class NodeClaimStartTest < Plastic::TestCase
 
     result = claim
 
-    assert_call result, code: 3, err: "plastic: refused, intent 1 is done\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", out: "next: plastic next\nbecause: a node of a closed intent is never claimed; pick other work\n"
+    assert_call result, code: 3, err: "plastic: refused, intent 1 is done\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", out: "next: plastic next\nbecause: a node of a closed intent is never claimed; pick other work\n"
     assert_equal %w[open done], [retrieval.node("1", "n1").state, retrieval.intent("1").status]
   end
 
@@ -294,7 +301,7 @@ class NodeClaimStartTest < Plastic::TestCase
 
     result = claim
 
-    assert_call result, code: 3, err: "plastic: refused, intent 1 is abandoned\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n", out: ["next: plastic next\n"]
+    assert_call result, code: 3, err: "plastic: refused, intent 1 is abandoned\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n", out: ["next: plastic next\n"]
     assert_equal "abandoned", retrieval.intent("1").status
   end
 

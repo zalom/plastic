@@ -26,6 +26,8 @@ module Plastic
   class TestCase < Minitest::Test
     HELPERS = File.expand_path("test_helpers", __dir__)
     STAMP = "2026-10-05T10:00:00+02:00"
+    # The line under a refusal whose step the owner decides.
+    OWNER_LINE = "This step belongs to the owner. Stop and ask; do not retry with a flag.\n"
 
     def self.inherited(subclass)
       super

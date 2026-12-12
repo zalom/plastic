@@ -15,7 +15,8 @@ module Plastic
   #   status   running    the process is inside the chain, or died there
   #            handed_off the agent has steps; the next call checks them
   #            failed     a step broke; the next call retries that workflow
-  #            refused    the owner holds a step; the next call asks again
+  #            refused    a rule said no; the step is the owner's only with the
+  #                       owner mark, else the agent's; the next call asks again
   #            finished   the chain ended; the next call starts a new command run
   #
   # A tool that writes keeps its command run as a row, one for each store, tool
