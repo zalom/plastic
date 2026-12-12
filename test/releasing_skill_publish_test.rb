@@ -68,6 +68,12 @@ class CiWorkflowTest < Minitest::Test
       "expected a step that runs exactly ruby bin/test, the configured release.verify"
   end
 
+  def test_ci_checks_the_status_line_hook_with_shellcheck
+    runs = steps.flat_map { |step| step["run"].to_s.lines.map(&:strip) }
+
+    assert_includes runs, "shellcheck hooks/statusline"
+  end
+
   def test_ci_supports_manual_dispatch
     assert triggers.key?("workflow_dispatch"), "expected workflow_dispatch among the triggers"
   end

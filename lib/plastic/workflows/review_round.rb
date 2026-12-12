@@ -11,7 +11,7 @@ module Plastic
         "and one more round with plastic intent grant %{intent_id} REASON --owner"
       MESSAGE = "the review rounds of intent %{intent_id} are used; #{CHOICES}".freeze
 
-      def review_round_gate = gate(MESSAGE, stops: :refusal, pass: ->(context) { !Graph::Work::Completion::Review.of(context).used_up? })
+      def review_round_gate = gate(MESSAGE, stops: :refusal, owner: true, pass: ->(context) { !Graph::Work::Completion::Review.of(context).used_up? })
     end
   end
 end

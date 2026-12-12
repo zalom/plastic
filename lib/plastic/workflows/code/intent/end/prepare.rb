@@ -99,12 +99,12 @@ module Plastic
 
             def self.ready_for_approval?(context) = context.requirements.empty? && context.judged
 
-            gate "intent %{intent_id} still has a review round left or holds an accepted review; the owner's close needs the rounds used", stops: :refusal,
+            gate "intent %{intent_id} still has a review round left or holds an accepted review; the owner's close needs the rounds used", stops: :refusal, owner: true,
               pass: ->(context) { !context.owner || !context.rounds_open }
-            gate ReviewRound::MESSAGE, stops: :refusal,
+            gate ReviewRound::MESSAGE, stops: :refusal, owner: true,
               pass: ->(context) { !context.used_up }
             gate "the pull request of intent %{intent_id} waits for the person's approval; %{approval_found}record it with plastic intent note %{intent_id} '<person> on <YYYY-MM-DD>' --kind Approved once they approve",
-              stops: :refusal, pass: ->(context) { !context.awaiting_approval }
+              stops: :refusal, owner: true, pass: ->(context) { !context.awaiting_approval }
 
             def self.verified?(context) = context.delivery_recorded
 

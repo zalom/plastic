@@ -19,7 +19,12 @@ module Plastic
 
     def because = @because || message
 
-    def rebuilt(message) = self.class.new(message, next_command:, because: @because, source:)
+    def rebuilt(message) = self.class.new(message, **kept)
+
+    private
+
+    # What an error rebuilt with a new message keeps of this one.
+    def kept = { next_command:, because: @because, source: }
   end
 
   # The call was made wrong. Exit 2.
@@ -47,10 +52,26 @@ module Plastic
     def status = "failed"
   end
 
-  # The owner holds this step: a gate stopped the call as a refusal. Exit 3.
+  # A rule said no: a gate stopped the call as a refusal. Exit 3. The step is the
+  # owner's only when the refusal carries the owner mark; any other refusal is
+  # the agent's to meet.
   class Refused < Error
+    def initialize(message = nil, owner: nil, **rest)
+      super(message, **rest)
+      @owner = owner == true
+    end
+
+    def owner? = @owner
+
+    # Whose step the refusal is: "owner" or "agent".
+    def step = owner? ? "owner" : "agent"
+
     def exit_code = 3
 
-    def tell(output, offer) = output.refused(message, offer)
+    def tell(output, offer) = output.refused(message, offer, step:)
+
+    private
+
+    def kept = super.merge(owner: owner?)
   end
 end

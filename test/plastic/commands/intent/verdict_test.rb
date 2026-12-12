@@ -79,7 +79,7 @@ class IntentVerdictTest < Plastic::TestCase
     result = verdict("revise", "three")
 
     assert_equal [1, 2, 3], verdicts.map { |row| row.fetch("round") }
-    assert_call result, code: 3, out: ["verdict: revise round 3"], err: ["the review rounds of intent 1 are used; the owner decides between closing the intent as done with plastic intent end 1 REASON --owner, abandoning it with plastic intent abandon 1, a follow-up intent with plastic intent handover 1 FOLLOW_UP REASON --owner, and one more round with plastic intent grant 1 REASON --owner"]
+    assert_call result, code: 3, out: ["verdict: revise round 3"], err: ["the review rounds of intent 1 are used; the owner decides between closing the intent as done with plastic intent end 1 REASON --owner, abandoning it with plastic intent abandon 1, a follow-up intent with plastic intent handover 1 FOLLOW_UP REASON --owner, and one more round with plastic intent grant 1 REASON --owner", OWNER_LINE.chomp]
     refute_match(/^next:/, result.out)
   end
 
