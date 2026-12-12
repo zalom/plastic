@@ -14,7 +14,7 @@ module Plastic
         argument :path, label: "PATH", text: "the recorded report under resources/output/reports/, as a path inside the intent folder or as its absolute path"
         option :reason, switch: "--reason TEXT", required: true, text: "why the report is removed, kept on the removed line of the work log"
         option :to_tmp, switch: "--to-tmp", default: false, text: "move the file to resources/tmp/ instead of deleting it"
-        previews
+        previews paths: %i[path]
         reads :work
         writes :work, :knowledge, :retrieval
         prints :intent

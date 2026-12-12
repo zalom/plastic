@@ -18,10 +18,12 @@ module Plastic
           MANDATORY = "mandatory"
 
           # The report `path` names in the folder of `intent`: an absolute path that starts with that folder, as `folder` names it
-          # or with its links resolved, loses that start; any other path stays as given, for #problem to judge.
+          # or with its links resolved, loses that start; any other path stays as given, for #problem to judge, and so does a
+          # path whose rest is absolute, as after a double slash.
           def self.inside(intent, path, folder)
             start = starts(folder.path(intent.dir)).find { |each| path.start_with?(each) }
-            new(intent, start ? path.delete_prefix(start) : path)
+            rest = path.delete_prefix(start.to_s)
+            new(intent, rest.start_with?("/") ? path : rest)
           end
 
           # The folder `named` as named and with its links resolved, each with a closing slash.
