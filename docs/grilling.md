@@ -2,6 +2,11 @@
 
 The method `plastic intent spec` prints for the agent, before any node exists.
 
+The grilling begins when the intent starts, with `plastic intent start ID`, or with
+`plastic intent auto ID` for agent delivery. On a future intent, `plastic intent spec` offers that
+start, and `plastic intent rule`, `plastic intent spec --from` and `plastic intent approve` refuse
+with exit 3.
+
 Ask the owner one question at a time. Keep asking until these are written in
 `spec.md`: the goal, a done criterion for each piece of work, the decisions
 only the owner can make, and the constraints. Nothing else goes in a ruling. A fact the

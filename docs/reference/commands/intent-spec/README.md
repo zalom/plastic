@@ -9,7 +9,7 @@ plastic intent spec ID [--from FILE]
 | Argument or option | What it gives | Default |
 | --- | --- | --- |
 | `ID` | the intent | |
-| `--from FILE` | a file that holds the whole spec.md, written as its new revision; refused when it lacks a section of the layout or the intent is closed |  |
+| `--from FILE` | a file that holds the whole spec.md, written as its new revision; refused when it lacks a section of the layout or the intent is future or closed |  |
 
 ## The workflows of one call
 
