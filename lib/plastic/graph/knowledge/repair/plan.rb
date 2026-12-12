@@ -16,17 +16,19 @@ module Plastic
         # What a repair of the intent folders of one store folder would do, read from the folder: the files that move or are
         # renamed where the layout names, the links that follow them, the files it removes, the entries of each old
         # revisions.md, the `amended` lines, and the files the layout requires of a closed intent that its folder lacks. It
-        # writes nothing. The scope names the folders of `dirs`, every folder when it is nil, never the folders of `held`,
-        # the ids of the done and abandoned intents in `closed`, and their statuses by id in `states`. A closed intent gets
-        # one amended line for the structural changes of its folder and one for each link it changes; each revision entry
-        # is an amended line of any intent. An empty .gitkeep placeholder is removed, not moved. The links left as they
-        # are print only as a count unless `links_left` asks for each one.
+        # writes nothing. A Markdown or HTML file whose bytes are not text moves as it is, and none of its links is read:
+        # the plan names each one of the folders it repairs. The scope names the folders of `dirs`, every folder when it is
+        # nil, never the folders of `held`, the ids of the done and abandoned intents in `closed`, and their statuses by id
+        # in `states`. A closed intent gets one amended line for the structural changes of its folder and one for each link
+        # it changes; each revision entry is an amended line of any intent. An empty .gitkeep placeholder is removed, not
+        # moved. The links left as they are print only as a count unless `links_left` asks for each one.
         class Plan
           Scope = Data.define(:dirs, :closed, :held, :states) do
             def initialize(dirs: nil, closed: Set.new, held: Set.new, states: {}) = super
           end
 
           PLACEHOLDER = ".gitkeep"
+          NOT_TEXT = "the file is not text"
           UNREADABLE = "holds no revision entry the repair can read, or other text before its first one; " \
                        "fix the file by hand, then run plastic intent repair again"
 
@@ -72,11 +74,14 @@ module Plastic
               *sort.changed.map { |link| "link changed #{link}" }, *noted.map(&:line), *listed]
           end
 
+          # One line for each Markdown or HTML file of the folders it repairs whose links it does not read.
+          def unread = sort.unread.map { |path| "links not read in #{path}: #{NOT_TEXT}" }
+
           private
 
-          # What the repair leaves as it is and lists: the links it cannot follow, when asked, and the files a closed intent
-          # lacks.
-          def listed = [*left.map { |link| "link left as it is #{link}" }, *missing.lines]
+          # What the repair leaves as it is and lists: the links it cannot follow, when asked, the files whose links it does
+          # not read, and the files a closed intent lacks.
+          def listed = [*left.map { |link| "link left as it is #{link}" }, *unread, *missing.lines]
 
           # The totals line, or none when the repair changes nothing and leaves no link.
           def summary(prefix) = (empty? && sort.unresolved.empty?) ? [] : ["#{prefix}#{totals}"]
@@ -120,7 +125,7 @@ module Plastic
           def gone = [*removals, *revision_files.map { |path| Removal.new(path) }]
 
           def revision_lines(path)
-            parsed = Revisions.new(@folder.read(path).force_encoding(Encoding::UTF_8), zone: @zone)
+            parsed = Revisions.new(@folder.text(path).to_s, zone: @zone)
             raise Refused, "#{path} #{UNREADABLE}" unless parsed.readable?
 
             dir = File.dirname(path)
