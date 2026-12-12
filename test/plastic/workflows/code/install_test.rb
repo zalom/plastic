@@ -42,8 +42,8 @@ class InstallPlasticTest < Plastic::TestCase
 
     error = assert_raises(Plastic::Refused) { install }
 
-    assert_equal [Plastic::Refused, "Plastic is already installed; run plastic init to add a harness, or pass --reinstall to sync the files again"],
-      [error.class, error.message]
+    assert_equal [Plastic::Refused, "Plastic is already installed; run plastic init to add a harness, or pass --reinstall to sync the files again", true],
+      [error.class, error.message, error.owner?]
     assert_equal before, tree_snapshot(@plastic_home)
   end
 

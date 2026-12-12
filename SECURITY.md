@@ -32,8 +32,10 @@ Plastic never pushes a store. Pushing one is your decision.
 
 ## Exit code 3
 
-A command that refuses a step exits with code 3. The step belongs to the owner of the
-machine. An agent reports the refusal and stops. It never retries with a different flag.
+A command that refuses a step exits with code 3, and the line under the refusal says whose
+step it is. When the step belongs to the owner of the machine, an agent reports the refusal
+and stops. When the step belongs to the agent, the agent does what the refusal asks or runs its
+`next:` line. An agent never retries with a different flag.
 
 ## Report a problem
 

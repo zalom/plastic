@@ -19,7 +19,7 @@ module Plastic
             context[:problem] = ConfigSettings.new(context).problem
           end
 
-          gate "%{problem}", stops: :refusal, offers: "plastic config set KEY VALUE",
+          gate "%{problem}", stops: :refusal, owner: true, offers: "plastic config set KEY VALUE",
             because: "the file was edited by hand",
             words: "config.yml changed after it was printed from the settings, or it cannot be read",
             pass: ->(context) { context.problem.nil? }
