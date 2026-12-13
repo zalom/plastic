@@ -32,10 +32,10 @@ class ShellOptionsTest < Minitest::Test
     assert_equal [true, nil], [options("/dev/stdin", "a").stdin?, options("/dev/stdin", "a").file]
   end
 
-def test_a_device_path_of_standard_input_reads_standard_input
-  %w[/dev/fd/0 /dev/fd/3 /proc/self/fd/0].each do |path|
-    assert_equal [true, nil], [options(path, "a").stdin?, options(path, "a").file], path
+  def test_a_device_path_of_standard_input_reads_standard_input
+    %w[/dev/fd/0 /dev/fd/3 /proc/self/fd/0].each do |path|
+      assert_equal [true, nil], [options(path, "a").stdin?, options(path, "a").file], path
+    end
+    assert_equal "/dev/fd/x", options("/dev/fd/x").file
   end
-  assert_equal ["/dev/fd/x"], [options("/dev/fd/x").file]
-end
 end

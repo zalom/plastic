@@ -6,7 +6,7 @@ module Plastic
     # word that is not an option, and the operands after them. With -c the first operand is the script and the rest
     # are $0 and on. With -s, or with no operand, the script comes on standard input and the operands are $1 and on.
     # Otherwise the first operand is a program file, which is $0, and standard input is its script only when it is
-    # /dev/stdin.
+    # /dev/stdin or another device path of it.
     class ShellOptions
       # An option whose value is the next word: -o and -O with any flags before them, and the long options that name a
       # file or a mode.
@@ -16,7 +16,10 @@ module Plastic
       COMMAND = /\A--command(?:=(.*))?\z/m
       FLAGS = /\A-[a-zA-Z]+\z/
       ENDS = %w[-- -].freeze
-      STANDARD_INPUT = "/dev/stdin"
+      # The files that are standard input: /dev/stdin, and a descriptor as /dev/fd/N or /proc/self/fd/N names it.
+      STANDARD_INPUT = %r{\A(?:/dev/stdin|/dev/fd/\d+|/proc/self/fd/\d+)\z}
+
+      def self.stdin_file?(word) = STANDARD_INPUT.match?(word.to_s)
 
       def initialize(words)
         @operands = words.dup
@@ -29,7 +32,7 @@ module Plastic
       def script = command? ? (@given + @operands).first : nil
 
       # Whether the shell reads its script on standard input.
-      def stdin? = !command? && (reads_stdin? || @operands.first == STANDARD_INPUT)
+      def stdin? = !command? && (reads_stdin? || self.class.stdin_file?(@operands.first))
 
       # The program file the shell runs, or nil when its script is a word or comes on standard input.
       def file = (@operands.first unless command? || stdin?)

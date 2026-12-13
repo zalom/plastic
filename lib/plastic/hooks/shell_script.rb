@@ -11,14 +11,14 @@ module Plastic
     # here-string or the text of the command before it on a pipe. A shell reads its options as ShellOptions says. A
     # program file is not read. A script given to a shell, and the words of eval, are read as shell commands by the
     # caller; any other script writes only when its text shows a write call. A script that holds the output of a
-    # command substitution its words do not show, or a program file that is a process substitution, is unread.
+    # command substitution its words do not show, a shell script with a quote it never closes, or a program file that is a process substitution,
+    # is unread.
     class ShellScript
       LANGUAGES = {
         shell: %w[sh bash zsh dash ksh mksh yash posh ash fish csh tcsh], current: %w[eval source . alias], awk: %w[awk gawk mawk nawk],
         program: %w[ruby python perl node bun deno osascript]
       }.flat_map { |language, verbs| verbs.product([language]) }.to_h.freeze
       HERE = %w[<< <<- <<<].freeze
-      STANDARD_INPUT = [nil, "-", "/dev/stdin"].freeze
       # The languages that read a script on standard input when they are given none, and what stands in a script for
       # the output of a command substitution and for a process substitution.
       READS_INPUT = %i[shell current program].freeze
@@ -56,7 +56,7 @@ module Plastic
         inline = @command.scripts_after_flags
         return inline unless inline.empty?
 
-        STANDARD_INPUT.include?(operands.first) ? [stdin].compact : []
+        standard_input?(operands.first) ? [stdin].compact : []
       end
 
       # The texts of its scripts that hold the output of a substitution the guard cannot read: a script with $() in
@@ -64,7 +64,7 @@ module Plastic
       # process substitution gives.
       def unread
         piped = stdin
-        found = texts.select { |text| text.include?(SUBSTITUTED) || (text == piped && text.include?(PROCESS)) }
+        found = texts.select { |text| text.include?(SUBSTITUTED) || (text == piped && text.include?(PROCESS)) || unclosed?(text) }
         [*found, *[program, input].select { |word| word == PROCESS }]
       end
 
@@ -85,6 +85,11 @@ module Plastic
 
       # The value of each alias the command defines, read as a shell script as the words of eval are.
       def aliased = @command.words.drop(1).filter_map { |word| word[/\A[^=]+=(.*)\z/m, 1] }
+
+      def standard_input?(word) = word.nil? || word == "-" || ShellOptions.stdin_file?(word)
+
+      # Whether a script given to a shell holds a quote it never closes, which hides the commands after it.
+      def unclosed?(text) = shell? && ShellLexer.unclosed?(text)
 
       def options = ShellOptions.new(@command.words.drop(1))
 

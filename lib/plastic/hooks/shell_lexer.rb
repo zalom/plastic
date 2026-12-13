@@ -37,6 +37,11 @@ module Plastic
 
       def self.tokens(line) = new(line).tokens
 
+      # Whether a word of the text holds a quote or a backquote that is never closed.
+      def self.unclosed?(text)
+        tokens(text).flat_map { |token| token.is_a?(Redirect) ? [token.target] : [token] }.grep(Word).any? { |word| word.text.include?(UNCLOSED) }
+      end
+
       # A text the shell expands but does not split into words, such as the body of a here-document, as one Word.
       def self.expanded(text) = new(text).expanded
 

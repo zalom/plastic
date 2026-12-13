@@ -13,7 +13,7 @@ module Plastic
       Word = Data.define(:text, :inner, :substituted, :split)
 
       PIECES = {
-        /'([^']*)'?/ => :captured, /\$'((?:\\.|[^'\\])*)'?/m => :ansi, /"/ => :quoted, /\$\(\(/ => :arithmetic,
+        /'([^']*)('?)/ => :captured, /\$'((?:\\.|[^'\\])*)('?)/m => :ansi, /"/ => :quoted, /\$\(\(/ => :arithmetic,
         /\$\(|`/ => :substitution, /\$\{/ => :parameter, /\\(.)/m => :escaped,
         /[^ \t\n;&|()<>'"`\\$]+|[$\\]/ => :matched
       }.freeze
@@ -23,7 +23,7 @@ module Plastic
       }.freeze
       # The inside of ${...}: a quote, an escape, a nested expansion, or any other text up to the brace that ends it.
       PARAMETER = {
-        /\\(.)/m => :escaped, /'([^']*)'?/ => :captured, /"/ => :quoted, /\$\(\(/ => :arithmetic,
+        /\\(.)/m => :escaped, /'([^']*)('?)/ => :captured, /"/ => :quoted, /\$\(\(/ => :arithmetic,
         /\$\(|`/ => :substitution, /\$\{/ => :parameter, /[^}\\'"$`]+|\$/ => :matched
       }.freeze
       # A text the shell expands but does not split into words: the body of a here-document or the inside of $((...)).
@@ -36,6 +36,8 @@ module Plastic
       MARK = "\u0001"
       # What stands in a word for a command substitution and for an arithmetic expansion.
       SUBSTITUTED = "$(#{MARK})".freeze
+      # What stands in a word for a quote or a backquote that is never closed, which hides what follows it.
+      UNCLOSED = "\u0002"
       ARITHMETIC = "$((#{MARK}))".freeze
 
       private
@@ -53,7 +55,10 @@ module Plastic
 
       def piece(kinds) = send(kinds.find { |pattern, _| @scanner.scan(pattern) }.last)
 
-      def captured = @text << @scanner[1]
+      def captured
+        @text << @scanner[1]
+        @text << UNCLOSED if @scanner[2].empty?
+      end
 
       # An escaped character as itself; an escaped newline joins two lines.
       def escaped = @text << @scanner[1].delete("\n")
@@ -63,6 +68,7 @@ module Plastic
       def ansi
         text = @scanner[1]
         @text << text.gsub(/\\(.)/m, '\1')
+        @text << UNCLOSED if @scanner[2].empty?
         return unless text.include?("\\")
 
         @substituted << MARK
@@ -78,7 +84,9 @@ module Plastic
       def quoted
         splitting = @splitting
         @splitting = false
-        piece(QUOTED) until @scanner.eos? || @scanner.skip(/"/)
+        closed = false
+        piece(QUOTED) until @scanner.eos? || (closed = @scanner.skip(/"/))
+        @text << UNCLOSED unless closed
         @splitting = splitting
       end
 
@@ -105,7 +113,7 @@ module Plastic
 
       def backquoted
         text = @scanner.scan(/(?:\\.|[^`\\])*/m)
-        @scanner.skip(/`/)
+        @text << UNCLOSED unless @scanner.skip(/`/)
         text.gsub(/\\([`\\$])/, '\1')
       end
 
