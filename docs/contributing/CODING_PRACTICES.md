@@ -55,14 +55,17 @@ The patterns and the rules for every test are in
 
 Each long-lived branch has one role.
 
-- **`beta` holds the line being tested.** Once work moves from `alpha` to `beta`, it is built
-  and fixed on `beta`, each change in its own pull request, and `beta` is merged into `alpha`
-  after each one. It releases on the `beta` channel, on a version that ends in `-beta.N`.
-- **`alpha` holds new work.** It takes feature work that does not belong to the line on `beta`,
-  and it releases on a version that ends in `-alpha.N`.
-- **`main` is for everyday use.** It takes `beta` when the owner says a release is coming, with
-  no freeze, and releases on the `latest` channel, on a version with no suffix. A fix to a
-  stable release lands on `main`.
+- **`main` is the trunk and the stable line.** Bug fixes and small features land on it, each by
+  its own pull request, and experimental work sits on it only behind a switch that is off by
+  default. It releases on the `latest` channel, on a version with no suffix.
+- **`alpha` holds experimental work while it is developed.** It takes no bug fix and no small
+  feature, and it releases on a version that ends in `-alpha.N`.
+- **`beta` holds experimental work from `alpha` that passed development**, to test locally or
+  install and use. It takes no bug fix and no small feature, and it releases on the `beta`
+  channel, on a version that ends in `-beta.N`.
+
+After each change lands on `main`, `main` is merged into `alpha` and into `beta` by a direct merge
+with no pull request, and each branch keeps its own version.
 
 `bin/release-check` checks that each branch releases the right kind of version.
 [The release lines](../release-lines.md) hold the full rules, and how to follow a pre-release channel.

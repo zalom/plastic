@@ -6,6 +6,7 @@ require_relative "../../../../lib/plastic/commands/node/add"
 class NodeAddCaseTest < Plastic::TestCase
   def test_a_node_with_an_input_path_prints_its_id_and_offers_the_edge
     alpha_specified
+    ran("intent start 1")
 
     assert_case line("node add 1 Build --criterion tests-pass --input docs/plan.md"), code: 0,
       out: ["node: n1", "next: plastic edge add 1 FROM TO"]
@@ -26,6 +27,16 @@ class NodeAddTest < Plastic::TestCase
 
     assert_equal [2, ""], [result.code, result.out]
     assert_includes result.err, "missing --criterion"
+    assert_empty nodes
+  end
+
+  def test_a_second_criterion_exits_2_naming_both_keys_and_writes_no_node
+    specified({ KEY => CRITERION, "other" => "Another" })
+
+    result = call("1", "do the thing", "--criterion", KEY, "--criterion", "other")
+
+    assert_call result, code: 2, err: [%(plastic: --criterion takes one value, and this call gives two: "#{KEY}" and "other"),
+      "plastic node add ID TITLE --criterion KEY"]
     assert_empty nodes
   end
 

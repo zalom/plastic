@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "digest"
+require "zlib"
 
 # A store of the old layout: the files of one intent folder as agents left them, with the rows of the files a sync read.
 module ResourcesHomes
@@ -26,6 +27,12 @@ module ResourcesHomes
     "delivery.lock" => "pid\n"
   }.freeze
   HELD = %w[reviews/r1.md resources/notes.md references/ref.md].freeze
+
+  # A downloaded page saved compressed under a text name: real gzip bytes after a link to plan.md that would change if
+  # the repair read the file as text.
+  PAGE = ("<a href=\"../plan.md\">plan</a>".b + Zlib.gzip("<p>page</p>\n")).freeze
+  # The bytes of a cache file, every byte value once, NUL among them.
+  CACHE = (0..255).map(&:chr).join.b.freeze
 
   def write_old_layout
     OLD_FILES.each { |rel, text| write("#{INTENT}/#{rel}", text) }

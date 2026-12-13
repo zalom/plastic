@@ -31,6 +31,10 @@ class RetrievalEvidenceTextSourceLinesTest < Plastic::TestCase
     assert_equal [0, 3], SourceLines.for("éé\nx").line_starts
   end
 
+  def test_each_line_start_is_the_offset_after_a_newline_that_is_not_the_last_character
+    TEXTS.each { |text| assert_equal old_starts(text), SourceLines.for(text).line_starts, text.inspect }
+  end
+
   def test_a_text_of_many_lines_holds_one_start_per_line
     text = Array.new(500) { |index| "line #{index}" }.join("\n")
 
@@ -74,6 +78,8 @@ class RetrievalEvidenceTextSourceLinesTest < Plastic::TestCase
       current
     end
   end
+
+  def old_starts(text) = text.empty? ? [] : [0, *text.each_char.with_index(1).filter_map { |character, position| position if character == "\n" && position < text.length }]
 
   def edges(answer) = answer && [answer.first, answer.last]
 end

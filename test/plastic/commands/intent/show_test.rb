@@ -7,10 +7,16 @@ require_relative "../../../../lib/plastic/commands/intent/rule"
 class IntentShowCaseTest < Plastic::TestCase
   def test_showing_an_intent_prints_its_criteria_ruling_node_and_savepoint
     alpha_specified
-    ran('intent rule 1 "ship the CLI first"', "node add 1 Build --criterion tests-pass")
+    ran("intent start 1", 'intent rule 1 "ship the CLI first"', "node add 1 Build --criterion tests-pass")
 
-    assert_case line("intent show 1"), code: 0, out: ["intent: 1 Alpha (future)", "criteria: 1", "D1: ship the CLI first",
-      "node: n1 open Build", "Opened: Alpha", "next: plastic intent brief 1"]
+    assert_case line("intent show 1"), code: 0, out: ["intent: 1 Alpha (in_progress)", "criteria: 1", "D1: ship the CLI first",
+      "node: n1 open Build", "Driver s-1", "next: plastic intent brief 1"]
+  end
+
+  def test_showing_an_intent_whose_spec_is_the_untouched_template_counts_no_criterion
+    alpha_specified(UNWRITTEN_SPEC)
+
+    assert_case line("intent show 1"), code: 0, out: ["intent: 1 Alpha (future)", "criteria: 0\n"]
   end
 
   def test_showing_a_missing_intent_exits_1_and_names_it

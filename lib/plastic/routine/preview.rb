@@ -10,16 +10,22 @@ module Plastic
     # A previewed call runs its whole chain in a disposable copy of the
     # store and says what it would have written; the original is never
     # touched. A chain with an agent workflow cannot preview, because the
-    # agent's steps run outside the copy.
+    # agent's steps run outside the copy. `previews paths: [:name]` names the
+    # arguments that may be an absolute path into the home: the preview reads
+    # each as the same path in the copy, so it answers as the call does.
     module Preview
       # The class-body words.
       module Declaration
-        def previews
+        def previews(paths: [])
           option :dry_run, switch: "--dry-run", text: "preview the call in a disposable copy", default: false
           @previews = true
+          @preview_paths = paths
         end
 
         def previews? = @previews == true
+
+        # The arguments the preview reads in the copy.
+        def preview_paths = @preview_paths
 
         def declared_names = (options.any? { |option| option.name == :dry_run }) ? super + [:original_command] : super
 
@@ -62,6 +68,7 @@ module Plastic
       def enter(copy)
         slug = scope.slug
         @kept = @workspace
+        @copy = copy
         @output = PreviewOutput.new(output, copy, original_command)
         @workspace = CLI::Command::Workspace.new(environment, -> { copied_scope(copy, slug) })
       end
@@ -72,7 +79,9 @@ module Plastic
 
       def leave = (@workspace = @kept)
 
-      def preview_facts = parsed[:dry_run] ? { original_command: } : {}
+      def preview_facts = parsed[:dry_run] ? { original_command:, **copied_paths } : {}
+
+      def copied_paths = self.class.preview_paths.to_h { |name| [name, @copy.copied(parsed.fetch(name))] }
 
       def original_command = Shellwords.join(["plastic", *words.to_s.split, *argv.reject { |word| word == "--dry-run" }])
     end

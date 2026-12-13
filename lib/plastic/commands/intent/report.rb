@@ -10,7 +10,7 @@ module Plastic
       # needs a report is the guidance of PLASTIC.md and of `plastic help completion-and-done`.
       class Report < Routine
         intent_subject
-        argument :path, label: "PATH", text: "the report, a path inside the intent folder under resources/output/reports/"
+        argument :path, label: "PATH", text: "the report under resources/output/reports/, as a path inside the intent folder or as its absolute path"
         reads :work
         writes :knowledge, :retrieval
         prints :intent

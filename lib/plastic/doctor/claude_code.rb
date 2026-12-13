@@ -4,6 +4,7 @@ require_relative "check"
 require_relative "version_record"
 require_relative "instruction_line"
 require_relative "claude_hooks"
+require_relative "stores"
 require_relative "../installations/compact_instructions"
 
 module Plastic
@@ -39,7 +40,7 @@ module Plastic
         Check.new("CLAUDE.md:", "#{file} imports PLASTIC.md", ClaudeHooks::REPAIR).judged(InstructionLine.new(file, IMPORT_LINE).problem)
       end
 
-      def projects = scope.projects.map { |slug, path| ClaudeCode.project(slug, File.join(path, "CLAUDE.md")) }
+      def projects = scope.projects.slice(*Doctor.stores(scope)).map { |slug, path| ClaudeCode.project(slug, File.join(path, "CLAUDE.md")) }
     end
   end
 end

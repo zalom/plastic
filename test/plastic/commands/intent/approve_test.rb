@@ -5,15 +5,23 @@ require_relative "../../../test_helper"
 class IntentApproveCaseTest < Plastic::TestCase
   def test_approving_prints_the_intent_and_offers_the_brief
     alpha_specified(UNKEYED_CRITERION)
+    ran("intent start 1")
 
     assert_case line("intent approve 1"), code: 0, out: ["approved: 1", "next: plastic intent brief 1"]
   end
 
   def test_approving_twice_prints_the_same_lines
     alpha_specified(UNKEYED_CRITERION)
-    ran("intent approve 1")
+    ran("intent start 1", "intent approve 1")
 
     assert_case line("intent approve 1"), code: 0, out: ["approved: 1", "next: plastic intent brief 1"]
+  end
+
+  def test_approving_an_intent_whose_spec_is_the_untouched_template_exits_1_and_offers_the_spec
+    alpha_specified(UNWRITTEN_SPEC)
+    ran("intent start 1")
+
+    assert_case line("intent approve 1"), code: 1, out: ["next: plastic intent spec 1 --from FILE"], err: ["intent 1 names no done criterion"]
   end
 
   def test_approving_a_missing_intent_exits_1_and_names_it

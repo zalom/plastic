@@ -10,7 +10,7 @@ module Plastic
     module Code
       module Intent
         class Verdict
-          # Reads the intent and its judge rounds before a verdict is written: a missing or closed intent fails, an accept with no done criterion, no node or a live node that is not done fails, both rounds used is the owner's step.
+          # Reads the intent and its judge rounds before a verdict is written: a missing or closed intent fails, an accept with no done criterion, no node or a live node that is not done fails, every round used is the owner's step.
           class Prepare < CodeWorkflow
             summary "Checks the verdict, and for an accept the delivery behind it."
             sets :criterion_problem, :node_problem, :open_nodes
@@ -42,7 +42,7 @@ module Plastic
             gate "intent %{intent_id} has nodes that are not done: %{open_nodes}", stops: :failure, offers: "plastic graph show %{intent_id}",
               because: "an accept needs every node done", pass: ->(context) { context.open_nodes.to_s.empty? }
             criteria_coverage_gate(applies: ->(context) { context.verdict == "accept" })
-            gate ReviewRound::MESSAGE, stops: :refusal,
+            gate ReviewRound::MESSAGE, stops: :refusal, owner: true,
               pass: ->(context) { context.work.rounds_left?(context.intent_id) }
 
             outcome :recording, because: "the intent can take the verdict"

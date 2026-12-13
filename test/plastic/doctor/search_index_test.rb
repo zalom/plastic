@@ -63,6 +63,14 @@ class DoctorSearchIndexTest < Plastic::TestCase
     assert_equal "ok, no database in this store", check(nil).value
   end
 
+  def test_a_named_store_is_the_only_store_checked
+    FileUtils.mkdir_p(File.join(@plastic_home, "stores", "global"))
+    scope = Plastic::Scope.new(env: { "PLASTIC_HOME" => @plastic_home }, home: @home, slug: "alpha", directory: @home)
+    rows = Plastic::Doctor::SearchIndex.checks(scope, opener: ->(_home, _slug) { Retrieval.new({ repairable: false }) })
+
+    assert_equal ["search index alpha:"], rows.map(&:label)
+  end
+
   def test_a_store_folder_that_does_not_exist_prints_no_row
     assert_nil Plastic::Doctor::SearchIndex.new(@plastic_home, "beta", opener: ->(_home, _slug) {}).check
   end

@@ -38,7 +38,9 @@ plastic intent archive 12 --dry-run   # Preview an archive
 plastic intent archive --older-than 2026-01-01   # Archive each intent older than the date
 plastic intent unarchive 12             # Restore an archived intent
 plastic intent end 12                   # Close as delivered, after the merge; it also releases the driver claim
+plastic intent end 12 "TEXT" --owner     # Close as delivered on the owner's word, once the three review rounds are used
 plastic intent abandon 12               # Close as abandoned
+plastic worktree closed                 # The worktrees that closed intents left, with the steps that close each
 ```
 
 ## Graphs and needs links
@@ -115,6 +117,7 @@ plastic rollback                      # Switch back to the previous release
 plastic uninstall                     # Remove Plastic from the agents you pick. Your stores stay.
 plastic version                       # The installed version and its channel
 plastic doctor                        # The installation, the databases and the hooks of this agent
+plastic doctor --project SLUG         # The same, with the store checks of one project only
 ```
 
 ## Help

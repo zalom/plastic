@@ -75,7 +75,7 @@ The Metrics cops are on for the whole repository in `.rubocop.yml`. `.rubocop_to
 
 #### Branches
 
-`beta` holds the line being tested: once work moves from `alpha` to `beta`, it is built and fixed on `beta`, and `beta` is merged into `alpha` after each change lands. `alpha` holds new feature work that does not belong to that line. When the owner says a release is coming, `beta` is merged into `main` and released, `beta` moves to `main`, and `main` is merged into `alpha`. A fix to a stable release lands on `main`. `main` has no freeze. Every change goes to its branch by its own pull request, and CI runs the suite on each. `alpha` releases `-alpha.N`, `beta` releases `-beta.N` on the `beta` channel, and `main` releases a version with no suffix on the `latest` channel. `bin/release-check` enforces the branch-to-suffix pairing. `docs/release-lines.md` holds the full rules.
+Plastic uses trunk-based development. `main` is the trunk and the stable line: it holds the code that is installed. Bug fixes and small features go to `main`, each by its own pull request once CI passes. `alpha` holds only experimental work while it is developed, and that work reaches `main` behind a config switch that is off by default, in `lib/plastic/config/defaults.rb`, so a user of `main` gets the experimental behavior only after turning the switch on. `beta` holds experimental work from `alpha` that passed development, to test locally or install and use; it moves there by a pull request on the owner's word. Neither `alpha` nor `beta` takes a bug fix or a small feature. After each change lands on `main`, `main` is merged into `alpha` and into `beta` by a direct merge with no pull request, and each branch keeps its own version. Plastic is open source, so it ships only what is useful to every user. A fix for the data of one store, such as the owner's own, runs once from a source checkout against that store and never merges into `alpha`, `beta` or `main`, not even behind a switch. `main` releases a version with no suffix on the `latest` channel, `beta` releases `-beta.N` on the `beta` channel, and `alpha` releases `-alpha.N`. `bin/release-check` enforces the branch-to-suffix pairing. `docs/release-lines.md` holds the full rules.
 
 ### Worktrees and node claims
 - One session drives an intent at a time. `plastic intent start` and `plastic intent auto` take the driver claim, which lapses after 15 minutes without a renewal, as a node claim does, and goes when the session ends. Another session is refused with exit 3 and the driver is named; the owner's word, `--take-over REASON`, takes it over.
@@ -97,8 +97,26 @@ The Metrics cops are on for the whole repository in `.rubocop.yml`. `.rubocop_to
   scoped commits, not a second worktree.
 - Do isolated feature work in that worktree, not the shared checkout, so parallel sessions and
   the main working copy stay clean. Run and test inside it, then merge the branch back.
+- The shared checkout of the repository stays on `main` and is fast-forwarded after each merge,
+  so a session reads the `AGENTS.md` of the trunk. The owner ruled so on 12 December 2026.
 - Clean up when done: remove the worktree after the branch is merged. Never leave an orphaned
   worktree, and run `git worktree prune` if you hit a stale reference.
+
+### Docker and background tasks
+
+The owner set these limits on 12 December 2026. They hold for one session and the helpers it
+starts. Containers and tasks of other sessions do not count.
+
+- One session starts at most 4 Docker containers at once. A new container waits until one of
+  the session's containers finishes. A running container is never stopped to make room.
+- One session runs at most 4 background tasks at once: helper agents, judge agents and
+  background shell commands together. Running tasks run to the end, and new work waits until
+  fewer than 4 run. A helper starts no agents of its own.
+- When an agent runs the steps of `.github/workflows/test.yml` on Linux in a Docker container,
+  it names the container `plastic-<intent>-ci-<step>`: `plastic`, then the intent number, then
+  what runs inside. `plastic-578-ci-all` runs every step. `plastic-578-ci-suite`,
+  `plastic-578-ci-e2e`, `plastic-578-ci-gate`, `plastic-578-ci-shellcheck`, `plastic-578-ci-home`
+  and `plastic-578-ci-package` each run one step. One intent has one Linux test run at a time.
 
 ### Commits and releases
 
@@ -123,18 +141,28 @@ written.
   message, never work around the hook.
 - Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`).
 - `package.json` is the one version file. Raise it only to cut a release, as `docs/release-lines.md` says.
+- After fixes merge into `main`, the agent that merged them cuts the patch release by its own
+  `chore: release X.Y.Z` commit, as the betas were cut. A minor or major release stays on the
+  owner's word. The owner ruled so on 12 December 2026.
 - A push to `alpha`, `beta` or `main` is the release. `.github/workflows/publish.yml`
   creates the tag and the GitHub release for a version with no tag yet. It builds the release
   files with `bin/build-release`. Do not create a tag or a release by hand.
 - Run the changed files' tests and the change gate before committing code changes (see the Testing section).
 - Never push `~/.plastic/`. The global store is local-only and may contain private data.
 - Core Plastic intents carry no release numbers; the intent schema stays release-agnostic. A release is a collection of intents: a cut (tag) bundles whichever intents have landed since the previous cut. The cut does not close them: CI never sees the stores, and each intent is closed with `plastic intent end` after its code merges. Which release an intent lands in, and the shipped release history, live in `CHANGELOG.md` at the repo root, not in the intent file and not in PLASTIC.md.
-- Plastic follows the owner's release flow of 24 November 2026. `beta` holds the line being
-  tested and takes its fixes, `alpha` holds new work, and `main` takes `beta` on the owner's word,
-  with no freeze. A migration ships clean, with no config switch, and every beta and stable
-  release first passes a clean install in an empty home and an update from the previous release.
-  Read `docs/release-lines.md` for the rules, the steps of each merge and release, and the
-  stable-line guarantees.
+- Plastic follows the trunk-based flow the owner ruled on 29 November 2026: `main` is the trunk
+  and holds the installed code, and experimental work on `alpha` reaches `main` behind a config
+  switch that is off by default. A migration that is experimental ships behind its switch as well.
+  The owner ruled the role of each branch on 4 December 2026, the direct merge of `main` into
+  `alpha` and `beta` with no pull request on 5 December, and on 11 December that bug fixes and
+  small features go to `main` and never to `alpha` or `beta`. A pull request is for work ordered
+  through an intent that needs the owner's review.
+  Plastic ships only what is useful to every user: a fix for one store's data runs once from a
+  source checkout and never ships, not even behind a switch (the owner ruled so on 29 November
+  2026). Every release first passes a clean install in an empty home and an update from the
+  previous release. Read `docs/release-lines.md` for the rules, the steps of each merge and
+  release, and the stable-line guarantees.
 - Stable-line guarantees, in short: main stays always releasable with no pending revert awaiting
-  re-land, a stable release always carries the GitHub Latest badge and no pre-release suffix,
-  and the tag always matches the version in `package.json` (checked by `bin/lib/release_guard.rb`).
+  re-land, experimental work on main stays behind a switch that is off by default, a stable
+  release always carries the GitHub Latest badge and no pre-release suffix, and the tag always
+  matches the version in `package.json` (checked by `bin/lib/release_guard.rb`).
