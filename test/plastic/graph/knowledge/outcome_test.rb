@@ -161,6 +161,16 @@ class KnowledgeOutcomeMessagesTest < Plastic::TestCase
     assert_equal [[false] * 3, true], [refused.map { |value| merged_value?(value) }, read.missing_records.first.include?("'<branch> into <base> at <commit or pull request>' --kind Merged")]
   end
 
+  def test_a_stored_line_that_opens_with_its_label_word_in_marks_or_after_a_comma_or_a_unicode_space_does_not_count
+    values = ["_Approved_ by the owner on 2026-12-12", "Approved, by the owner on 2026-12-12", " Approved by the owner on 2026-12-12"]
+
+    assert_equal [false] * 3, values.map { |value| approved_value?(value) }
+  end
+
+  def test_a_stored_line_with_a_name_that_only_starts_with_its_label_word_counts
+    assert_equal [true, true], [merged_value?("merged-fix into main at 4f2a9c1"), approved_value?("Merged code paths on 2026-12-12")]
+  end
+
   def test_an_approved_date_followed_by_a_time_counts
     assert approved_value?("the owner on 2026-11-14T10:00Z")
   end
