@@ -267,14 +267,17 @@ class NodeClaimStartTest < Plastic::TestCase
     store_graphs.work.add_node(intent_id: "1", title: "Build", criterion: "done")
   end
 
-  def refusal(status) = "plastic: refused, intent 1 is #{status}; start it with plastic intent start 1, or with plastic intent auto 1 for agent delivery\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
+  AGENT_STEP = "This step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag."
+  OWNER_STEP = "This step belongs to the owner. Stop and ask; do not retry with a flag."
+
+  def refusal(status, step = AGENT_STEP) = "plastic: refused, intent 1 is #{status}; start it with plastic intent start 1, or with plastic intent auto 1 for agent delivery\n#{step}\n"
 
   def test_a_node_of_a_future_intent_exits_3_and_offers_intent_start
     intent_with_node("future")
 
     result = claim
 
-    assert_equal [3, refusal("future"), "open", "future"], [result.code, result.err, retrieval.node("1", "n1").state, retrieval.intent("1").status]
+    assert_equal [3, refusal("future", OWNER_STEP), "open", "future"], [result.code, result.err, retrieval.node("1", "n1").state, retrieval.intent("1").status]
     assert_match(/^next: plastic intent start 1$/, result.out)
   end
 
