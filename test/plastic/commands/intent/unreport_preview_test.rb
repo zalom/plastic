@@ -46,6 +46,14 @@ class IntentUnreportPreviewTest < Plastic::TestCase
     assert_includes applied.last, "//#{REPORT} is no recorded report of intent 1"
   end
 
+  def test_the_dry_run_names_the_intent_folder_with_a_closing_slash_as_given_in_the_words_of_the_call
+    twin = twin_run_in(unreport_at(->(folder) { "#{folder}/" })) { |home| seed_report(home) }
+    previewed, applied = answers(twin)
+
+    assert_equal [1, applied, []], [applied.first, previewed, twin.changed_paths]
+    assert_match %r{\Aplastic: HOME/stores/global/store/1--[^/]+/ is no recorded report of intent 1; nothing to remove\n}, applied.last
+  end
+
   def test_the_dry_run_changes_nothing_and_answers_as_the_call_does
     twin = twin_run("intent", "unreport", "1", REPORT, "--reason", "recorded by mistake") { |home| seed_report(home) }
 

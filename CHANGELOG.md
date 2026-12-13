@@ -5,6 +5,7 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 
 ## Unreleased
 
+- `plastic intent report` with the intent folder itself as PATH, with or without a closing slash, exits 1 and says "PATH is the intent folder itself; give the path inside the intent folder". Before, it called the folder an absolute path outside the intent folder, and with a closing slash it named an empty path. `plastic intent unreport` and its dry run now name the folder with a closing slash as given, not as an empty path.
 - `plastic intent repair` and its dry run refuse with exit 3 when files with different bytes would move to one target, such as `resources/a.md` and `resources/output/a.md`, which both belong in `resources/tmp/a.md`. The refusal names the target and each file, and every such conflict of the call, one per line, and the doctor gives each conflict a `layout` row of its own. Before, the second move overwrote the first file, and with stored rows the repair stopped on a unique constraint. Files with the same bytes bound for one target leave one copy there: the others go with their rows, and the links to them point at the target. Targets that a Mac's default disk holds as one file count as one target on every disk: names that differ only in letter case, the NFC and NFD spellings of one name, names with combining marks in another order, and names that differ only under Unicode's full case rules, such as a capital and a final sigma. An empty `.gitkeep`, which the repair removes, is never part of a conflict.
 
 ## 3.0.2
