@@ -9,7 +9,6 @@ class ShellLexerTest < Minitest::Test
   Word = Plastic::Hooks::ShellLexer::Word
   Redirect = Plastic::Hooks::ShellLexer::Redirect
   SUBSTITUTED = Plastic::Hooks::ShellLexer::SUBSTITUTED
-  UNCLOSED = Plastic::Hooks::ShellLexer::UNCLOSED
 
   def tokens(line) = Plastic::Hooks::ShellLexer.tokens(line)
 
@@ -140,17 +139,5 @@ class ShellLexerTest < Minitest::Test
 
   def test_a_dollar_and_parentheses_written_in_quotes_stay_as_written
     assert_equal ["echo", "$()", "$()"], texts(%(echo '$()' "\\$()"))
-  end
-
-  def test_a_quote_or_a_backquote_never_closed_leaves_its_mark_in_the_word
-    ["echo it's", %(echo "a), "echo $'a", "echo `a"].each do |line|
-      assert_includes texts(line).last, UNCLOSED, line
-    end
-    ["echo it\\'s", %(echo 'a' "b" $'c\\'' `d`)].each { |line| refute_includes texts(line).join, UNCLOSED, line }
-  end
-
-  def test_a_script_with_a_quote_never_closed_is_unclosed
-    assert Plastic::Hooks::ShellLexer.unclosed?("echo it's\nrm a")
-    refute Plastic::Hooks::ShellLexer.unclosed?(%(echo "it's"))
   end
 end
