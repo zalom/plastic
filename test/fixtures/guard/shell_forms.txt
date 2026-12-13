@@ -909,3 +909,36 @@ alias ll='ls -l {S}/spec.md'; ll
 pass
 alias with no value
 alias ll
+---
+refuse
+fd0 quoted heredoc
+bash /dev/fd/0 <<'EOF'
+rm {S}/spec.md
+EOF
+---
+refuse
+fd0 unquoted heredoc
+bash /dev/fd/0 <<EOF
+echo hi
+rm {S}/spec.md
+EOF
+---
+refuse
+proc self fd0
+bash /proc/self/fd/0 <<'EOF'
+rm {S}/spec.md
+EOF
+---
+refuse
+source fd0
+source /dev/fd/0 <<'EOF'
+rm {S}/spec.md
+EOF
+---
+refuse
+apostrophe in body of sh -c substitution
+sh -c "$(cat <<'EOF'
+echo it's
+rm {S}/spec.md
+EOF
+)"
