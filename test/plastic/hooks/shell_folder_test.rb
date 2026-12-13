@@ -29,6 +29,20 @@ class ShellFolderTest < Minitest::Test
     assert_equal "/a/x", @folder.resolve("x")
   end
 
+  def test_after_a_cd_to_a_folder_the_words_do_not_show_a_relative_word_names_no_path
+    @folder.change(nil)
+
+    assert_nil @folder.resolve("spec.md")
+    assert_equal "/a/spec.md", @folder.resolve("/a/spec.md")
+  end
+
+  def test_a_relative_cd_from_an_unknown_folder_stays_unknown
+    @folder.change(nil)
+    @folder.change("b")
+
+    assert_nil @folder.resolve("spec.md")
+  end
+
   def test_an_unmatched_end_of_a_subshell_keeps_the_folder
     @folder.change("/a")
     @folder.leave

@@ -313,21 +313,70 @@ and Codex. It denies the call, with a reason that names the command to run, when
 - a file in an intent folder that no intent owns, such as a folder made by hand
 - an intent record under `docs/plans/` or `docs/specs/` in the project tree
 
-It reads the path of a file tool, the files of a patch, and the write forms of a shell command:
-a redirection, `tee`, `rm`, `mv`, `cp`, `touch`, `sed -i`, `dd of=` and an inline script. An inline
-script is the code an interpreter such as `ruby`, `python3`, `node`, `perl` or `bash` is given with
-`-e`, `-c` or `--eval`, on standard input or in a here-document; every word of such a command counts
-as a path it may write. A relative path is read from the folder that the `cd` words before it move
-to, and a `cd` inside a subshell, `( ... )`, ends with it. A read, such as `cat` or `grep`, passes.
-Only the `resources/` folder of an open intent is open to the agent. The guard is on for every
+It reads the path of a file tool, the files of a patch, and the write forms of a shell command.
+It reads a command line as the shell does: words, quotes, operators, redirections, here-documents
+and command substitutions, so a `cd` word, a `>` or `;` inside quotes, or the body of a
+here-document given to `cat` names no path. The write forms of a shell command are:
+
+- an output redirection, such as `>`, `>>`, `>|` or `&>`
+- the files of `rm`, `mv`, `cp`, `tee`, `touch`, `mkdir`, `chmod` and `dd of=`
+- both paths of `ln`, the link and the path it links to
+- an editor, such as `vi`, `vim`, `nano`, `emacs` or `ed`
+- an edit in place by `sed -i`, `perl -i` or `ruby -i`
+- a script that shows a write call
+
+A script is the code an interpreter such as `ruby`, `python3`, `node`, `perl` or `awk` is given
+with `-e`, `-c` or `--eval`, on standard input, in a here-document or through a pipe. It writes only
+when its text shows a write call, such as `File.write`, `open` with a write mode, `FileUtils`,
+`os.remove`, `fs.writeFile`, `system` or backticks. Then these count as written: the paths in its
+text, also inside `%q(...)` or `%w[...]`, the values of the variables it names, such as `F` in
+`F=spec.md ruby -e 'File.write(ENV["F"], 1)'`, and the command's own arguments.
+
+These are read as commands of their own: a script given to a shell such as `sh`, `bash`, `zsh`,
+`dash`, `ksh`, `fish` or `tcsh`, the command after a wrapper such as `sudo`, `env`, `timeout`,
+`nice`, `xargs` or `busybox`, each command that `find -exec` runs, the command that `ssh` sends,
+and a command substitution, also one inside `${...}`, `$((...))` or the body of a here-document
+whose word is not quoted. A shell takes its script the way the shell itself does:
+
+- With `-c`, also after other flags or `--`, the first word after the options is the script, and
+  the words after it are `$0` and on.
+- With `-s`, or with no word after the options, the script comes on standard input, and the words
+  after the options are `$1` and on.
+- Otherwise the first word after the options is a program file, which the guard does not read,
+  unless it is `/dev/stdin`.
+
+Standard input is the body of a here-document, a here-string, or the text that `echo`, `printf`
+or `cat` with a here-document pipes into the command. A command substitution whose commands are
+only `echo`, `printf` or `cat` with a here-document shows what it prints, so that text is read in
+its place. The words of `eval`, and the standard input of `source` or `.`, are read as commands of
+the shell itself. A variable that the line assigns earlier is expanded, the default value in
+`${NAME:-value}` is read when the line does not assign `NAME`, and a glob is read against the files
+on disk. A command whose name holds a variable or a substitution that the line does not show may be
+any command, so each of its arguments counts as written. A relative path is read from the folder
+that the `cd` words before it move to, and a `cd` inside a subshell, `( ... )`, ends with it. A
+read, such as `cat`, `grep`, `sed -n` or a script with no write call, passes. Only the `resources/`
+folder of an open intent, and any file under it, is open to the agent. The guard is on for every
 install and has no setting.
+
+The guard also denies a command that runs a script made from output it cannot see, whatever the
+command names, because that script may write any file. Such output comes from a command
+substitution that runs any other command, as in `eval "$(ssh-agent -s)"` or
+`bash -c "$(cat tool.sh)"`, and from a process substitution, as in `bash <(curl -s URL)` or
+`source <(tool)`. Run the command inside the substitution on its own first, then pass the script
+as text. The same holds for a script that holds an escape the guard does not decode: a `$'...'` text,
+or `echo` or `printf` text, with a backslash in it, given to a shell, `eval` or an interpreter. The
+value of an alias is read as a script when the alias is defined.
 
 The guard reads the words of a command and runs nothing, so it cannot see:
 
 - what a program file opens, such as `ruby tool.rb` or `bin/build`
-- a path held in a variable other than `HOME` and `PLASTIC_HOME`, or built by the shell at run time
-- a `cd` to a variable, `cd -`, `pushd` and `popd`
-- a write by a command that another command starts, such as `xargs`, `find -exec` or `make`
+- a path held in a variable that the line does not assign, other than `HOME` and `PLASTIC_HOME`, or
+  built by the shell at run time
+- a relative path after a `cd` to such a variable, `cd -` or `popd`
+- a write by a command that another command starts from text it reads at run time, such as `xargs`
+  with its paths on standard input, or `make`
+- which argument a script that writes only reads: a core file given to it counts as written, so copy
+  the file to `resources/` first
 
 ## The resources layout
 

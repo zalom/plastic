@@ -1,0 +1,132 @@
+echo "$(cat <<'EOF'
+it's
+EOF
+)" > FILE
+---
+git commit -m "$(cat <<'EOF'
+fix: don't break
+EOF
+)" && rm FILE
+---
+X="$(cat <<'EOF'
+say "hi
+EOF
+)"; rm FILE
+---
+X="$(cat <<'EOF'
+it's here
+EOF
+)"; echo "$X" > FILE
+---
+echo "${X:-$(cat <<'EOF'
+it's
+EOF
+)}" > FILE
+---
+echo $(cat <<'EOF'
+it's (a
+EOF
+) > FILE
+---
+diff <(cat <<'EOF'
+it's
+EOF
+) /dev/null; rm FILE
+---
+x=$(cat <<EOF
+a)b
+EOF); rm FILE
+---
+echo "$(echo a # it's
+)" > FILE
+---
+bash -s -- FILE <<'EOF'
+rm "$1"
+EOF
+---
+bash -s FILE <<'EOF'
+rm "$1"
+EOF
+---
+bash -s x <<'EOF'
+rm FILE
+EOF
+---
+sh -s x <<< 'rm FILE'
+---
+zsh -s -- a FILE <<< 'rm "$2"'
+---
+printf 'rm "$1"' | dash -xs FILE
+---
+ksh -es -- FILE <<< 'rm "$@"'
+---
+bash -c -- 'rm FILE'
+---
+sh -c -- 'rm "$1"' _ FILE
+---
+bash -c -x 'rm FILE'
+---
+bash -cx 'rm FILE'
+---
+sudo bash -o pipefail -c -- 'rm "$0"' FILE
+---
+zsh -c -- 'rm FILE'
+---
+bash -c "$(cat <<'EOF'
+rm FILE
+EOF
+)"
+---
+ruby -e "$(cat <<'EOF'
+File.write("FILE", "x")
+EOF
+)"
+---
+python3 -c "$(cat <<EOF
+import os; os.remove("FILE")
+EOF
+)"
+---
+node -e "$(cat <<'EOF'
+require("fs").unlinkSync("FILE")
+EOF
+)"
+---
+perl -e "$(cat <<'EOF'
+unlink "FILE";
+EOF
+)"
+---
+eval "$(cat <<'EOF'
+rm FILE
+EOF
+)"
+---
+sh -c "$(printf 'rm %s' FILE)"
+---
+bash -c "$(echo rm FILE)"
+---
+sh -c "`cat <<'EOF'
+rm FILE
+EOF
+`"
+---
+S1="$(cat <<'EOF'
+rm FILE
+EOF
+)"; bash -c "$S1"
+---
+bash <<< "$(echo "$(echo rm) FILE")"
+---
+$(echo rm) FILE
+---
+D=FILE; zsh -c "$(echo rm "$D")"
+---
+source /dev/stdin <<< "$(cat <<'EOF'
+rm FILE
+EOF
+)"
+---
+bash -s <<EOF
+$(echo rm FILE)
+EOF
