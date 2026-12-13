@@ -28,6 +28,9 @@ module Plastic
 
           def onto_other_bytes?(folder) = folder.exist?(to) && folder.digest(to) != folder.digest(from)
 
+          # Whether the file is an empty .gitkeep placeholder, which the repair removes and never moves.
+          def placeholder?(folder) = File.basename(from) == ".gitkeep" && folder.read(from).empty?
+
           def refusal = "#{to} already holds other bytes than #{from}; move one of them away, then run plastic intent repair again"
 
           def relocate(folder, rename)
