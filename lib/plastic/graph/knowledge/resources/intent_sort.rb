@@ -5,6 +5,7 @@ require_relative "classification"
 require_relative "known_files"
 require_relative "link_rewrite"
 require_relative "move"
+require_relative "spelling"
 require_relative "../legacy_path"
 require_relative "../reports"
 
@@ -18,7 +19,9 @@ module Plastic
         # neither recorded nor mandatory moves to resources/tmp/, unless it is a part in the folder of such a report or a
         # links file at the root; with none, the reports folder is left as it is. A recorded or mandatory report is never
         # rewritten. `plan` is the sort of the whole store: its moves by old path, and the paths it keeps, which a recorded
-        # or mandatory report of any intent links to. A kept file stays where it is.
+        # or mandatory report of any intent links to. A kept file stays where it is. Targets that differ only in letter case
+        # are one target, spelled as the file that stays there or as the first of them, so the sort reads the same on a disk
+        # that ignores letter case, as a Mac's does by default, and on one that does not.
         class IntentSort
           Rewrite = Data.define(:path, :text, :was) do
             def undo(folder) = (folder.write(path, was) if folder.exist?(path))
@@ -79,7 +82,7 @@ module Plastic
 
           def files = (@files ||= Dir.glob("**/*", File::FNM_DOTMATCH, base: @folder.path(@dir)).select { |rel| @folder.exist?("#{@dir}/#{rel}") }.sort)
 
-          def destinations = (@destinations ||= files.to_h { |rel| [rel, destination(rel)] }.compact)
+          def destinations = (@destinations ||= Spelling.targets(files.to_h { |rel| [rel, destination(rel)] }.compact, files))
 
           def destination(rel) = (Classification.destination(rel) || unasked_destination(rel) unless @plan.kept.include?("#{@dir}/#{rel}"))
 
