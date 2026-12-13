@@ -38,8 +38,11 @@ module Plastic
       # of the text reads as a new label. A node with no findings gives no line.
       def findings_lines
         first, *rest = text.lines(chomp: true)
-        first ? ["findings: #{first}", *rest.map { |line| "  #{line}" }] : []
+        first ? ["findings: #{first}", *rest.map { |line| indented(line) }] : []
       end
+
+      # A line of text goes in by two spaces; a blank line stays an empty line, with no trailing spaces.
+      def indented(line) = line.strip.empty? ? "" : "  #{line}"
     end
   end
 end
