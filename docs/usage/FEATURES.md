@@ -392,9 +392,11 @@ guidance of `plastic help completion-and-done`; the command records. Each record
 one line under `## Reports` in outcome.md. PATH is the path inside the intent folder, or the
 absolute path of the file: the command cuts the intent folder from an absolute path, as the store
 names the folder or with its links resolved, and stores and prints the same path a relative
-argument gives. An absolute path outside the intent folder exits 1 and says so. A double slash right
-after the folder exits 1 too, and the answer names the path as given. `plastic intent unreport`
-takes PATH the same way, with `--dry-run` too. `plastic intent unreport ID PATH --reason TEXT` removes a
+argument gives. An absolute path outside the intent folder exits 1 and says so. The intent folder
+itself, with or without a closing slash, exits 1 and says it is the intent folder itself. A double
+slash right after the folder exits 1 too. Each refusal names the path as given.
+`plastic intent unreport` takes PATH the same way, with `--dry-run` too, and answers that the
+intent folder is no recorded report. `plastic intent unreport ID PATH --reason TEXT` removes a
 report recorded by mistake: it drops the rows of the report, takes its line out of `## Reports`,
 and deletes the file, or moves it to `resources/tmp/` with `--to-tmp`. The work log keeps the
 `reported` line and gains a `removed` line with the reason, so the sync, the repair and the doctor
