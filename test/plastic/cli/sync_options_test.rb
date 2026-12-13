@@ -50,6 +50,15 @@ class SyncOptionsTest < Plastic::TestCase
     end
   end
 
+def test_a_second_overwrite_with_no_path_is_refused_in_words_in_both_directions
+  %w[up down].each do |direction|
+    result = plastic("store", "sync", direction, "--overwrite", "a", "--overwrite", table: Plastic::CLI::TABLE)
+
+    assert_equal [2, true], [result.code, result.err.include?('gives two: "a" and no value;')], result.err
+    refute_includes result.err, "nil"
+  end
+end
+
   def test_both_sync_chains_pass_verify
     assert_equal [true, true], [Plastic::Commands::Store::Sync::Up.verify, Plastic::Commands::Store::Sync::Down.verify]
   end
