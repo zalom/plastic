@@ -47,21 +47,21 @@ class GraphReadyTest < Plastic::TestCase
     assert_match(/^next: plastic node claim 1 n1 --agent NAME\b/, result.out)
   end
 
-def make_future
-  store_graphs.databases.fetch(:store).transaction { |batch| batch.write(:intents, "UPDATE intents SET status = 'future' WHERE intent_id = '1'") }
-end
+  def make_future
+    store_graphs.databases.fetch(:store).transaction { |batch| batch.write(:intents, "UPDATE intents SET status = 'future' WHERE intent_id = '1'") }
+  end
 
-def test_a_future_intent_that_holds_a_ready_node_offers_its_start_not_the_claim
-  open_keyed_intent
-  add_node("a")
-  make_future
+  def test_a_future_intent_that_holds_a_ready_node_offers_its_start_not_the_claim
+    open_keyed_intent
+    add_node("a")
+    make_future
 
-  result = call("1")
+    result = call("1")
 
-  assert_includes result.out, "ready: n1 a"
-  assert_match(/^next: plastic intent start 1\b/, result.out)
-  refute_match(/node claim/, result.out)
-end
+    assert_includes result.out, "ready: n1 a"
+    assert_match(/^next: plastic intent start 1\b/, result.out)
+    refute_match(/node claim/, result.out)
+  end
 
   def test_a_node_whose_need_is_not_done_is_not_ready
     two_linked_nodes

@@ -39,16 +39,16 @@ end
 class GraphCheckTest < Plastic::TestCase
   include GraphCheckSupport
 
-def test_a_future_intent_that_holds_a_ready_node_offers_its_start_not_the_claim
-  open_keyed_intent
-  add_node("a")
-  store_graphs.databases.fetch(:store).transaction { |batch| batch.write(:intents, "UPDATE intents SET status = 'future' WHERE intent_id = '1'") }
+  def test_a_future_intent_that_holds_a_ready_node_offers_its_start_not_the_claim
+    open_keyed_intent
+    add_node("a")
+    store_graphs.databases.fetch(:store).transaction { |batch| batch.write(:intents, "UPDATE intents SET status = 'future' WHERE intent_id = '1'") }
 
-  result = call("1")
+    result = call("1")
 
-  assert_match(/^next: plastic intent start 1\b/, result.out)
-  refute_match(/node claim/, result.out)
-end
+    assert_match(/^next: plastic intent start 1\b/, result.out)
+    refute_match(/node claim/, result.out)
+  end
 
   def test_a_done_node_with_no_findings_is_a_finding
     open_keyed_intent

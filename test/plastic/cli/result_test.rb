@@ -44,14 +44,14 @@ class ResultTest < Minitest::Test
     assert_equal({ "result" => { "node" => "n1", "output" => ["raw"] }, "next" => "plastic next", "because" => "a rule" }, answer.document(nil))
   end
 
-def test_the_json_answer_gives_a_label_printed_on_several_rows_as_an_array_in_order
-  answer = result
-  answer.row("open:", "1 Alpha")
-  answer.row("open:", "2 Beta")
-  answer.row("node:", "n1")
+  def test_the_json_answer_gives_a_label_printed_on_several_rows_as_an_array_in_order
+    answer = result
+    answer.row("open:", "1 Alpha")
+    answer.row("open:", "2 Beta")
+    answer.row("node:", "n1")
 
-  assert_equal({ "open" => ["1 Alpha", "2 Beta"], "node" => "n1" }, answer.document(nil).fetch("result"))
-end
+    assert_equal({ "open" => ["1 Alpha", "2 Beta"], "node" => "n1" }, answer.document(nil).fetch("result"))
+  end
 end
 
 class DryRunNextTest < Plastic::TestCase
