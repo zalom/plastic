@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "conflicts"
 require_relative "intent_sort"
 require_relative "../../../errors"
 
@@ -30,8 +31,9 @@ module Plastic
           # Whether the files of the intent folder `dir` move.
           def moving?(dir) = @only.nil? || @only.include?(dir)
 
-          # Refused when a target holds other bytes than the file that would move onto it.
-          def moves = (@moves ||= intents.flat_map(&:moves).tap { |all| refuse_conflict(all) })
+          # Refused when files with different bytes would move to one target, or a target holds other bytes than the file
+          # that would move onto it; the refusal names every such conflict, one per line.
+          def moves = (@moves ||= intents.flat_map(&:moves).tap { |all| refuse_conflicts(all) })
 
           def empty? = moves.empty?
 
@@ -59,9 +61,9 @@ module Plastic
 
           def unasked_moves = (@unasked_moves ||= intents.flat_map(&:unasked).to_set)
 
-          def refuse_conflict(moves)
-            conflicting = moves.find { |move| move.onto_other_bytes?(@folder) }
-            raise Refused, conflicting.refusal if conflicting
+          def refuse_conflicts(moves)
+            refusals = Conflicts.new(@folder, moves).refusals
+            raise Refused, refusals.join("\n") unless refusals.empty?
           end
 
           def intents = (@intents ||= (@folder.intent_dirs - @held.to_a).map { |dir| IntentSort.new(@folder, dir, self, @reports) })

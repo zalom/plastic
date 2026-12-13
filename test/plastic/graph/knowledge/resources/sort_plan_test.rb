@@ -37,6 +37,60 @@ class ResourcesSortPlanTest < Plastic::TestCase
     assert_includes error.message, "#{INTENT}/resources/tmp/reviews/r1.md"
   end
 
+  def refusal = assert_raises(Plastic::Refused) { SortPlan.new(@folder).moves }.message
+
+  def shared(first, second, target) = "#{INTENT}/#{first} and #{INTENT}/#{second} would move to #{INTENT}/#{target}, and their bytes differ"
+
+  def test_two_files_with_different_bytes_for_one_target_are_refused_when_the_file_in_resources_sorts_first
+    put("resources/a.md" => "one\n", "resources/output/a.md" => "two\n")
+
+    assert_includes refusal, shared("resources/a.md", "resources/output/a.md", "resources/tmp/a.md")
+  end
+
+  def test_two_files_with_different_bytes_for_one_target_are_refused_when_the_file_in_resources_sorts_second
+    put("resources/output/z.md" => "one\n", "resources/z.md" => "two\n")
+
+    assert_includes refusal, shared("resources/output/z.md", "resources/z.md", "resources/tmp/z.md")
+  end
+
+  def test_two_links_files_with_different_bytes_are_refused
+    put("resources/links.md" => "one\n", "resources/output/links.md" => "two\n")
+
+    assert_includes refusal, shared("resources/links.md", "resources/output/links.md", "resources/output/reports/links.md")
+  end
+
+  def test_the_refusal_names_every_conflict_one_per_line
+    put("resources/a.md" => "one\n", "resources/output/a.md" => "two\n", "resources/output/z.md" => "one\n", "resources/z.md" => "two\n",
+      "reviews/r1.md" => "old\n", "resources/tmp/reviews/r1.md" => "other\n")
+
+    assert_equal ["#{INTENT}/resources/a.md", "#{INTENT}/resources/output/z.md", "#{INTENT}/resources/tmp/reviews/r1.md"],
+      refusal.lines(chomp: true).map { |line| line.split.first }
+  end
+
+  def test_two_files_with_the_same_bytes_for_one_target_are_both_planned
+    put("resources/a.md" => "same\n", "resources/output/a.md" => "same\n")
+
+    assert_equal ["#{INTENT}/resources/tmp/a.md"] * 2, SortPlan.new(@folder).moves.map(&:to)
+  end
+
+  def test_two_files_with_different_bytes_whose_targets_differ_only_in_letter_case_are_refused
+    put("resources/A.md" => "one\n", "resources/output/a.md" => "two\n")
+
+    assert_includes refusal, shared("resources/A.md", "resources/output/a.md", "resources/tmp/A.md")
+  end
+
+  def test_targets_that_differ_only_in_letter_case_take_the_spelling_of_the_first
+    put("resources/A.md" => "same\n", "resources/output/a.md" => "same\n")
+
+    assert_equal ["#{INTENT}/resources/tmp/A.md"] * 2, SortPlan.new(@folder).moves.map(&:to)
+  end
+
+  def test_a_target_takes_the_spelling_of_a_file_that_stays_and_differs_from_it_only_in_letter_case
+    put("resources/A.md" => "one\n", "resources/tmp/a.md" => "other\n")
+
+    assert_includes refusal, "#{INTENT}/resources/tmp/a.md already holds other bytes than #{INTENT}/resources/A.md"
+  end
+
   def test_a_target_with_the_same_bytes_is_a_move_that_replaces_it
     put("reviews/r1.md" => "same\n", "resources/tmp/reviews/r1.md" => "same\n")
 
