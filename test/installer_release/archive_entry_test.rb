@@ -70,7 +70,7 @@ class InstallerReleaseArchiveEntryTest < Minitest::Test
   def header_only_archive(typeflag)
     header = Gem::Package::TarHeader.new(name: "PaxHeader/#{typeflag}", mode: 0o644, size: 0, mtime: 0, typeflag:, prefix: "", uid: 0, gid: 0, uname: "", gname: "")
     path = File.join(@root, "header-#{typeflag}.tgz")
-    Zlib::GzipWriter.open(path) { |gzip| gzip.write(header.to_s, "  def entry_of(&)" * 1024) }
+    Zlib::GzipWriter.open(path) { |gzip| gzip.write(header.to_s, "\0" * 1024) }
     path
   end
 
