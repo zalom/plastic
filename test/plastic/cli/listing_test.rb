@@ -58,4 +58,23 @@ class CLIListingTest < Plastic::TestCase
   def test_help_with_a_command_of_two_words_still_prints_its_usage
     assert_equal "plastic store sync down [--overwrite [PATH]] [--merge] [--dry-run]", help("store", "sync", "down").out.lines.first.chomp
   end
+
+  def chapter_lines
+    lines = help.out.lines(chomp: true)
+    lines.drop(lines.index("chapters (plastic help NAME):").to_i + 1)
+  end
+
+  def test_help_ends_with_every_chapter
+    files = Dir.glob(File.join(Plastic::CLI::TOPICS, "*.md")).map { |path| File.basename(path, ".md") }.sort
+
+    assert_equal files, chapter_lines.map { |line| line.split.first }
+  end
+
+  def test_each_chapter_line_gives_the_title_of_its_chapter
+    assert(chapter_lines.any?(/\A  reports +Reports\z/))
+  end
+
+  def test_help_with_a_family_word_lists_no_chapters
+    refute_includes help("intent").out, "chapters"
+  end
 end

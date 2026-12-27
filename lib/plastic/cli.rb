@@ -120,7 +120,10 @@ module Plastic
     end
     private_class_method :family_list
 
-    def self.list(argv, context) = Listing.new(*context.environment_and_table).call(argv)
+    def self.list(argv, context)
+      chapters = Topics.new(context.topics, context.table).index
+      Listing.new(*context.environment_and_table, chapters:).call(argv)
+    end
     private_class_method :list
   end
 end

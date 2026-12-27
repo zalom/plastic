@@ -3,29 +3,14 @@
 $LOAD_PATH.unshift(File.expand_path("../lib", __dir__)).uniq!
 require "plastic/layout"
 
-# Builds the intent folder section of PLASTIC.md and the page docs/help/intent-folder.md from lib/plastic/layout.yml.
+# Builds the page docs/help/intent-folder.md from lib/plastic/layout.yml.
 module LayoutDocs
   ROOT = File.expand_path("..", __dir__)
-  START = "<!-- layout:start -->"
-  FINISH = "<!-- layout:end -->"
   PAGE = File.join(ROOT, "docs/help/intent-folder.md")
-  PLASTIC = File.join(ROOT, "PLASTIC.md")
 
   def self.names(files) = files.map { |entry| "`#{entry.name}`" }.join(", ")
 
   def self.code(list) = list.map { |item| "`#{item}`" }.join(", ")
-
-  # The short section of PLASTIC.md.
-  def self.section
-    printed, written = Plastic::Layout.files.partition { |entry| entry.writer == "rows" }
-    folders = Plastic::Layout.resource_folders.map { |folder| "`#{folder.path.delete_prefix("resources/").chomp("/")}`" }.join(", ")
-    <<~TEXT.chomp
-      #{START}
-      Intent folder `store/#{Plastic::Layout.folder_template}/`: #{names(written)}, printed #{names(printed)}, and `#{Plastic::Layout.resources_root}/` (#{folders}).
-      Sync up names any other file: `plastic help intent-folder`.
-      #{FINISH}
-    TEXT
-  end
 
   def self.states(entry) = entry.required.empty? ? "never" : entry.required.join(", ")
 
@@ -147,15 +132,5 @@ module LayoutDocs
     TEXT
   end
 
-  # PLASTIC.md with its section replaced, or with the section added after the first paragraph that names resources.
-  def self.plastic_text(text = File.read(PLASTIC))
-    return text.sub(/#{Regexp.escape(START)}.*?#{Regexp.escape(FINISH)}/m) { section } if text.include?(START)
-
-    text.sub("and whether the result is a finding or code.\n") { |line| "#{line}\n#{section}\n" }
-  end
-
-  def self.build
-    File.write(PAGE, page)
-    File.write(PLASTIC, plastic_text)
-  end
+  def self.build = File.write(PAGE, page)
 end

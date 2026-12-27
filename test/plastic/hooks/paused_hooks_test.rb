@@ -46,6 +46,12 @@ class PausedHooksTest < Plastic::TestCase
     assert_call hook("start", source: "startup"), code: 0, out: pause_block, err: ""
   end
 
+  def test_the_start_hook_after_a_compaction_prints_only_the_pause_block
+    pause!
+
+    assert_call hook("start", source: "compact"), code: 0, out: pause_block, err: ""
+  end
+
   def test_the_start_note_lists_each_command_that_runs_once_per_line_with_its_usage
     pause!
     listed = hook("start", source: "startup").out.lines.grep(/\A  plastic /).map(&:chomp)
