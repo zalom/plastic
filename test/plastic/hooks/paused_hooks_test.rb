@@ -7,8 +7,8 @@ require_relative "../../../lib/plastic/hooks/prompt"
 require_relative "../../../lib/plastic/hooks/end"
 require_relative "../../../lib/plastic/hooks/guard"
 
-# While Plastic is paused the hooks write nothing: the start hook only says so, the guard keeps protecting, and every
-# hook exits 0.
+# While Plastic is paused the hooks write nothing: the start hook only says so, every other hook does nothing at all, the guard
+# included, and every hook exits 0.
 class PausedHooksTest < Plastic::TestCase
   include ConfigHomes
 
@@ -95,11 +95,11 @@ class PausedHooksTest < Plastic::TestCase
     assert_equal [0, nil, "claimed"], [result.code, session.ended_at, store_graphs.retrieval.node("1", "c1").state]
   end
 
-  def test_the_guard_still_refuses_a_write_to_a_core_file
+  def test_the_guard_refuses_nothing_and_prints_nothing
     intent = open_intent
     pause!
     result = hook("guard", tool_name: "Write", tool_input: { file_path: store_path("#{intent.dir}/spec.md") }, cwd: Dir.pwd)
 
-    assert_equal [0, "deny"], [result.code, JSON.parse(result.out).dig("hookSpecificOutput", "permissionDecision")]
+    assert_equal [0, "", ""], [result.code, result.out, result.err]
   end
 end

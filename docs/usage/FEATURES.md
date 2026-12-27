@@ -198,15 +198,14 @@ on the machine:
 
 - `plastic hook start` prints only a short note that Plastic is paused, that `plastic search TERMS` reads the
   record of work, that the instructions page applies only to search and reading, and that only the owner
-  unpauses, from a terminal. It writes no session row. `hook stop`, `hook prompt` and `hook end` print and write
-  nothing, and no hook blocks the agent.
+  unpauses, from a terminal. It writes no session row. `hook stop`, `hook prompt`, `hook end` and `hook guard` print
+  and write nothing, refuse nothing and never block the agent, so the guard does not protect the stores while
+  Plastic is paused.
 - One gate in every command refuses each command that is not marked `works_when_paused`, so a command added later
   refuses by default. The open commands are the reads, `store backup` and `store backup list`, `pause`, `unpause`,
   `install`, `update`, `rollback`, `doctor`, `config list`, `config get` and help. A refusal exits 3, says to carry
   on with the task without Plastic, writes no row, takes no backup and renews no claim. It is not the owner's
   step: the agent carries on, and only the owner turns Plastic back on.
-- `hook guard` still refuses a write to a core file, and it refuses an agent's shell call that runs `plastic
-  unpause`.
 - No answer has a `next:` line, and `because:` names the pause, in text and in JSON.
 
 ## Chat history

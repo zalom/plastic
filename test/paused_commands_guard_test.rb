@@ -11,7 +11,7 @@ class PausedCommandsGuardTest < Minitest::Test
     "pause", "unpause", "intent show", "intent brief", "intent judge", "project list", "project load", "project links",
     "config list", "config get", "store backup", "store backup list", "store migration list",
     "document get", "document batch", "architecture status", "architecture refresh",
-    "graph check", "graph lapsed", "graph ready", "graph resume", "graph show", "worktree closed", "chat list", "hook guard"
+    "graph check", "graph lapsed", "graph ready", "graph resume", "graph show", "worktree closed", "chat list"
   ].freeze
 
   REFUSED = [
@@ -21,7 +21,7 @@ class PausedCommandsGuardTest < Minitest::Test
     "intent repair", "intent unarchive", "init", "uninstall", "config", "config set", "store sync up", "store sync down", "project new", "session note", "store backup purge", "store backup restore",
     "store migration down", "store migration purge", "node add", "node remove", "node claim", "node renew", "node release",
     "node done", "node fail", "node ask", "node impede", "node resolve", "edge add", "edge remove",
-    "hook start", "hook prompt", "hook stop", "hook end"
+    "hook start", "hook prompt", "hook stop", "hook end", "hook guard"
   ].freeze
 
   def table = Plastic::CLI::TABLE.keys

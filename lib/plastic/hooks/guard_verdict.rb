@@ -4,17 +4,14 @@ require "json"
 require_relative "../layout"
 require_relative "../store_layout"
 require_relative "shell_writes"
-require_relative "unpause_call"
 
 module Plastic
   module Hooks
     # Whether the guard refuses one tool call of an agent, and why. The call is refused when it writes a file of a
     # store that is not the resources folder of an open intent or under it, or an intent record in the project tree.
-    # A shell call that runs plastic unpause is refused too, as only the owner unpauses.
     # The paths come from the file tools, from a patch, or from the write forms of a shell command, and a glob is read
     # against the files on disk. A shell command whose script holds the output of a substitution the guard cannot read
-    # is refused whatever it names, as Jev ruled on 12 December 2026. A shell call that runs plastic unpause is refused
-    # too, as only the owner turns a paused Plastic back on.
+    # is refused whatever it names, as Jev ruled on 12 December 2026.
     class GuardVerdict
       FILE_TOOLS = %w[Write Edit MultiEdit NotebookEdit].freeze
       FILE_KEYS = %i[file_path notebook_path path].freeze
@@ -67,23 +64,14 @@ module Plastic
 
       # The reason the call is refused, or nil when it passes.
       def reason(tool, input)
-        input = Hash(input).transform_keys(&:to_sym)
-        unpause_reason(tool, input) || write_reason(self.class.writes(tool, input))
-      end
-
-      private
-
-      # A shell call that runs plastic unpause is refused, as only the owner unpauses.
-      def unpause_reason(tool, input)
-        UnpauseCall::REASON if !FILE_TOOLS.include?(tool) && UnpauseCall.runs?(self.class.command_text(input))
-      end
-
-      def write_reason(writes)
+        writes = self.class.writes(tool, Hash(input).transform_keys(&:to_sym))
         found = writes.paths.flat_map { |path| absolute(path) }.lazy.filter_map { |full| refusal(full) }.first
         return "Plastic: #{found} #{SAID.fetch(:open)}" if found
 
         SAID.fetch(:unread) if writes.unread.any?
       end
+
+      private
 
       # The full paths a word names: a glob read against the files on disk, or the word itself when no file matches.
       def absolute(word)

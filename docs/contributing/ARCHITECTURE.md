@@ -296,8 +296,7 @@ backup or renews a claim. The refusal is the agent's step and says to carry on w
 runs as before, but takes no daily backup and renews no claim, and `Output#flush` reads the setting again, so a
 paused answer has no `next:` line and its `because:` names the pause, and the answer of `plastic unpause`
 offers `plastic next` again. `Hook#answer` checks the pause before `respond`: `Hooks::Start` prints the pause
-note, and the other hooks print and write nothing. `Hooks::Guard` is marked open, so it still protects the core
-files, and it refuses an agent's shell call that runs `plastic unpause`. `test/paused_commands_guard_test.rb`
+note, and every other hook, the guard included, prints and writes nothing and refuses nothing. `test/paused_commands_guard_test.rb`
 lists every command of the table as open or refused and fails on a command in neither list.
 
 ### The command run row
@@ -331,7 +330,7 @@ order, and later hooks read it from the session row.
 | ----- | ------- | ------------ |
 | Session start: a new session, a clear or a compaction | `plastic hook start` | Names the harness, records it on the session row, and prints a first line that names `plastic project load` in a project and `plastic next` in the global store, the open intents, the previous session, the intent in progress with its last work log lines, and the note; the compact print adds `note: TEXT` before the `next:` line. |
 | A prompt | `plastic hook prompt` | Records the prompt in the chat history of `plastic.db`. |
-| Before a tool that can write | `plastic hook guard` | Denies an agent shell call that runs `plastic unpause`, an agent write to a core file of a store, any file of a closed intent, a folder no intent owns or an intent record in a project folder that `project_records` of the layout names, with the harness's deny decision and the reason. Only `resources/` of an open intent is open. It prints nothing for any other call. |
+| Before a tool that can write | `plastic hook guard` | Denies an agent write to a core file of a store, any file of a closed intent, a folder no intent owns or an intent record in a project folder that `project_records` of the layout names, with the harness's deny decision and the reason. Only `resources/` of an open intent is open. It prints nothing for any other call. |
 | End of a turn | `plastic hook stop` | Stamps the session's last turn, renews the node and driver claims of the agent `PLASTIC_AGENT` names, and runs the stop gate with the settings of the harness the session row names. |
 | Session end | `plastic hook end` | Sets the end time and the reason, and releases the node claims and the driver claims of the session. |
 | Every other event | Nothing | No hook runs. |
