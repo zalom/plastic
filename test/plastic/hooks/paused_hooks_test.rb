@@ -13,12 +13,13 @@ class PausedHooksTest < Plastic::TestCase
   include ConfigHomes
 
   CLAUDE = { "CLAUDE_CODE_SESSION_ID" => "s-1" }.freeze
-  PAUSE_BLOCK = <<~TEXT
-    Plastic is paused.
-    plastic search TERMS reads the record of work, and the Plastic instructions page applies only to search and reading while paused.
-    Carry on with your task without Plastic.
-    plastic unpause turns it back on, and only the owner runs it, from a terminal.
-  TEXT
+  HEAD = "Plastic is paused.\nThe Plastic instructions page applies only to these commands while paused:\n"
+  TAIL = "Carry on with your task without Plastic.\nplastic unpause turns it back on, and only the owner runs it, from a terminal.\n"
+
+  # The usage of every command of the table that carries the works_when_paused mark, one per line.
+  def marked_usage = Plastic::CLI::TABLE.keys.map { |name| Plastic::CLI.tool(name) }.select(&:works_when_paused?).map { |tool| "  #{tool.usage_line}" }
+
+  def pause_block = HEAD + marked_usage.join("\n") + "\n" + TAIL
 
   def hook(name, **event) = plastic("hook", name, input: JSON.generate(event), env: CLAUDE, table: Plastic::CLI::TABLE)
 
@@ -39,7 +40,23 @@ class PausedHooksTest < Plastic::TestCase
   def test_the_start_hook_prints_only_the_pause_block
     pause!
 
-    assert_call hook("start", source: "startup"), code: 0, out: PAUSE_BLOCK, err: ""
+    assert_call hook("start", source: "startup"), code: 0, out: pause_block, err: ""
+  end
+
+  def test_the_start_note_lists_each_command_that_runs_once_per_line_with_its_usage
+    pause!
+    listed = hook("start", source: "startup").out.lines.grep(/\A  plastic /).map(&:chomp)
+
+    assert_equal marked_usage, listed
+    assert(listed.any? { |line| line.start_with?("  plastic search TERMS") })
+  end
+
+  def test_the_start_note_names_no_command_that_is_not_marked
+    pause!
+    listed = hook("start", source: "startup").out.lines.grep(/\A  plastic /).map(&:chomp)
+
+    assert_empty listed - marked_usage
+    refute_includes listed.join("\n"), "plastic intent new"
   end
 
   def test_the_start_hook_writes_no_session_row
