@@ -31,15 +31,19 @@ module Plastic
         [*recap(event), doctor.line(event[:source])].compact.join("\n")
       end
 
-      # While Plastic is paused the session start only says so, and writes no session row.
+      # While Plastic is paused the session start only says so, lists the commands that still run, and writes no
+      # session row. The list is read from the works_when_paused marks of the command table, never written by hand.
       def paused_reply
         ["Plastic is paused.",
-          "plastic search TERMS reads the record of work, and the Plastic instructions page applies only to search and reading while paused.",
+          "The Plastic instructions page applies only to these commands while paused:",
+          *open_commands.map { |tool| "  #{tool.usage_line}" },
           "Carry on with your task without Plastic.",
           "plastic unpause turns it back on, and only the owner runs it, from a terminal."].join("\n")
       end
 
       private
+
+      def open_commands = CLI::TABLE.keys.map { |name| CLI.tool(name) }.select(&:works_when_paused?)
 
       def failing_checks(scope, harness) = Doctor.failing(scope, harness:, running: Workflows::Installation.running(scope), now: environment.now, store: Wiring.store(scope.plastic_home, clock: environment.clock))
 

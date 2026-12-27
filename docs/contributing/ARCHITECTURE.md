@@ -297,7 +297,7 @@ backup or renews a claim. The refusal is one line on standard error that names t
 runs as before, but takes no daily backup and renews no claim, and `Output#flush` reads the setting again, so a
 paused answer has no `next:` line and its `because:` names the pause, and the answer of `plastic unpause`
 offers `plastic next` again. `Hook#answer` checks the pause before `respond`: `Hooks::Start` prints the pause
-note, and every other hook, the guard included, prints and writes nothing and refuses nothing. `test/paused_commands_guard_test.rb`
+note with the usage of every marked command, read from the table, and every other hook, the guard included, prints and writes nothing and refuses nothing. `test/paused_commands_guard_test.rb`
 lists every command of the table as open or refused and fails on a command in neither list.
 
 ### The command run row
