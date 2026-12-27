@@ -45,6 +45,7 @@ class SyncDownTest < Plastic::TestCase
     intent = open_intent
     path = "#{intent.dir}/#{intent.file}"
     folder.delete(path)
+
     assert_equal 0, keep_in_database_only.code
 
     result = sync_down

@@ -42,9 +42,6 @@ module Plastic
 
           def read_into_rows(intents)
             plan = @sync.plan(:up)
-            failure = plan.failure
-            raise Invalid, failure if failure
-
             prefixes = intents.map { |intent| "#{intent.dir}/" }
             paths = plan.entries_for(:read).map(&:path).select { |path| path.start_with?(*prefixes) }
             lines = @sync.read(paths)

@@ -69,7 +69,7 @@ module LayoutDocs
   def self.amendment_rows = Plastic::Layout.data.fetch("amendments").map { |kind, reason| "| #{kind} | #{reason} |" }
 
   # The page docs/help/intent-folder.md.
-  def self.page = [intro, files_part, keeps_part, store_part, amendments_part].join("\n")
+  def self.page = [intro, files_part, store_part, amendments_part].join("\n")
 
   def self.intro
     <<~TEXT
@@ -81,16 +81,6 @@ module LayoutDocs
 
       An intent is in one of these states: #{Plastic::Layout.states.join(", ")}. An intent that is future, open, in progress or parked is open.
 
-    TEXT
-  end
-
-  def self.keeps_part
-    <<~TEXT
-      ## Where the work lives: store.keeps
-
-      The setting `store.keeps` says where a store keeps its work. `database_and_disk`, the default, prints every file above into the intent folder. `database_only` keeps all work in the databases: a command writes rows, prints no core file and adds no row to `printed`, and `plastic store sync down` exits 0 and says nothing is printed. Any other value is refused with exit 2, and the message names the two. `plastic config set store.keeps database_only` sets it.
-
-      `plastic store folders import` moves the folders that exist already into the databases. It reads every file of a done or abandoned intent into rows: text into documents, and binary, scratch and reference files whole into `sqlar` with the sha256 of their bytes. It compares the bytes of every file with its row. When a row is missing or differs, it removes nothing in that store, lists each such file and exits 3. After a passing check it removes the files and the empty folders of done and abandoned intents. An open intent keeps its folder, and a file that changed after the check stays and is listed. `--dry-run` writes no row, removes no file and prints the counts a real run would. A real run takes a backup first. With `database_only`, `plastic intent end` and `plastic intent abandon` do the same for the folder of that one intent.
     TEXT
   end
 

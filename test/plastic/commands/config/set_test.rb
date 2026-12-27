@@ -101,18 +101,18 @@ class ConfigSetTest < Plastic::TestCase
     assert_equal({ "review" => { "pull_request" => "'open" } }, saved["global"])
   end
 
-def test_the_store_keeps_setting_takes_database_only
-  result = set("store.keeps", "database_only")
+  def test_the_store_keeps_setting_takes_database_only
+    result = set("store.keeps", "database_only")
 
-  assert_equal [0, "database_only"], [result.code, saved.dig("global", "store", "keeps")]
-end
+    assert_equal [0, "database_only"], [result.code, saved.dig("global", "store", "keeps")]
+  end
 
-def test_the_store_keeps_setting_refused_another_value_exits_2_names_the_two_and_writes_nothing
-  result = set("store.keeps", "everywhere")
+  def test_the_store_keeps_setting_refused_another_value_exits_2_names_the_two_and_writes_nothing
+    result = set("store.keeps", "everywhere")
 
-  assert_equal [2, "", false], [result.code, result.out, File.exist?(path)]
-  assert_includes result.err, "store.keeps takes database_and_disk or database_only"
-end
+    assert_equal [2, "", false], [result.code, result.out, File.exist?(path)]
+    assert_includes result.err, "store.keeps takes database_and_disk or database_only"
+  end
 
   def test_an_unregistered_harness_is_refused_and_writes_nothing
     result = set("statusline", "false", "--harness", "cursor")

@@ -30,6 +30,16 @@ class IntentEndFoldersTest < Plastic::TestCase
     assert_equal [0, true, []], [result.code, folder.exist?("store/1--alpha/intent.md"), sqlar_names]
   end
 
+  def test_with_database_only_an_intent_with_no_folder_on_disk_ends_and_says_nothing_of_a_folder
+    accepted_intent
+    review_off
+    keep_in_database_only
+    FileUtils.rm_rf(folder.path("store/1--alpha"))
+    result = cli("intent", "end", "1")
+
+    assert_equal [0, false], [result.code, result.out.include?("folders import")]
+  end
+
   def test_with_database_only_a_file_that_differs_from_its_rows_keeps_the_folder_and_the_close_stands
     accepted_intent
     review_off
