@@ -65,12 +65,12 @@ module Plastic
       end
 
       def answer
-        paused_refusal || run
+        paused_refusal || work_the_call
       rescue Scope::BrokenProjects => error
         settlement.broken(error)
       end
 
-      def run
+      def work_the_call
         check_scope
         back_up_the_day
         call_and_renew
@@ -91,7 +91,7 @@ module Plastic
 
       def help
         Help.new(self.class, usage_line).lines.each { |line| output.raw(line) }
-        output.flush.then { OK }
+        output.without_pause_note.flush.then { OK }
       end
 
       # The rows go out before any error line, so a failed call still says

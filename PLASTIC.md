@@ -9,17 +9,16 @@ person says "continue", run it. `plastic next` prints that one action.
 
 Before re-deriving a decision, run `plastic search TERMS`. `plastic intent rule ID TEXT` records
 one as `D1: text`, `--adds D1` writes `D1.1`, and `--rewrites D1` replaces it and drops its
-additions. `--supersedes` is gone.
+additions.
 
 When a person says "Load project X" or "Load projects X, Y, Z", run `plastic project load`
-with them, do what its `then:` line says, and run it again to refresh. Then wait
-for the person's ask.
+with them, do what its `then:` line says, and run it again to refresh.
 
 A command ends with a `next:` line naming what to run now, and a `because:` line
 giving the rule that chose it. Run it unless asked. With nothing to run,
 a call prints only `because:`.
 
-`plastic pause` makes Plastic inactive for every agent until the owner runs `plastic unpause`: when a command refuses because Plastic is paused, carry on without it.
+`plastic pause` stops Plastic until `plastic unpause`.
 
 `--json` gives any command's result as data, except the installer commands and `plastic hook`.
 

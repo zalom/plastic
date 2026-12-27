@@ -25,6 +25,9 @@ module Plastic
 
       def json? = false
 
+      # Help prints only the help, so a paused Plastic adds no because: line to it.
+      def without_pause_note = tap { @paused = -> { false } }
+
       def flushed? = @flushed
 
       def flush_rows(_project = nil) = self

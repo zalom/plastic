@@ -5,7 +5,7 @@ require_relative "../../../lib/plastic/commands/unpause"
 
 # plastic unpause turns the pause off, runs again cleanly, and runs while paused.
 class UnpauseCommandTest < Plastic::TestCase
-  def paused? = Plastic::Pause.on?(@plastic_home)
+  def paused? = Plastic::Pause.new(Plastic::Wiring.config(@plastic_home)).on?
 
   def run_command(word) = plastic(word, table: Plastic::CLI::TABLE)
 

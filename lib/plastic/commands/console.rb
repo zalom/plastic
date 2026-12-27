@@ -11,7 +11,6 @@ module Plastic
     # The names are work, knowledge, retrieval and plastic. The console is no
     # sandbox: Ruby can still write files.
     class Console < CLI::Command
-      works_when_paused
       reads :work, :knowledge, :retrieval
       changes({})
       skips_daily_backup

@@ -13,6 +13,7 @@ class PausedHooksTest < Plastic::TestCase
   include ConfigHomes
 
   CLAUDE = { "CLAUDE_CODE_SESSION_ID" => "s-1" }.freeze
+  CODEX = { "CODEX_THREAD_ID" => "x-1" }.freeze
   HEAD = "Plastic is paused.\nThe Plastic instructions page applies only to these commands while paused:\n"
   TAIL = "Carry on with your task without Plastic.\nplastic unpause turns it back on, and only the owner runs it, from a terminal.\n"
 
@@ -22,6 +23,8 @@ class PausedHooksTest < Plastic::TestCase
   def pause_block = HEAD + marked_usage.join("\n") + "\n" + TAIL
 
   def hook(name, **event) = plastic("hook", name, input: JSON.generate(event), env: CLAUDE, table: Plastic::CLI::TABLE)
+
+  def codex_hook(name, **event) = plastic("hook", name, input: JSON.generate(event), env: CODEX, table: Plastic::CLI::TABLE)
 
   def pause!(extra = "") = seed_config(@plastic_home, "global:\n  paused: true\n#{extra}")
 
@@ -57,6 +60,18 @@ class PausedHooksTest < Plastic::TestCase
 
     assert_empty listed - marked_usage
     refute_includes listed.join("\n"), "plastic intent new"
+  end
+
+  def test_the_start_hook_prints_the_same_block_under_codex
+    pause!
+
+    assert_call codex_hook("start", source: "startup"), code: 0, out: pause_block, err: ""
+  end
+
+  def test_the_stop_hook_prints_nothing_under_codex
+    pause!
+
+    assert_call codex_hook("stop"), code: 0, out: "", err: ""
   end
 
   def test_the_start_hook_writes_no_session_row

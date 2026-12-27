@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../test_helper"
+require_relative "../../../test_helper"
 require "json"
 
 # While Plastic is paused one gate in Command#answer refuses every command not marked works_when_paused, before the
@@ -11,7 +11,7 @@ class CommandPausedTest < Plastic::TestCase
   PAUSED = "global:\n  paused: true\n"
   REFUSED = ["intent new Alpha", "intent start 1", "intent rule 1 text", "node add 1 Build", "node claim 1 n1 --agent a", "node done 1 n1 text",
     "edge add 1 n1 n2", "session note hello", "project new beta /tmp/beta", "store backup purge --all", "store backup restore --latest",
-    "store migration down", "store migration purge 1", "config set statusline true", "init", "uninstall", "rollback"].freeze
+    "store migration down", "store migration purge 1", "config set statusline true", "init", "uninstall", "rollback", "console"].freeze
 
   def pause! = seed_config(@plastic_home, PAUSED)
 
@@ -61,6 +61,13 @@ class CommandPausedTest < Plastic::TestCase
 
   def test_the_same_command_is_not_refused_when_the_home_never_paused
     assert_equal 0, line("intent new Alpha").code
+  end
+
+  def test_the_help_of_an_open_command_prints_no_because_line_while_paused
+    pause!
+    result = line("status --help")
+
+    assert_equal [0, []], [result.code, result.out.lines.grep(/\Abecause:/)]
   end
 
   def test_the_help_of_a_refusing_command_stays_open_while_paused

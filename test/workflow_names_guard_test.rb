@@ -82,6 +82,8 @@ module WorkflowNameTable
     code_list_config: "Code::Config::List",
     code_get_config: "Code::Config::Get",
     code_set_config: "Code::Config::Set",
+    code_pause: "Code::Pause",
+    code_unpause: "Code::Unpause",
     code_show_version: "Code::Version",
     code_check_health: "Code::Doctor",
     code_preview_install: "Code::Install::Preview",
@@ -139,8 +141,8 @@ class WorkflowNamesTest < Minitest::Test
 
   def file_of(path) = File.join(WORKFLOWS, *path.split("::").map { |segment| Plastic::Inflector.underscore(segment) }) + ".rb"
 
-  def test_the_registry_holds_the_hundred_and_one_keys_in_order
-    assert_equal 101, MAPPING.size
+  def test_the_registry_holds_the_hundred_and_three_keys_in_order
+    assert_equal 103, MAPPING.size
     assert_equal MAPPING.keys, registry.keys
   end
 

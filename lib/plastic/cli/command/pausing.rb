@@ -2,6 +2,7 @@
 
 require_relative "../../errors"
 require_relative "../../pause"
+require_relative "../wiring"
 
 module Plastic
   class CLI
@@ -26,7 +27,7 @@ module Plastic
         def was_paused? = @was_paused == true
 
         # Read again where the answer prints, so plastic unpause, which turns the pause off, offers its next: line.
-        def paused? = Pause.on?(environment.plastic_home)
+        def paused? = Pause.new(Wiring.config(environment.plastic_home)).on?
       end
     end
   end

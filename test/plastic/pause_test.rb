@@ -42,6 +42,6 @@ class PauseTest < Plastic::TestCase
   end
 
   def test_on_reads_a_home_with_no_settings_database_as_not_paused
-    refute Plastic::Pause.on?(File.join(@home, "nowhere"))
+    refute_predicate Plastic::Pause.new(Plastic::Wiring.config(File.join(@home, "nowhere"))), :on?
   end
 end

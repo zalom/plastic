@@ -74,7 +74,7 @@ plastic unpause                      # Turn Plastic back on; run it from a termi
 While Plastic is paused, only the commands that read, `plastic store backup`, `plastic store backup list`,
 `plastic store sync up` and `down`, `plastic pause` and `plastic unpause`, and `plastic install`, `update`,
 `doctor` and `help` run. Every command that changes state refuses with exit 3, including
-`plastic config set` and `plastic rollback`, because a release from before the pause ignores the setting. A refusal
+`plastic config set`, `plastic console` (Ruby can write through it) and `plastic rollback`, because a release from before the pause ignores the setting. A refusal
 is one line on standard error that names the command and says to run `plastic unpause`, for example `plastic:
 plastic rollback runs only when Plastic is unpaused; run plastic unpause`. An answer that runs offers no `next:` line
 while paused, and `because:` names the pause.

@@ -7,7 +7,7 @@ require_relative "../../../lib/plastic/commands/pause"
 class PauseCommandTest < Plastic::TestCase
   def pause = plastic("pause", table: Plastic::CLI::TABLE)
 
-  def paused? = Plastic::Pause.on?(@plastic_home)
+  def paused? = Plastic::Pause.new(Plastic::Wiring.config(@plastic_home)).on?
 
   def test_pause_sets_paused_true_and_says_so
     assert_case pause, code: 0, out: ["paused: true", "because: Plastic is paused"]
