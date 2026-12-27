@@ -13,14 +13,14 @@ module Plastic
         private
 
         # Reads the pause once, at the start of the call. A command that does not work while paused is refused here,
-        # before its arguments are parsed, with exit 3 and no store opened. The refusal is the agent's to meet: it carries on
-        # without Plastic, and only the owner unpauses. It returns nil when the call may go on.
+        # before its arguments are parsed, with exit 3 and no store opened. The refusal is one line on standard error that names the
+        # command and says to run plastic unpause, with no result, next:, because: or step line. It returns nil when the call may go on.
         def paused_refusal
           @was_paused = paused?
           return unless @was_paused && !tool.works_when_paused?
 
-          output.refused(Pause::SENTENCE, step: "agent")
-          output.flush.then { Refused.new.exit_code }
+          environment.err.puts("plastic: plastic #{words} runs only when Plastic is unpaused; run plastic unpause")
+          Refused.new.exit_code
         end
 
         def was_paused? = @was_paused == true

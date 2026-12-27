@@ -292,7 +292,8 @@ gives 1, `Usage` and an unknown project give 2, and `Refusal` gives 3.
 The setting `paused` is false by default, and only `Plastic::Pause` reads or writes it. `plastic pause` and
 `plastic unpause` set it. `Command#answer` reads it first, through `Command::Pausing`, and refuses with exit 3 any
 command whose class is not marked `works_when_paused`, before it parses an argument, opens a store, takes a
-backup or renews a claim. The refusal is the agent's step and says to carry on without Plastic. An open command
+backup or renews a claim. The refusal is one line on standard error that names the command and says to run `plastic unpause`, with no
+`next:`, `because:` or step line. An open command
 runs as before, but takes no daily backup and renews no claim, and `Output#flush` reads the setting again, so a
 paused answer has no `next:` line and its `because:` names the pause, and the answer of `plastic unpause`
 offers `plastic next` again. `Hook#answer` checks the pause before `respond`: `Hooks::Start` prints the pause

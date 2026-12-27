@@ -74,9 +74,10 @@ plastic unpause                      # Turn Plastic back on; run it from a termi
 While Plastic is paused, only the commands that read, `plastic store backup`, `plastic store backup list`,
 `plastic store sync up` and `down`, `plastic pause` and `plastic unpause`, and `plastic install`, `update`,
 `doctor` and `help` run. Every command that changes state refuses with exit 3, including
-`plastic config set` and `plastic rollback`, whose refusal says to run `plastic unpause` first and then roll back,
-because a release from before the pause ignores the setting. The refusal says that Plastic is paused, to carry on with the task without Plastic, and that
-`plastic unpause` turns it back on. No answer offers a `next:` line while paused, and `because:` names the pause.
+`plastic config set` and `plastic rollback`, because a release from before the pause ignores the setting. A refusal
+is one line on standard error that names the command and says to run `plastic unpause`, for example `plastic:
+plastic rollback runs only when Plastic is unpaused; run plastic unpause`. An answer that runs offers no `next:` line
+while paused, and `because:` names the pause.
 Pages of [`pause`](../reference/commands/pause/README.md) and [`unpause`](../reference/commands/unpause/README.md).
 
 ## Console
