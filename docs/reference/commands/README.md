@@ -87,6 +87,7 @@ Each page explains one plastic command in six parts: what it does, how to call i
 | [`plastic store migration list`](store-migration-list/README.md) | Print the ledger rows of one store and what a down would undo now |
 | [`plastic store migration down`](store-migration-down/README.md) | Put back the rows the newest migration of one store kept in legacy.db and remove its version, after a backup |
 | [`plastic store migration purge`](store-migration-purge/README.md) | Remove the rows one migration of a store kept in legacy.db, so a down can no longer undo it |
+| [`plastic store folders import`](store-folders-import/README.md) | Take the folders of closed intents into the rows and remove them, after a check |
 | [`plastic store sync up`](store-sync-up/README.md) | Read the files changed by hand into rows |
 | [`plastic store sync down`](store-sync-down/README.md) | Write the rows that changed into files |
 

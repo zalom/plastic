@@ -29,6 +29,7 @@ module Plastic
       agent_judge_intent: "Agent::Intent::Judge",
       code_record_verdict: "Code::Intent::Verdict",
       code_start_intent: "Code::Intent::Start",
+      code_import_folders: "Code::Folders::Import",
       code_preview_sync: "Code::Sync::Up::Preview",
       code_preview_sync_down: "Code::Sync::Down::Preview",
       code_check_graph: "Code::Graph::Check",

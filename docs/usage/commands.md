@@ -112,6 +112,9 @@ plastic project new blog ~/code/blog  # Register a project and leave its store r
 plastic project links                 # List the links that name an intent or a ruling this store lacks
 plastic store sync up --dry-run             # Show what would change
 plastic store sync down                     # Write the store files from the databases
+plastic store folders import --dry-run      # Count the files of done and abandoned intents that would move into the databases
+plastic store folders import                # Read those files into rows, check them against the rows, then remove them
+plastic config set store.keeps database_only   # Keep all work in the databases and print no file
 plastic store backup --project blog          # Copy the databases of one store (or --project global) into a UTC-named folder
 plastic store backup --project blog --live   # The same, printing each line of backup.log as it is written
 plastic store backup list --project blog     # Folder, start time, status and goal of each backup

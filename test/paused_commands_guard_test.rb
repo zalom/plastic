@@ -18,7 +18,7 @@ class PausedCommandsGuardTest < Minitest::Test
     "intent abandon", "intent end", "intent new", "intent start", "intent auto", "intent park", "intent rule", "intent revise",
     "intent note", "intent outcome", "intent report", "intent unreport", "intent approve", "intent verdict", "intent grant",
     "intent handover", "intent spec", "intent discover", "intent context", "intent link", "intent unlink", "intent archive",
-    "intent repair", "intent unarchive", "init", "uninstall", "rollback", "console", "config", "config set", "project new", "session note", "store backup purge", "store backup restore",
+    "intent repair", "intent unarchive", "init", "uninstall", "rollback", "console", "config", "config set", "project new", "session note", "store backup purge", "store backup restore", "store folders import",
     "store migration down", "store migration purge", "node add", "node remove", "node claim", "node renew", "node release",
     "node done", "node fail", "node ask", "node impede", "node resolve", "edge add", "edge remove",
     "hook start", "hook prompt", "hook stop", "hook end", "hook guard"

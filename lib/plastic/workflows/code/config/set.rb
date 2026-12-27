@@ -2,6 +2,7 @@
 
 require "yaml"
 require_relative "../../../code_workflow"
+require_relative "../../../config/defaults"
 require_relative "../../config_settings"
 
 module Plastic
@@ -48,6 +49,13 @@ module Plastic
           def self.checked(settings, key, value)
             on_off = ConfigSettings::ON_OFF.include?(settings.current(key))
             raise Usage, "#{key} takes true or false" if on_off && !ConfigSettings::ON_OFF.include?(value)
+
+            choice(key, value)
+          end
+
+          def self.choice(key, value)
+            words = Plastic::Config::Defaults::CHOICES[key]
+            raise Usage, "#{key} takes #{words.join(" or ")}" if words && !words.include?(value)
 
             value
           end

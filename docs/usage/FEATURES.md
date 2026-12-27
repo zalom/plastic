@@ -318,6 +318,8 @@ until `plastic store sync up`, `plastic intent report` of that report or the res
 node done` reads the new bytes. The core files, `graph.json`, `work.log`, `context.json` and
 `store/index.json` keep the check. The setting is off by default.
 
+With `store.keeps` set to `database_only` (the default is `database_and_disk`), a command writes rows and prints no core file, no row joins `printed`, and `plastic store sync down` exits 0 with the line that nothing is printed. Any other value is refused with exit 2. `plastic store folders import` takes the folders of done and abandoned intents into the databases: every file becomes rows (text as documents, binary, scratch and reference files whole into `sqlar` with their sha256), the bytes of every file are checked against the rows, and only then are the files and the empty folders removed. A file with no row, or with other bytes than its row, stops the call with exit 3, lists the file and removes nothing in that store. An open intent keeps its folder. `--dry-run` shows the counts and changes nothing, a real run takes a backup first, and a second run reads and removes nothing. With `database_only`, `plastic intent end` and `plastic intent abandon` import, check and remove the folder of that intent. The import writes no sync setting.
+
 `plastic store sync up` fails with exit 1 on a hand edit of the `spec.md` or the `outcome.md` of a
 done or abandoned intent, and offers `plastic store sync down --overwrite PATH` to print the file
 from its rows again. A link that `plastic intent repair` rewrote in such a file, with its
