@@ -120,4 +120,17 @@ class FoldersImportTest < Plastic::TestCase
     assert_equal 0, again.code
     assert_includes again.out, "read 0 files, checked 0, removed 0 files and 0 folders"
   end
+
+  def backup_folders(home) = Dir.glob(File.join(home, "stores", "global", "backups", "*")).select { |path| File.directory?(path) }
+
+  def test_a_real_run_takes_a_backup_first_and_a_dry_run_takes_none
+    with_home do |home|
+      write_closed_intent(home)
+      call_in(home, "store", "folders", "import", "--dry-run")
+      dry = backup_folders(home).size
+      call_in(home, "store", "folders", "import")
+
+      assert_equal [0, 1], [dry, backup_folders(home).size]
+    end
+  end
 end
