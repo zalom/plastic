@@ -60,6 +60,9 @@ module Plastic
         intent
       end
 
+      # Three revise verdicts: the review rounds of intent 1 are used, and Plastic stops for the owner.
+      def rounds_used = %w[one two three].each { |findings| cli("intent", "verdict", "1", "revise", findings) }
+
       def review_off = seed_config(@plastic_home, "review:\n  pull_request: off\n")
 
       def review_on = seed_config(@plastic_home, "review:\n  pull_request: required\n")

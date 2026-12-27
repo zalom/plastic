@@ -8,8 +8,8 @@ module CommandReference
       GAP = 44
       WORDS = {
         failure: "A check fails. The events below show each check.",
-        refusal: "The step belongs to the owner. The events below show each check.",
-        both: "A check fails or the step belongs to the owner. The events below show each check."
+        refusal: "A rule says no. The events below show each check.",
+        both: "A check fails or a rule says no. The events below show each check."
       }.freeze
       LOOK = { failure: [:failure, "STOPS, EXIT 1"], refusal: [:refusal, "STOPS, EXIT 3"], both: [:refusal, "STOPS, EXIT 1 OR 3"] }.freeze
 

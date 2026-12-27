@@ -15,12 +15,12 @@ class IntentStartTest < Plastic::TestCase
     assert_equal "in_progress", status_of("1")
   end
 
-  def test_a_future_intent_goes_in_progress
-    clear_intent(status: "future")
+  def test_a_future_intent_goes_in_progress_and_offers_its_spec
+    write_spec(open_intent(status: "future"), CLEAR_SPEC)
 
     result = start("1")
 
-    assert_call result.with(out: next_line(result)), code: 0, err: "", out: "next: plastic intent brief 1"
+    assert_call result.with(out: next_line(result)), code: 0, err: "", out: "next: plastic intent spec 1"
     assert_equal "in_progress", status_of("1")
   end
 
@@ -81,7 +81,7 @@ class IntentStartTest < Plastic::TestCase
 
     result = start("1")
 
-    assert_call result, code: 3, err: "plastic: refused, intent 1 is archived\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n",
+    assert_call result, code: 3, err: "plastic: refused, intent 1 is archived\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n",
       out: "next: plastic intent unarchive 1\nbecause: an archived intent cannot start; unarchive it first\n"
     assert_equal ["future", []], [status_of("1"), retrieval.unarchived_intents]
   end
@@ -162,6 +162,7 @@ class IntentStartDriverTest < Plastic::TestCase
 
     assert_equal [3, "s-1"], [result.code, driver]
     assert_includes result.err, "intent 1 is driven by session s-1"
+    assert result.err.end_with?(OWNER_LINE), "a take-over is the owner's word"
   end
 
   def test_any_command_of_the_driver_session_renews_the_claim

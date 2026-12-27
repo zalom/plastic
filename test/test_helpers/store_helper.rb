@@ -16,6 +16,12 @@ module Plastic
 
       def store_database = store_graphs.databases.fetch(:store)
 
+      # Registers a repository for the global store in projects.yml, so its intents get a code worktree, and returns its path.
+      def register_repo(path = File.join(@home, "repo"))
+        File.write(File.join(@plastic_home, "projects.yml"), "projects:\n  global:\n    path: #{path}\n")
+        path
+      end
+
       # Commits the test's own writes, closes the store connection and deletes the retrieval file, as a lost file is.
       # The reset puts every database back from its pristine copy.
       def lose_retrieval_file

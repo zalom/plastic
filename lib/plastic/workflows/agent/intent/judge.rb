@@ -15,7 +15,8 @@ module Plastic
               "check each done criterion against the delivered work and decide: accept when every criterion holds, " \
               "revise when something falls short. It records the verdict with " \
               "plastic intent verdict %{intent_id} accept|revise TEXT. " \
-              "A revise starts a second review round, and a second revise stops the intent for the owner, who can grant one more round with plastic intent grant or hand the last gap to a follow-up intent with plastic intent handover."
+              "A revise starts the next review round, and the third revise stops the intent for the owner, who can close it as done with plastic intent end %{intent_id} REASON --owner, " \
+              "grant one more round with plastic intent grant or hand the last gap to a follow-up intent with plastic intent handover. Only the owner's word runs these commands."
 
           outcome :handoff, offers: "plastic intent verdict %{intent_id} accept|revise TEXT",
             because: "the agent judges the delivery and records the verdict"

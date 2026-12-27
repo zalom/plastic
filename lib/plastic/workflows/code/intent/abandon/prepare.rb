@@ -17,7 +17,7 @@ module Plastic
             UNSTARTED = %w[future open].freeze
 
             summary "Reads the intent and its claims and checks that it can be abandoned."
-            sets :intent, :status, :problem, :intent_folder, :reverted, :abandon_problem
+            sets :intent, :status, :problem, :intent_folder, :started, :reverted, :abandon_problem
 
             read "read the intent" do |context|
               context[:intent] = context.retrieval.intent(context.intent_id)
@@ -39,7 +39,8 @@ module Plastic
 
             read "check the outcome" do |context|
               check = Plastic::Graph::Work::Completion::Check.new(context.retrieval, context.intent_id)
-              context[:reverted] = unstarted?(context) || check.verification.reverted?
+              context[:started] = !unstarted?(context)
+              context[:reverted] = !context.started || check.verification.reverted?
               context[:abandon_problem] = context.reverted ? check.abandon_problems.join(" ") : ""
             end
 

@@ -32,4 +32,18 @@ class PrepareAbandonTest < Plastic::TestCase
     error = assert_raises(Plastic::Failed) { prepare }
     assert_equal [true, true], ["plastic intent outcome 1 --from FILE", "--kind Abandoned"].map { |part| error.message.include?(part) }
   end
+
+  def test_an_intent_in_progress_started
+    open_intent(status: "in_progress")
+
+    assert prepare.last.started
+  end
+
+  def test_an_open_intent_with_no_node_did_not_start
+    intent = open_intent
+    write("#{intent.dir}/outcome.md", "# Outcome\n\nDropped.\n\n## Verification\n- Abandoned: dropped because the need went away\n")
+    sync_up
+
+    refute prepare.last.started
+  end
 end

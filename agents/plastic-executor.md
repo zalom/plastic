@@ -75,6 +75,8 @@ insights) plus the executor payload:
 - One node at a time; do not batch unrelated changes into one step
 - You take no lock, claim no node, write no intent file and close nothing
 - Do not claim done until the changed files tests and the gate are green; show the final summary
+- Deliver work good enough to pass review in one or two rounds. Three review rounds are the cap: after the
+  third revise, the intent stops for the owner
 - Every test, file, and symbol you name comes from the same concept family: graph engineering,
   the Plastic concepts coined on top of it, and the software and AI engineering concepts those
   rest on; a name from outside that stack is refused, and a gap is a design finding to raise,

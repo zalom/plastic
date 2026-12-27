@@ -47,7 +47,7 @@ class CommandReferenceOverviewFigureTest < Minitest::Test
   def test_the_drawing_holds_a_gate_card_for_every_workflow_with_a_gate
     several_flows.each do |each|
       expected = each.flows.count { |flow| CommandReference::FlowStops.new(flow).gates.any? }
-      found = workflow_texts(each).count { |_css, words| words.start_with?("A check fails", "The step belongs to") }
+      found = workflow_texts(each).count { |_css, words| words.start_with?("A check fails", "A rule says no") }
 
       assert_equal expected, found, each.words
     end

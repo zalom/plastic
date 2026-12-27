@@ -129,7 +129,10 @@ module Plastic
       code_grant_round: "Code::Intent::Grant",
 
       # The owner hands the last gap of an intent whose rounds are used to a follow-up intent.
-      code_hand_over_gap: "Code::Intent::Handover"
+      code_hand_over_gap: "Code::Intent::Handover",
+      # Worktrees: the code worktrees that closed intents left.
+      code_list_closed_worktrees: "Code::Worktree::Closed",
+      agent_close_worktrees: "Agent::Worktree::Closed"
     }.freeze
   end
 end

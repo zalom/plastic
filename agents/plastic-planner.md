@@ -68,6 +68,8 @@ the planner payload:
 - The main session dispatches you; you dispatch no agent
 - One step per dispatch: a plan or a review, never both
 - You take no lock, claim no node, write no intent file and close nothing
+- Write a plan good enough to pass review in one or two rounds. Three review rounds are the cap: after the
+  third revise, the intent stops for the owner
 
 ## Planning directive
 

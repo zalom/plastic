@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 1196" width="834" height="1196" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 1250" width="834" height="1250" role="img" xml:space="preserve">
 <title>The events of one call of plastic node claim, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -181,42 +181,47 @@
 <text x="44" y="867" class="badge-t" text-anchor="middle">7</text>
 <text x="64" y="866" class="tag tag-code" text-anchor="start">Code Workflow</text>
 <text x="64" y="886" class="t" text-anchor="start">Claim the node.</text>
-<path d="M 424 856 L 444 856 L 444 875 L 480 875" class="wire-refusal"/>
+<path d="M 424 856 L 450 856 L 450 875 L 480 875" class="wire-refusal"/>
 <path d="M 472 870 L 480 875 L 472 880 Z" class="head"/>
 <rect x="480" y="844" width="330" height="62" rx="6" class="stop-refusal"/>
 <text x="492" y="862" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
 <text x="492" y="880" class="t" text-anchor="start">The node ran three times and the owner</text>
-<text x="492" y="896" class="t" text-anchor="start">decides, or another session holds it.</text>
-<path d="M 424 869 L 438 869 L 438 937 L 480 937" class="wire-failure"/>
+<text x="492" y="896" class="t" text-anchor="start">decides.</text>
+<path d="M 424 865 L 444 865 L 444 937 L 480 937" class="wire-refusal"/>
 <path d="M 472 932 L 480 937 L 472 942 Z" class="head"/>
-<rect x="480" y="914" width="330" height="46" rx="6" class="stop-failure"/>
-<text x="492" y="932" class="tag tag-failure" text-anchor="start">STOPS, EXIT 1</text>
-<text x="492" y="950" class="t" text-anchor="start">The node is not in the intent.</text>
-<path d="M 424 882 L 432 882 L 432 999 L 480 999" class="wire-refusal"/>
-<path d="M 472 994 L 480 999 L 472 1004 Z" class="head"/>
-<rect x="480" y="968" width="330" height="62" rx="6" class="stop-refusal"/>
-<text x="492" y="986" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
-<text x="492" y="1004" class="t" text-anchor="start">The node is not open, or needs a node that is</text>
-<text x="492" y="1020" class="t" text-anchor="start">not done.</text>
-<path d="M 64 895 L 64 1056" class="wire"/>
-<path d="M 59 1048 L 64 1056 L 69 1048 Z" class="head"/>
-<rect x="24" y="1056" width="400" height="51" rx="6" class="lane-code"/>
-<circle cx="44" cy="1075" r="8" class="badge"/>
-<text x="44" y="1079" class="badge-t" text-anchor="middle">8</text>
-<text x="64" y="1078" class="tag tag-code" text-anchor="start">Code Workflow</text>
-<text x="64" y="1098" class="t" text-anchor="start">Print the brief.</text>
-<path d="M 424 1087 L 480 1087" class="wire-end"/>
-<path d="M 472 1082 L 480 1087 L 472 1092 Z" class="head"/>
-<rect x="480" y="1056" width="330" height="62" rx="6" class="stop-end"/>
-<text x="492" y="1074" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="492" y="1092" class="t" text-anchor="start">Node &lt;id&gt; is claimed.</text>
-<text x="492" y="1108" class="t" text-anchor="start">next: plastic node done &lt;intent id&gt; &lt;id&gt; TEXT</text>
-<rect x="24" y="1148" width="14" height="14" rx="3" class="lane-code"/>
-<text x="44" y="1160" class="k" text-anchor="start">Code Workflow</text>
-<rect x="140" y="1148" width="14" height="14" rx="3" class="stop-failure"/>
-<text x="160" y="1160" class="k" text-anchor="start">Stops with a failure</text>
-<rect x="276" y="1148" width="14" height="14" rx="3" class="stop-refusal"/>
-<text x="296" y="1160" class="k" text-anchor="start">Stops for the owner</text>
-<rect x="414" y="1148" width="14" height="14" rx="3" class="stop-end"/>
-<text x="434" y="1160" class="k" text-anchor="start">Ends</text>
+<rect x="480" y="914" width="330" height="46" rx="6" class="stop-refusal"/>
+<text x="492" y="932" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
+<text x="492" y="950" class="t" text-anchor="start">Another session holds the claim of the node.</text>
+<path d="M 424 874 L 438 874 L 438 991 L 480 991" class="wire-failure"/>
+<path d="M 472 986 L 480 991 L 472 996 Z" class="head"/>
+<rect x="480" y="968" width="330" height="46" rx="6" class="stop-failure"/>
+<text x="492" y="986" class="tag tag-failure" text-anchor="start">STOPS, EXIT 1</text>
+<text x="492" y="1004" class="t" text-anchor="start">The node is not in the intent.</text>
+<path d="M 424 883 L 432 883 L 432 1053 L 480 1053" class="wire-refusal"/>
+<path d="M 472 1048 L 480 1053 L 472 1058 Z" class="head"/>
+<rect x="480" y="1022" width="330" height="62" rx="6" class="stop-refusal"/>
+<text x="492" y="1040" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
+<text x="492" y="1058" class="t" text-anchor="start">The node is not open, or needs a node that is</text>
+<text x="492" y="1074" class="t" text-anchor="start">not done.</text>
+<path d="M 64 895 L 64 1110" class="wire"/>
+<path d="M 59 1102 L 64 1110 L 69 1102 Z" class="head"/>
+<rect x="24" y="1110" width="400" height="51" rx="6" class="lane-code"/>
+<circle cx="44" cy="1129" r="8" class="badge"/>
+<text x="44" y="1133" class="badge-t" text-anchor="middle">8</text>
+<text x="64" y="1132" class="tag tag-code" text-anchor="start">Code Workflow</text>
+<text x="64" y="1152" class="t" text-anchor="start">Print the brief.</text>
+<path d="M 424 1141 L 480 1141" class="wire-end"/>
+<path d="M 472 1136 L 480 1141 L 472 1146 Z" class="head"/>
+<rect x="480" y="1110" width="330" height="62" rx="6" class="stop-end"/>
+<text x="492" y="1128" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="492" y="1146" class="t" text-anchor="start">Node &lt;id&gt; is claimed.</text>
+<text x="492" y="1162" class="t" text-anchor="start">next: plastic node done &lt;intent id&gt; &lt;id&gt; TEXT</text>
+<rect x="24" y="1202" width="14" height="14" rx="3" class="lane-code"/>
+<text x="44" y="1214" class="k" text-anchor="start">Code Workflow</text>
+<rect x="140" y="1202" width="14" height="14" rx="3" class="stop-failure"/>
+<text x="160" y="1214" class="k" text-anchor="start">Stops with a failure</text>
+<rect x="276" y="1202" width="14" height="14" rx="3" class="stop-refusal"/>
+<text x="296" y="1214" class="k" text-anchor="start">Stops for the owner</text>
+<rect x="414" y="1202" width="14" height="14" rx="3" class="stop-end"/>
+<text x="434" y="1214" class="k" text-anchor="start">Ends</text>
 </svg>

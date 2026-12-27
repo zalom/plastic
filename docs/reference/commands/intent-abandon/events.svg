@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 935" width="834" height="935" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 1155" width="834" height="1155" role="img" xml:space="preserve">
 <title>The events of one call of plastic intent abandon, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -161,28 +161,48 @@
 <circle cx="44" cy="737" r="8" class="badge"/>
 <text x="44" y="741" class="badge-t" text-anchor="middle">7</text>
 <text x="64" y="740" class="tag tag-code" text-anchor="start">Code Workflow</text>
-<text x="64" y="760" class="t" text-anchor="start">Abandon the intent.</text>
+<text x="64" y="760" class="t" text-anchor="start">Name the code worktree of a started intent.</text>
 <path d="M 64 769 L 64 795" class="wire"/>
 <path d="M 59 787 L 64 795 L 69 787 Z" class="head"/>
-<rect x="24" y="795" width="400" height="51" rx="6" class="lane-agent"/>
+<rect x="24" y="795" width="400" height="51" rx="6" class="lane-code"/>
 <circle cx="44" cy="814" r="8" class="badge"/>
 <text x="44" y="818" class="badge-t" text-anchor="middle">8</text>
-<text x="64" y="817" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="64" y="837" class="t" text-anchor="start">Stop what intent &lt;intent id&gt; started.</text>
-<path d="M 424 826 L 480 826" class="wire-end"/>
-<path d="M 472 821 L 480 826 L 472 831 Z" class="head"/>
-<rect x="480" y="795" width="330" height="62" rx="6" class="stop-end"/>
-<text x="492" y="813" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="492" y="831" class="t" text-anchor="start">The agent stops the processes and agents the</text>
-<text x="492" y="847" class="t" text-anchor="start">intent started.</text>
-<rect x="24" y="887" width="14" height="14" rx="3" class="lane-code"/>
-<text x="44" y="899" class="k" text-anchor="start">Code Workflow</text>
-<rect x="140" y="887" width="14" height="14" rx="3" class="lane-agent"/>
-<text x="160" y="899" class="k" text-anchor="start">Agent Workflow</text>
-<rect x="259" y="887" width="14" height="14" rx="3" class="stop-failure"/>
-<text x="279" y="899" class="k" text-anchor="start">Stops with a failure</text>
-<rect x="395" y="887" width="14" height="14" rx="3" class="stop-refusal"/>
-<text x="415" y="899" class="k" text-anchor="start">Stops for the owner</text>
-<rect x="533" y="887" width="14" height="14" rx="3" class="stop-end"/>
-<text x="553" y="899" class="k" text-anchor="start">Ends</text>
+<text x="64" y="817" class="tag tag-code" text-anchor="start">Code Workflow</text>
+<text x="64" y="837" class="t" text-anchor="start">Abandon the intent.</text>
+<path d="M 64 846 L 64 872" class="wire"/>
+<path d="M 59 864 L 64 872 L 69 864 Z" class="head"/>
+<rect x="24" y="872" width="400" height="51" rx="6" class="lane-agent"/>
+<circle cx="44" cy="891" r="8" class="badge"/>
+<text x="44" y="895" class="badge-t" text-anchor="middle">9</text>
+<text x="64" y="894" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="64" y="914" class="t" text-anchor="start">Stop what intent &lt;intent id&gt; started.</text>
+<path d="M 64 923 L 64 949" class="wire"/>
+<path d="M 59 941 L 64 949 L 69 941 Z" class="head"/>
+<rect x="24" y="949" width="400" height="51" rx="6" class="lane-agent"/>
+<circle cx="44" cy="968" r="8" class="badge"/>
+<text x="44" y="972" class="badge-t" text-anchor="middle">10</text>
+<text x="64" y="971" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="64" y="991" class="t" text-anchor="start">Remove the worktree the intent left.</text>
+<path d="M 64 1000 L 64 1026" class="wire"/>
+<path d="M 59 1018 L 64 1026 L 69 1018 Z" class="head"/>
+<rect x="24" y="1026" width="400" height="51" rx="6" class="lane-agent"/>
+<circle cx="44" cy="1045" r="8" class="badge"/>
+<text x="44" y="1049" class="badge-t" text-anchor="middle">11</text>
+<text x="64" y="1048" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="64" y="1068" class="t" text-anchor="start">Delete the merged branch the intent left.</text>
+<path d="M 424 1049 L 480 1049" class="wire-end"/>
+<path d="M 472 1044 L 480 1049 L 472 1054 Z" class="head"/>
+<rect x="480" y="1026" width="330" height="46" rx="6" class="stop-end"/>
+<text x="492" y="1044" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="492" y="1062" class="t" text-anchor="start">The agent winds down what the intent started.</text>
+<rect x="24" y="1107" width="14" height="14" rx="3" class="lane-code"/>
+<text x="44" y="1119" class="k" text-anchor="start">Code Workflow</text>
+<rect x="140" y="1107" width="14" height="14" rx="3" class="lane-agent"/>
+<text x="160" y="1119" class="k" text-anchor="start">Agent Workflow</text>
+<rect x="259" y="1107" width="14" height="14" rx="3" class="stop-failure"/>
+<text x="279" y="1119" class="k" text-anchor="start">Stops with a failure</text>
+<rect x="395" y="1107" width="14" height="14" rx="3" class="stop-refusal"/>
+<text x="415" y="1119" class="k" text-anchor="start">Stops for the owner</text>
+<rect x="533" y="1107" width="14" height="14" rx="3" class="stop-end"/>
+<text x="553" y="1119" class="k" text-anchor="start">Ends</text>
 </svg>

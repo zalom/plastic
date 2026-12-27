@@ -72,7 +72,7 @@ class IntentArchiveTest < Plastic::TestCase
 
     result = call(target.intent_id)
 
-    assert_call result, code: 3, err: "plastic: refused, intent 2 links to 1\nThis step belongs to the owner. Stop and ask; do not retry with a flag.\n"
+    assert_call result, code: 3, err: "plastic: refused, intent 2 links to 1\nThis step belongs to the agent. Do what the refusal asks, or run the next: line; do not retry with a flag.\n"
     assert folder.exist?("#{target.dir}/#{target.file}")
   end
 

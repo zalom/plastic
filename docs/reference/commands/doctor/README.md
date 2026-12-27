@@ -6,6 +6,10 @@ Check the installation, the databases, the hooks of this harness and the folder 
 plastic doctor [--harness NAME]
 ```
 
+With `--project SLUG`, the doctor checks the store of that project only: its databases, its AGENTS.md and CLAUDE.md, its backups, its search index and its folder layout.
+
+Without `--project`, it checks the global store and every registered project's store.
+
 | Argument or option | What it gives | Default |
 | --- | --- | --- |
 | `--harness NAME` | the harness to check, such as claude-code; the one the call runs in when left out |  |

@@ -38,7 +38,7 @@
       ]
     },
     "varar/status.md": {
-      "sourceHash": "fnv1a:89fc5c74",
+      "sourceHash": "fnv1a:da90822a",
       "examples": [
         {
           "name": "Each row gives the setup, the call, the exit code, the result and the next line:",

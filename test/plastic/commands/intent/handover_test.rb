@@ -2,7 +2,7 @@
 
 require_relative "../../../test_helper"
 
-# An intent whose two review rounds are used, with a second intent to take over its last gap.
+# An intent whose three review rounds are used, with a second intent to take over its last gap.
 module HandoverFixture
   REASON = "Intent 2 carries the last gap"
   LINE = "Handed over to 2 by the owner: #{REASON}"
@@ -12,15 +12,10 @@ module HandoverFixture
 
   def handover(*args) = cli("intent", "handover", "1", *args)
 
-  def used_up
-    cli("intent", "verdict", "1", "revise", "one")
-    cli("intent", "verdict", "1", "revise", "two")
-  end
-
   def follow_up = open_intent("Follow up")
 
   def handed_over
-    used_up
+    rounds_used
     follow_up
     handover("2", REASON, "--owner")
   end
@@ -37,7 +32,7 @@ class IntentHandoverTest < Plastic::TestCase
   end
 
   def test_the_owner_handover_writes_one_line_naming_the_follow_up_and_offers_the_end
-    used_up
+    rounds_used
     follow_up
     result = handover("2", REASON, "--owner")
 
@@ -52,7 +47,7 @@ class IntentHandoverTest < Plastic::TestCase
   end
 
   def test_a_handover_of_a_parked_intent_offers_its_start
-    used_up
+    rounds_used
     follow_up
     cli("intent", "park", "1", "Waits for the follow-up")
     result = handover("2", REASON, "--owner")
@@ -62,7 +57,7 @@ class IntentHandoverTest < Plastic::TestCase
   end
 
   def test_a_handover_without_owner_exits_2_with_no_line
-    used_up
+    rounds_used
     follow_up
     result = handover("2", REASON)
 
@@ -71,7 +66,7 @@ class IntentHandoverTest < Plastic::TestCase
   end
 
   def test_a_handover_without_a_reason_exits_2_with_no_line
-    used_up
+    rounds_used
     follow_up
 
     assert_equal [2, []], [handover("2", "--owner").code, handed_over_lines]
@@ -86,7 +81,7 @@ class IntentHandoverTest < Plastic::TestCase
   end
 
   def test_a_handover_to_a_missing_follow_up_exits_1_with_no_line
-    used_up
+    rounds_used
     result = handover("9", REASON, "--owner")
 
     assert_call result, code: 1, out: "", err: ["no intent 9 in this store to take over the last gap of intent 1"]
@@ -94,7 +89,7 @@ class IntentHandoverTest < Plastic::TestCase
   end
 
   def test_a_handover_to_the_intent_itself_exits_3_with_no_line
-    used_up
+    rounds_used
     result = handover("1", REASON, "--owner")
 
     assert_call result, code: 3, out: "", err: ["intent 1 cannot take over its own last gap; name another intent"]
@@ -102,7 +97,7 @@ class IntentHandoverTest < Plastic::TestCase
   end
 
   def test_a_handover_to_an_abandoned_follow_up_exits_3_with_no_line
-    used_up
+    rounds_used
     follow_up
     write("store/2--follow-up/outcome.md", DROPPED)
     cli("store", "sync", "up")
@@ -115,6 +110,7 @@ class IntentHandoverTest < Plastic::TestCase
 
   def test_a_handover_with_a_round_left_exits_3_with_no_line
     cli("intent", "verdict", "1", "revise", "one")
+    cli("intent", "verdict", "1", "revise", "two")
     follow_up
     result = handover("2", REASON, "--owner")
 
@@ -207,10 +203,10 @@ class IntentEndAfterHandoverTest < Plastic::TestCase
   end
 
   def test_without_a_handover_the_end_of_a_used_round_is_refused
-    used_up
+    rounds_used
     result = cli("intent", "end", "1")
 
-    assert_call result, code: 3, out: "", err: ["plastic intent handover 1 FOLLOW_UP REASON --owner"]
+    assert_call result, code: 3, out: "", err: ["plastic intent handover 1 FOLLOW_UP REASON --owner", "plastic intent end 1 REASON --owner"]
     assert_equal "in_progress", retrieval.intent("1").status
   end
 
@@ -223,10 +219,10 @@ class IntentEndAfterHandoverTest < Plastic::TestCase
     assert_equal ["in_progress", 0], [retrieval.intent("1").status, work_rows("completions").size]
   end
 
-  def test_after_a_later_grant_and_a_third_revise_the_old_handover_no_longer_counts
+  def test_after_a_later_grant_and_a_fourth_revise_the_old_handover_no_longer_counts
     handed_over
     cli("intent", "grant", "1", "One more look", "--owner")
-    cli("intent", "verdict", "1", "revise", "three")
+    cli("intent", "verdict", "1", "revise", "four")
     result = cli("intent", "end", "1")
 
     assert_equal [3, "in_progress"], [result.code, retrieval.intent("1").status]

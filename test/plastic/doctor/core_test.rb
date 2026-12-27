@@ -82,6 +82,13 @@ class DoctorCoreTest < Plastic::TestCase
     assert_nil check("global store:").repair
   end
 
+  def test_a_named_store_gets_the_store_checks_of_that_store_only
+    second_project("beta")
+    named = Plastic::Doctor::Core.new(scoped_harness(slug: SLUG).scope, running: RUNNING, loader: -> { "2.0.0" }, now: FixedClock::AT, store:).checks
+
+    assert_equal ["store #{SLUG}:", "AGENTS.md #{SLUG}:", "backups #{SLUG}:"], named.map(&:label).grep(/\A(?:store|AGENTS\.md|backups) /)
+  end
+
   def test_a_missing_plastic_md_names_the_reinstall
     File.delete(File.join(@plastic_home, "PLASTIC.md"))
 

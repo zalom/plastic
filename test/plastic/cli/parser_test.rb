@@ -69,4 +69,30 @@ class ParserTest < Plastic::TestCase
   def test_an_unknown_switch_is_a_parse_error
     assert_raises(OptionParser::InvalidOption) { parser.parse(%w[7 --nope]) }
   end
+
+  def test_a_declared_switch_given_two_values_is_a_usage_error
+    error = assert_raises(Plastic::Usage) { parser.parse(%w[7 --dir /a --dir /b]) }
+
+    assert_equal '--dir takes one value, and this call gives two: "/a" and "/b"; give it once, or run the command once for each value', error.message
+  end
+
+  def test_project_given_two_values_is_a_usage_error
+    error = assert_raises(Plastic::Usage) { parser.parse(%w[7 --project one --project two]) }
+
+    assert_match(/\A--project takes one value, and this call gives two: "one" and "two"/, error.message)
+  end
+
+  def test_project_given_the_same_value_twice_keeps_it
+    assert_equal "one", parser.parse(%w[7 --project one --project one])[:project]
+  end
+
+  def test_json_given_twice_is_set
+    assert parser.parse(%w[7 --json --json])[:json]
+  end
+
+  def test_a_repeatable_switch_keeps_every_value_in_the_order_given
+    inputs = [Command::Option.new(:inputs, "--input PATH", "a file", [], true, false)]
+
+    assert_equal %w[b a b], parser(options: inputs).parse(%w[7 --input b --input a --input b])[:inputs]
+  end
 end

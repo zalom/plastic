@@ -39,6 +39,9 @@ module Plastic
             @folder = folder
           end
 
+          # The report `path` names in the folder of `intent`; an absolute path inside that folder becomes the path inside it.
+          def file(intent, path) = ReportFile.inside(intent, path, @folder)
+
           # Why `path` of `intent` cannot be recorded, or nil: the same questions the sync asks of `selection` before it
           # reads a file into documents, and the resolved file stays inside the reports folder of the intent.
           def problem(report, selection) = report.problem(selection, @folder)

@@ -47,4 +47,11 @@ class DoctorClaudeCodeTest < Plastic::TestCase
 
     assert_equal "add the line @AGENTS.md to #{claude_md}", check("CLAUDE.md #{SLUG}:").repair
   end
+
+  def test_a_named_store_gets_the_claude_md_row_of_its_project_only
+    second_project("beta")
+    named = Plastic::Doctor::ClaudeCode.new(scoped_harness(slug: SLUG).scope, running: RUNNING).checks
+
+    assert_equal ["CLAUDE.md #{SLUG}:"], named.map(&:label).grep(/\ACLAUDE\.md /)
+  end
 end

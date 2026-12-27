@@ -105,11 +105,10 @@
 <text x="302" y="255" class="t" text-anchor="start">Replaces the databases of one</text>
 <text x="302" y="272" class="t" text-anchor="start">store with those of a done</text>
 <text x="302" y="289" class="t" text-anchor="start">backup, after a safety backup.</text>
-<rect x="588" y="215" width="222" height="83" rx="6" class="stop-refusal"/>
+<rect x="588" y="215" width="222" height="66" rx="6" class="stop-refusal"/>
 <text x="600" y="235" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 3</text>
-<text x="600" y="255" class="t" text-anchor="start">The step belongs to the</text>
-<text x="600" y="272" class="t" text-anchor="start">owner. The events below</text>
-<text x="600" y="289" class="t" text-anchor="start">show each check.</text>
+<text x="600" y="255" class="t" text-anchor="start">A rule says no. The events</text>
+<text x="600" y="272" class="t" text-anchor="start">below show each check.</text>
 <path d="M 544 256 L 588 256" class="wire-refusal"/>
 <path d="M 580 251 L 588 256 L 580 261 Z" class="head"/>
 <path d="M 417 298 L 417 324" class="wire"/>

@@ -15,6 +15,20 @@ class CodeWorkflowGateTest < Plastic::TestCase
     assert_equal ["ada is held", "code_hold, gate"], [error.message, error.source]
   end
 
+  def test_a_refusal_gate_with_the_owner_mark_ends_the_call_as_the_owners_step
+    held = Plastic::CodeWorkflow::Gate.new(reason: "%{name} is held", stops: :refusal, pass: ->(_c) { false }, offers: nil, because: nil, owner: true)
+
+    error = assert_raises(Plastic::Refused) { held.call(context, Flows::Hold) }
+
+    assert_predicate error, :owner?
+  end
+
+  def test_a_refusal_gate_without_the_owner_mark_ends_the_call_as_the_agents_step
+    error = assert_raises(Plastic::Refused) { gate(:refusal, false).call(context, Flows::Hold) }
+
+    refute_predicate error, :owner?
+  end
+
   def test_a_failure_gate_ends_the_call_as_a_failed_gate
     error = assert_raises(Plastic::Failed) { gate(:failure, false).call(context, Flows::Hold) }
 

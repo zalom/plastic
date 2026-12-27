@@ -31,9 +31,21 @@ module Plastic
             edited.map(&:path).to_h { |path| [path, unreadable[path]] }
           end
 
+          # The prints a call writes: a file under resources/ that changed since its last print is left as written when
+          # sync.keep_resources_edits is on, and the rows keep their copy until a read takes the file in.
+          def printable
+            printed = @retrieval.stored.printed
+            @prints.reject { |print| kept?(print.path) && edited?(print, printed) }
+          end
+
           private
 
-          def hand_edited?(print, printed)
+          # A changed file the call checks: with sync.keep_resources_edits on, no file under resources/.
+          def hand_edited?(print, printed) = !kept?(print.path) && edited?(print, printed)
+
+          def kept?(path) = @folder.sync.keeps_edit?(path)
+
+          def edited?(print, printed)
             path = print.path
             Entry.for(@folder, path, printed[path], print).hand_edited?
           end

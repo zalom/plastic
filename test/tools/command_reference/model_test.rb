@@ -24,7 +24,7 @@ class CommandReferenceModelTest < Minitest::Test
 
     assert_equal "lib/plastic/commands/update.rb", own.file
     assert_includes own.code.join("\n"), "raise Usage"
-    assert_nil page("intent end").own_call
+    assert_nil page("intent abandon").own_call
   end
 
   def test_a_command_from_an_included_module_shows_the_module_call

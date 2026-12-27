@@ -8,7 +8,7 @@ require_relative "../../../../lib/plastic/commands/edge/add"
 class GraphReadyCaseTest < Plastic::TestCase
   def test_the_node_whose_needs_are_met_is_ready_and_offers_the_claim
     alpha_specified(TWO_CRITERIA)
-    ran("intent approve 1", "node add 1 Build --criterion tests-pass", "node add 1 Test --criterion suite-green", "edge add 1 n2 n1")
+    ran("intent start 1", "intent approve 1", "node add 1 Build --criterion tests-pass", "node add 1 Test --criterion suite-green", "edge add 1 n2 n1")
 
     assert_case line("graph ready 1"), code: 0, out: ["ready: n2 Test", "next: plastic node claim 1 n2 --agent NAME"]
   end

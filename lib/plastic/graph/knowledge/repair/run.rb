@@ -15,8 +15,9 @@ module Plastic
         # and the texts back and raises. A file that holds the bytes of its target is deleted with its rows instead of
         # moved. Only then are the old files removed with their rows, a sync up reads the result, the search rows of the
         # intents that changed are built again, and the work.log of each amended intent is printed again. A repair with
-        # nothing to change writes nothing. The options of the plan are those of Plan: the `zone` of the revision times, and
-        # the scope, `dirs`, every folder when nil, never one of `held`.
+        # nothing to change writes nothing and names only the files whose links it does not read and the files a closed
+        # intent lacks. The options of the plan are those of Plan: the `zone` of the revision times, and the scope, `dirs`,
+        # every folder when nil, never one of `held`.
         class Run
           def initialize(folder, graphs, reports: Reports.none, rename: File.method(:rename), **plan)
             @folder = folder
@@ -26,9 +27,16 @@ module Plastic
             @plan = plan
           end
 
+          # The moves split in two: the merges, whose bytes are already at their target on disk or come there by an earlier
+          # move of `moves`, and the moves that bring their file to its target.
+          def self.merges(moves, folder)
+            arrived = Set.new
+            moves.partition { |move| move.onto_same_bytes?(folder) || !arrived.add?(move.to) }
+          end
+
           def call
             plan = repair_plan
-            return plan.missing.lines if plan.empty?
+            return [*plan.unread, *plan.missing.lines] if plan.empty?
 
             change(plan)
             remove(plan)
@@ -39,9 +47,9 @@ module Plastic
 
           private
 
-          # Moves the files, merges those already at their target, rewrites the links and writes the amended lines.
+          # Moves the files, merges those whose bytes are at their target, rewrites the links and writes the amended lines.
           def change(plan)
-            merges, moves = plan.moves.partition { |move| move.onto_same_bytes?(@folder) }
+            merges, moves = Run.merges(plan.moves, @folder)
             apply(moves, merges, plan.rewrites, plan.amendments)
           end
 

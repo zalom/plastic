@@ -3,6 +3,7 @@
 require "digest"
 require "fileutils"
 require_relative "../backup/folders"
+require_relative "../evidence/text"
 require_relative "front_matter"
 require_relative "intent"
 require_relative "store_path"
@@ -34,6 +35,13 @@ module Plastic
         def exist?(rel) = File.file?(path(rel))
 
         def read(rel) = File.binread(path(rel))
+
+        # The file `rel` as UTF-8 text, or nil when its bytes are not text by the rule of the sync: valid UTF-8 with no NUL
+        # byte.
+        def text(rel)
+          bytes = read(rel)
+          bytes.force_encoding(Encoding::UTF_8) unless Retrieval::Evidence::Text.classify(rel, bytes) == :attachment
+        end
 
         # The path of the file with every link resolved.
         def real(rel) = File.realpath(path(rel))

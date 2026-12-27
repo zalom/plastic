@@ -48,15 +48,18 @@ module Plastic
 
       def home_graphs(home) = Plastic::Graph.open(home:, store: "global")
 
-      def twin_run(*argv)
+      def twin_run(*argv, &) = twin_run_in(->(_home) { argv }, &)
+
+      # As twin_run, with the words `argv_of` gives for each home, for a call that names a path inside its home.
+      def twin_run_in(argv_of)
         first, second = twin_homes
         Plastic::Graph.create(home: first, store: "global")
         yield first
         FileUtils.mkdir_p(File.dirname(second))
         FileUtils.cp_r(first, File.dirname(second))
         before = snapshot(first)
-        previewed = call_in(first, *argv, "--dry-run")
-        Twins.new(previewed:, applied: call_in(second, *argv), before:, after: snapshot(first), first:, second:)
+        previewed = call_in(first, *argv_of.call(first), "--dry-run")
+        Twins.new(previewed:, applied: call_in(second, *argv_of.call(second)), before:, after: snapshot(first), first:, second:)
       end
 
       def twin_homes
@@ -100,10 +103,14 @@ module Plastic
 
       def seed_intents(home, *titles) = titles.each { |title| call_in(home, "intent", "new", title) }
 
+      # Starts intent 1 of the home, the step before its nodes and reports, in a session of its own.
+      def start_in(home) = plastic("intent", "start", "1", env: { "PLASTIC_HOME" => home, "PLASTIC_SESSION" => "seed" }, table: Plastic::CLI::TABLE)
+
       def seed_nodes(home, *titles)
         folder = Dir.glob(File.join(home, "stores", "global", "store", "1--*")).first
         File.write(File.join(folder, "spec.md"), "# Spec\n\n## Done criteria\n- [ ] [done] it is done\n")
         call_in(home, "store", "sync", "up")
+        start_in(home)
         titles.each { |title| call_in(home, "node", "add", "1", title, "--criterion", "done") }
       end
 

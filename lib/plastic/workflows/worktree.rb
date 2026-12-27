@@ -8,9 +8,9 @@ module Plastic
       # :code when the project of the slug names a repository, else :general.
       def self.work(scope, slug = scope.slug) = scope.projects.fetch(slug, nil).to_s.empty? ? :general : :code
 
-      # Nil when the store's project names no repository, such as the global store.
-      def self.of(scope, intent)
-        repo = scope&.projects&.fetch(scope.slug, nil).to_s
+      # Nil when the store's project names no repository, such as the global store. The slug names another store than the call's own.
+      def self.of(scope, intent, slug = scope&.slug)
+        repo = scope&.projects&.fetch(slug, nil).to_s
         return nil if repo.empty?
 
         name = "#{intent.intent_id}--#{intent.slug}"

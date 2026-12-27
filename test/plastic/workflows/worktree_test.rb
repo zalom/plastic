@@ -27,3 +27,16 @@ class WorkflowWorktreeTest < Plastic::TestCase
     assert_nil Plastic::Workflows::Worktree.of(nil, Intent.new("1", "a"))
   end
 end
+
+# A worktree of an intent in a store other than the call's own.
+class WorkflowWorktreeOtherStoreTest < Plastic::TestCase
+  Intent = Struct.new(:intent_id, :slug)
+  Scope = Struct.new(:slug, :projects)
+
+  def test_a_named_store_gives_the_worktree_in_the_repository_of_that_store
+    scope = Scope.new("global", { "blog" => "/r/blog" })
+    found = Plastic::Workflows::Worktree.of(scope, Intent.new("2", "post"), "blog")
+
+    assert_equal ["/r/blog", "/r/blog/.claude/worktrees/2--post", "plastic/2--post"], [found.repo, found.path, found.branch]
+  end
+end

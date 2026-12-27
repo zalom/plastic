@@ -27,15 +27,24 @@ class WorkVerdictWriterTest < Plastic::TestCase
     assert_equal 2, verdict("accept").round
   end
 
-  def test_a_third_verdict_writes_nothing_and_answers_nil
+  def test_the_third_verdict_is_round_3
+    verdict("revise")
+    verdict("revise")
+
+    assert_equal 3, verdict("accept").round
+  end
+
+  def test_a_fourth_verdict_writes_nothing_and_answers_nil
+    verdict("revise")
     verdict("revise")
     verdict("revise")
 
     assert_nil verdict("accept")
-    assert_equal 2, retrieval.structure.verdicts("1").size
+    assert_equal 3, retrieval.structure.verdicts("1").size
   end
 
-  def test_rounds_are_left_until_two_verdicts_exist
+  def test_rounds_are_left_until_three_verdicts_exist
+    verdict("revise")
     verdict("revise")
 
     assert writer.rounds_left?("1")

@@ -116,13 +116,13 @@ module Plastic
         gate "%{failure}", stops: :failure,
           words: SyncWords::PLAN_FAILURES.fetch(direction),
           pass: SyncSteps.check(:runs?)
-        gate SyncRefusals::REFUSED_BEFORE.fetch(direction), stops: :refusal, pass: SyncSteps.check(:writes?)
+        gate SyncRefusals::REFUSED_BEFORE.fetch(direction), stops: :refusal, owner: true, pass: SyncSteps.check(:writes?)
       end
 
       def apply_steps(direction)
         step("apply the changes", done: SyncSteps.applied(direction), changes: CHANGES.fetch(direction)) { |context| SyncSteps.apply(context, direction) }
         read("say what changed") { |context| SyncSteps.say(context) }
-        gate SyncRefusals::REFUSED_AFTER.fetch(direction), stops: :refusal, pass: SyncSteps.check(:settled?)
+        gate SyncRefusals::REFUSED_AFTER.fetch(direction), stops: :refusal, owner: true, pass: SyncSteps.check(:settled?)
       end
     end
   end

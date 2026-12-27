@@ -9,7 +9,7 @@ plastic intent report ID PATH
 | Argument or option | What it gives | Default |
 | --- | --- | --- |
 | `ID` | the intent | |
-| `PATH` | the report, a path inside the intent folder under resources/output/reports/ | |
+| `PATH` | the report under resources/output/reports/, as a path inside the intent folder or as its absolute path | |
 
 ## The events of one call, step by step
 

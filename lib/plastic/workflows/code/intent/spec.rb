@@ -2,6 +2,7 @@
 
 require_relative "../../../code_workflow"
 require_relative "../../../graph/knowledge/spec"
+require_relative "../../../graph/work/next_offer"
 require_relative "../../lines"
 
 module Plastic
@@ -9,7 +10,7 @@ module Plastic
     module Code
       module Intent
         # Prints the grilling method, how done criteria are written, and the open
-        # questions and decisions of spec.md; refuses an unknown id. A settled spec
+        # questions and decisions of spec.md; refuses an unknown id. A future intent offers its start. A settled spec
         # with its go-ahead offers the brief; without one it offers nothing, because
         # the owner gives the go-ahead in guided work and the agents record it in auto.
         class Spec < CodeWorkflow
@@ -38,6 +39,8 @@ module Plastic
             context.decisions.each { |decision| context.print("open: #{decision}") }
           end
 
+          outcome :future, if: ->(context) { context.intent.status == "future" }, offers: "plastic intent start %{intent_id}",
+            because: Plastic::Graph::Work::NextOffer::FUTURE
           outcome :open, if: ->(context) { context.decisions.any? }, offers: "plastic intent rule %{intent_id} TEXT",
             because: "an open decision is still unrecorded"
           outcome :no_criterion, if: ->(context) { context.criteria.empty? }, offers: "plastic intent spec %{intent_id} --from FILE",

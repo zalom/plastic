@@ -48,7 +48,7 @@ module Plastic
         def reverted? = recorded?("Reverted")
 
         # Each bullet joined with the indented lines that wrap it, so a long delivery line reads whole.
-        def verification = OutcomeBullets.new(section).to_a.map { |bullet| bullet.delete("*").strip }
+        def verification = OutcomeBullets.new(section).to_a.map { |bullet| OutcomeForm.unmarked(bullet).strip }
 
         # The values written after `label:` under Verification, in order.
         def values(label) = verification.filter_map { |bullet| bullet[/\A#{Regexp.escape(label)}\s*:\s*(\S.*)\z/i, 1] }

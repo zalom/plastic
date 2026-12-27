@@ -7,7 +7,7 @@ module Plastic
     module Code
       module Edge
         # Writes one guarded edge. An end of the edge that is not a node of the intent fails with exit 1;
-        # a self edge, a duplicate edge, a loop back to its own start, or a removed node is refused with exit 3.
+        # a future intent, a self edge, a duplicate edge, a loop back to its own start, or a removed node is refused with exit 3.
         class Add < CodeWorkflow
           clear_declarations
 
@@ -18,6 +18,7 @@ module Plastic
           end
 
           gate "no intent %{intent_id} in this store", stops: :failure, pass: ->(context) { !context.intent.nil? }
+          started_intent_gate
 
           read("forget a refusal of an earlier call") { |context| context[:added] = nil if context.added == false }
 

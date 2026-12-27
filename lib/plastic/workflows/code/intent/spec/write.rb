@@ -33,6 +33,8 @@ module Plastic
               offers: "plastic next", because: "a closed intent keeps its spec; a new intent amends it",
               pass: ->(context) { context.from.nil? || !CLOSED.include?(context.status) }
 
+            started_intent_gate writes: ->(context) { !context.from.nil? }
+
             read "read the spec file" do |context|
               context[:spec_text], context[:spec_problem] = Write.text_of(context.from) if context.from
             end

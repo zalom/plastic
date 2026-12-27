@@ -87,6 +87,6 @@ class WorkflowStartIntentTest < Plastic::TestCase
     graphs.work.define_singleton_method(:drive_intent) { |**| [:held, "s-9"] }
     error = assert_raises(Plastic::Refused) { start_with(graphs) }
 
-    assert_equal "intent 1 is driven by session s-9", error.message
+    assert_equal ["intent 1 is driven by session s-9", true], [error.message, error.owner?]
   end
 end

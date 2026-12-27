@@ -32,6 +32,9 @@ module Plastic
 
         def changes = Snapshot.differences(@baseline, state).map { |verb, rel| [verb, File.join(@home, rel)] }
 
+        # The path the home is copied under.
+        def path = @copy
+
         def self.copy_file(source, target)
           FileUtils.mkdir_p(File.dirname(target))
           FileUtils.cp(source, target)

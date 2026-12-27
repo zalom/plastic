@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "json"
 require_relative "../../../test_helper"
 require_relative "../../../../lib/plastic/commands/graph/show"
 require_relative "../../../../lib/plastic/commands/node/add"
@@ -63,4 +64,71 @@ class GraphShowTest < Plastic::TestCase
   end
 
   def run_count = store_graphs.databases.fetch(:local).row("SELECT count(*) AS n FROM command_runs").fetch("n")
+end
+
+class GraphShowFindingsTest < Plastic::TestCase
+  include LifecycleHelper
+
+  def setup
+    super
+    specified
+    cli("intent", "approve", "1")
+    cli("intent", "start", "1")
+    cli("node", "add", "1", "Build", "--criterion", KEY, "--input", "docs/a.md")
+    cli("node", "add", "1", "Ship", "--criterion", KEY)
+    cli("edge", "add", "1", "n1", "n2")
+    cli("node", "claim", "1", "n1", "--agent", "tester")
+  end
+
+  def show = cli("graph", "show", "1")
+
+  def json = JSON.parse(cli("graph", "show", "1", "--json").out).fetch("result")
+
+  def node_json(id, title, **fields)
+    { "id" => id, "title" => title, "kind" => "work", "criterion" => KEY, "state" => "open", "claimed_by" => nil,
+      "found_in" => nil, "deadline" => nil, "inputs" => [], "findings" => nil }.merge(fields.transform_keys(&:to_s))
+  end
+
+  def test_a_done_node_prints_its_findings_after_its_input_lines
+    cli("node", "done", "1", "n1", "the build test passed")
+
+    assert_call show, code: 0, err: "", out: %r{^node: n1 done Build\ninput: docs/a\.md\nfindings: the build test passed\nnode: n2 open Ship$}
+  end
+
+  def test_a_node_with_no_findings_prints_no_findings_line
+    result = show
+
+    assert_call result, code: 0, err: "", out: %r{^node: n1 claimed Build, held by delivery\ninput: docs/a\.md\nnode: n2 open Ship$}
+    refute_match(/^findings:/, result.out)
+  end
+
+  def test_a_line_break_in_the_findings_goes_on_indented_by_two_spaces
+    cli("node", "done", "1", "n1", "the build test passed\nnext: the ship test")
+
+    assert_call show, code: 0, err: "", out: /^findings: the build test passed\n  next: the ship test\nnode: n2 open Ship$/
+  end
+
+  def test_json_carries_each_node_with_its_findings
+    cli("node", "done", "1", "n1", "the build test passed")
+
+    assert_equal [node_json("n1", "Build", state: "done", inputs: ["docs/a.md"], findings: "the build test passed"), node_json("n2", "Ship")],
+      json.fetch("nodes")
+  end
+
+  def test_json_names_the_holder_of_a_claimed_node
+    assert_equal "delivery", json.fetch("nodes").first.fetch("claimed_by")
+  end
+
+  def test_json_carries_each_need_as_an_edge_and_keeps_the_runs
+    result = json
+
+    assert_equal [{ "from" => "n1", "to" => "n2" }], result.fetch("edges")
+    assert_equal ["n1"], result.fetch("runs").map { |run| run.fetch("node") }
+  end
+
+  def test_json_carries_the_node_a_node_was_found_in_and_its_deadline
+    cli("node", "add", "1", "Fix", "--criterion", KEY, "--found-in", "n1", "--deadline", "30")
+
+    assert_equal node_json("n3", "Fix", found_in: "n1", deadline: 30), json.fetch("nodes").last
+  end
 end

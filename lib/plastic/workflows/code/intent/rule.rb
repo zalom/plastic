@@ -9,7 +9,7 @@ module Plastic
     module Code
       module Intent
         # Writes one decision, an addition to one, or a rewrite of one; fails on an unknown intent, or when --adds or
-        # --rewrites names no decision of the intent. A rewrite names the additions it removed.
+        # --rewrites names no decision of the intent, and refuses a future intent. A rewrite names the additions it removed.
         class Rule < CodeWorkflow
           clear_declarations
 
@@ -22,6 +22,7 @@ module Plastic
           end
 
           gate "no intent %{intent_id} in this store", stops: :failure, pass: ->(context) { !context.intent.nil? }
+          started_intent_gate
 
           read "find the additions a rewrite removes" do |context|
             rewrites = context.rewrites

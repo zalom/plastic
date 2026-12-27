@@ -130,4 +130,13 @@ class RepairRunTest < Plastic::TestCase
 
     assert_equal [], repair
   end
+
+  def test_a_file_that_is_not_text_moves_with_its_bytes_and_a_later_repair_still_names_it
+    write("#{INTENT}/resources/page.html", PAGE)
+    line = "links not read in #{INTENT}/resources/page.html: #{Plastic::Graph::Knowledge::Repair::Plan::NOT_TEXT}"
+    first = repair
+
+    assert_equal [true, PAGE], [first.include?(line), File.binread(File.join(store_root, INTENT, "resources/tmp/page.html"))]
+    assert_equal ["links not read in #{INTENT}/resources/tmp/page.html: #{Plastic::Graph::Knowledge::Repair::Plan::NOT_TEXT}"], repair
+  end
 end

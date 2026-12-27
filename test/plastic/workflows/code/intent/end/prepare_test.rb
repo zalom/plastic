@@ -7,7 +7,7 @@ class PrepareEndingFixture < Plastic::TestCase
   include LifecycleHelper
 
   def prepare(session: "delivery")
-    run_workflow(Plastic::Workflows::Code::Intent::End::Prepare, harness: scoped_harness(session:, settings: FakeSettings.new(values: @review ? { "review.pull_request" => @review } : {})), graphs: session_graphs(session), intent_id: "1")
+    run_workflow(Plastic::Workflows::Code::Intent::End::Prepare, harness: scoped_harness(session:, settings: FakeSettings.new(values: @review ? { "review.pull_request" => @review } : {})), graphs: session_graphs(session), intent_id: "1", owner: @owner || false, reason: nil)
   end
 
   def review_on = @review = "required"
@@ -83,35 +83,6 @@ class PrepareEndingTest < PrepareEndingFixture
     refute_equal :ready, prepare.first
   end
 
-  def test_a_second_revise_is_a_refusal
-    specified
-    delivered_nodes
-    put_verdict(1, "revise", MIDDLE)
-    put_verdict(2, "revise", LATE)
-
-    assert_raises(Plastic::Refused) { prepare }
-  end
-
-  def test_a_revise_then_a_stale_accept_is_a_refusal
-    specified
-    delivered_nodes
-    put_verdict(1, "revise", EARLY)
-    put_verdict(2, "accept", MIDDLE)
-    set_node_times(LATE)
-
-    assert_raises(Plastic::Refused) { prepare }
-  end
-
-  def test_a_revise_then_a_counting_accept_is_ready
-    specified
-    delivered_nodes
-    set_node_times(EARLY)
-    put_verdict(1, "revise", EARLY)
-    put_verdict(2, "accept", LATE)
-
-    assert_equal :ready, prepare.first
-  end
-
   def test_a_missing_intent_fails_at_the_first_gate
     assert_includes assert_raises(Plastic::Failed) { prepare }.message, "no intent 1 in this store"
   end
@@ -172,7 +143,7 @@ class PrepareEndingRecordsTest < PrepareEndingFixture
     review_on
     accepted_intent(records: MERGE_RECORDS + PULL_REQUEST)
 
-    assert_raises(Plastic::Refused) { prepare }
+    assert_predicate assert_raises(Plastic::Refused) { prepare }, :owner?
   end
 
   def test_with_no_config_no_pull_request_bullets_are_asked_and_no_approval_is_awaited
@@ -212,5 +183,68 @@ class PrepareTemplateFactTest < PrepareEndingFixture
     place(worktree, ".github/pull_request_template.md")
 
     assert_equal "The repository has a pull request template at .github/pull_request_template.md; the description of the pull request follows it. ", template_found
+  end
+end
+
+# The review rounds of the intent, and the owner word once they are used.
+class PrepareEndingRoundsTest < PrepareEndingFixture
+  def test_a_second_revise_leaves_a_round_and_needs_a_verdict
+    specified
+    delivered_nodes
+    put_verdict(1, "revise", MIDDLE)
+    put_verdict(2, "revise", LATE)
+
+    assert_equal :agent_needed, prepare.first
+  end
+
+  def test_a_third_revise_is_a_refusal
+    specified
+    delivered_nodes
+    put_verdict(1, "revise", EARLY)
+    put_verdict(2, "revise", MIDDLE)
+    put_verdict(3, "revise", LATE)
+
+    assert_raises(Plastic::Refused) { prepare }
+  end
+
+  def test_the_owner_word_stands_in_for_the_verdict_once_the_rounds_are_used
+    specified
+    delivered_nodes
+    put_verdict(1, "revise", EARLY)
+    put_verdict(2, "revise", MIDDLE)
+    put_verdict(3, "revise", LATE)
+    @owner = true
+
+    assert_equal :ready, prepare.first
+  end
+
+  def test_the_owner_word_with_a_round_left_is_a_refusal
+    specified
+    delivered_nodes
+    put_verdict(1, "revise", EARLY)
+    @owner = true
+
+    assert_includes assert_raises(Plastic::Refused) { prepare }.message, "the owner's close needs the rounds used"
+  end
+
+  def test_two_revises_then_a_stale_accept_is_a_refusal
+    specified
+    delivered_nodes
+    put_verdict(1, "revise", EARLY)
+    put_verdict(2, "revise", EARLY)
+    put_verdict(3, "accept", MIDDLE)
+    set_node_times(LATE)
+
+    assert_raises(Plastic::Refused) { prepare }
+  end
+
+  def test_a_revise_then_a_counting_accept_is_ready
+    specified
+    delivered_nodes
+    set_node_times(EARLY)
+    put_verdict(1, "revise", EARLY)
+    put_verdict(2, "accept", LATE)
+
+    assert_equal :ready, prepare.first
   end
 end

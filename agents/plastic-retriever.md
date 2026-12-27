@@ -27,6 +27,7 @@ intent id and a node id, with the agent name to claim under. Your claim packet i
 
 ## Rules
 
-- Exit code 3 means Plastic refused the call. Stop, report what was refused, and do not retry
-  with other options.
+- Exit code 3 means Plastic refused the call. When the refusal says the step belongs to the
+  owner, stop and report what was refused. When it belongs to the agent, do what it asks or run
+  its `next:` line. Do not retry with other options.
 - A question you cannot answer from the files goes in your `plastic node fail` reason; guess nothing.

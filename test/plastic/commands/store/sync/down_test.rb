@@ -35,7 +35,7 @@ class SyncDownTest < Plastic::TestCase
 
     assert_call result, code: 3, err: ["plastic: refused, changed on both sides since the last print, nothing written. " \
                                        "--overwrite PATH prints that record's rows over the file, --overwrite prints every record, " \
-                                       "--merge applies the one-sided changes and lists the rest. The records: #{path}"]
+                                       "--merge applies the one-sided changes and lists the rest. The records: #{path}", OWNER_LINE.chomp]
     assert_equal "owner edit after restore", folder.read(path)
   end
 end

@@ -14,7 +14,7 @@ class ClaimNodeTest < Plastic::TestCase
     store_graphs.work.add_node(intent_id: "1", title: "Build", criterion: "it runs", inputs: ["spec.md", "notes.md"])
   end
 
-  def claim(id = "n1", intent_id: "1") = run_workflow(Plastic::Workflows::Code::Node::Claim, harness: scoped_harness(session: "s-1"), intent_id:, id:, agent: "")
+  def claim(id = "n1", intent_id: "1", session: "s-1") = run_workflow(Plastic::Workflows::Code::Node::Claim, harness: scoped_harness(session:), intent_id:, id:, agent: "")
 
   def test_a_claimed_node_prints_its_brief
     outcome, context = claim
@@ -47,7 +47,14 @@ class ClaimNodeTest < Plastic::TestCase
 
     error = assert_raises(Plastic::Refused) { claim }
 
-    assert_equal [Plastic::Refused, "node n1 claimed 3 times; the owner decides"], [error.class, error.message]
+    assert_equal [Plastic::Refused, "node n1 claimed 3 times; the owner decides", true], [error.class, error.message, error.owner?]
+  end
+
+  def test_a_node_held_by_another_session_is_the_agents_step
+    claim
+    error = assert_raises(Plastic::Refused) { claim(session: "s-other") }
+
+    assert_equal [true, false], [error.message.include?("is held by session"), error.owner?]
   end
 
   def test_an_unknown_intent_fails_the_call

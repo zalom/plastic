@@ -23,6 +23,7 @@ module Plastic
 
     REMOVE_AFTER_IMPORT = %w[migrate remove_after_import].freeze
     DAILY_BACKUPS = %w[backup daily].freeze
+    KEEP_RESOURCES_EDITS = %w[sync keep_resources_edits].freeze
 
     def self.config(home, harness: nil, clock: Time) = Config.new(home, harness:, clock:, database: settings_database(home))
 
@@ -39,7 +40,11 @@ module Plastic
         reports: Graph::Knowledge::Reports.new(mandatory: Graph::Knowledge::Reports.named(settings.value("reports.mandatory"))))
     end
 
-    def self.sync(home) = Graph::Knowledge::SyncSettings.new(selection: selection(home), remove_after_import: config(home).flag(REMOVE_AFTER_IMPORT, default: false))
+    def self.sync(home)
+      settings = config(home)
+      Graph::Knowledge::SyncSettings.new(selection: selection_of(settings), remove_after_import: settings.flag(REMOVE_AFTER_IMPORT, default: false),
+        keep_resources_edits: settings.flag(KEEP_RESOURCES_EDITS, default: false))
+    end
 
     # Whether the home keeps 24 hours of backups, with a start-of-day and an end-of-day backup of every store.
     def self.daily_backups?(home) = config(home).flag(DAILY_BACKUPS, default: false)

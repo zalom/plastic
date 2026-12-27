@@ -56,4 +56,19 @@ class KnowledgeReportsTest < Plastic::TestCase
   def test_no_report_is_recorded_when_no_store_is_bound
     refute Plastic::Graph::Knowledge::Reports.new(mandatory: []).listed?("1", REPORT)
   end
+
+  def test_the_folders_of_the_listed_reports_are_the_folders_below_the_reports_folder_that_hold_one
+    reports = Plastic::Graph::Knowledge::Reports.new(mandatory: %w[study/page.html page.html], recorded: -> { [["1", "resources/output/reports/a/b/deep.html"]] })
+    rels = %w[resources/output/reports/study/page.html resources/output/reports/study/build.rb resources/output/reports/page.html
+      resources/output/reports/a/b/deep.html resources/output/reports/other/page.html]
+
+    assert_equal %w[resources/output/reports/study/ resources/output/reports/a/b/], reports.folders("1", rels)
+  end
+
+  def test_a_links_file_is_a_name_that_ends_in_links_md_at_the_root_of_the_reports_folder
+    rels = %w[resources/output/reports/artifacts--published-links.md resources/output/reports/links.md resources/output/reports/study/links.md
+      resources/links.md resources/output/reports/links.html]
+
+    assert_equal [true, true, false, false, false], rels.map { |rel| Plastic::Graph::Knowledge::Reports.links?(rel) }
+  end
 end

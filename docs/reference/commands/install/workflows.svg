@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 680" width="834" height="680" role="img" xml:space="preserve">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 663" width="834" height="663" role="img" xml:space="preserve">
 <title>The workflows of one call of plastic install, in words</title>
 <style>.ground { fill: #e9e5dc; }
 .card { fill: #f4f1ea; stroke: #7c8594; stroke-width: 1; }
@@ -105,33 +105,32 @@
 <text x="302" y="235" class="tag tag-code" text-anchor="start">Code Workflow</text>
 <text x="302" y="255" class="t" text-anchor="start">Copies the core files of Plastic</text>
 <text x="302" y="272" class="t" text-anchor="start">into the home.</text>
-<rect x="588" y="215" width="222" height="100" rx="6" class="stop-refusal"/>
+<rect x="588" y="215" width="222" height="83" rx="6" class="stop-refusal"/>
 <text x="600" y="235" class="tag tag-refusal" text-anchor="start">STOPS, EXIT 1 OR 3</text>
-<text x="600" y="255" class="t" text-anchor="start">A check fails or the step</text>
-<text x="600" y="272" class="t" text-anchor="start">belongs to the owner. The</text>
-<text x="600" y="289" class="t" text-anchor="start">events below show each</text>
-<text x="600" y="306" class="t" text-anchor="start">check.</text>
+<text x="600" y="255" class="t" text-anchor="start">A check fails or a rule</text>
+<text x="600" y="272" class="t" text-anchor="start">says no. The events below</text>
+<text x="600" y="289" class="t" text-anchor="start">show each check.</text>
 <path d="M 544 248 L 588 248" class="wire-refusal"/>
 <path d="M 580 243 L 588 248 L 580 253 Z" class="head"/>
-<path d="M 417 281 L 417 337 L 417 337 L 417 345" class="wire"/>
-<text x="417" y="359" class="k" text-anchor="middle"></text>
-<path d="M 417 369 L 417 383" class="wire"/>
-<path d="M 412 375 L 417 383 L 422 375 Z" class="head"/>
-<rect x="290" y="383" width="254" height="66" rx="6" class="lane-agent"/>
-<text x="302" y="403" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
-<text x="302" y="423" class="t" text-anchor="start">Has the agent offer Enola to the</text>
-<text x="302" y="440" class="t" text-anchor="start">person after a first install.</text>
-<path d="M 417 449 L 417 475" class="wire"/>
-<path d="M 412 467 L 417 475 L 422 467 Z" class="head"/>
-<rect x="290" y="475" width="254" height="100" rx="6" class="stop-end"/>
-<text x="302" y="495" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="302" y="515" class="t" text-anchor="start">Enola is optional; plastic init</text>
-<text x="302" y="532" class="t" text-anchor="start">installs Plastic into the</text>
-<text x="302" y="549" class="t" text-anchor="start">harnesses the person picks.</text>
-<text x="302" y="566" class="t" text-anchor="start">next: plastic init</text>
-<rect x="290" y="583" width="254" height="83" rx="6" class="stop-end"/>
-<text x="302" y="603" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
-<text x="302" y="623" class="t" text-anchor="start">A reinstall syncs the files and</text>
-<text x="302" y="640" class="t" text-anchor="start">offers nothing more.</text>
-<text x="302" y="657" class="t" text-anchor="start">next: plastic version</text>
+<path d="M 417 281 L 417 320 L 417 320 L 417 328" class="wire"/>
+<text x="417" y="342" class="k" text-anchor="middle"></text>
+<path d="M 417 352 L 417 366" class="wire"/>
+<path d="M 412 358 L 417 366 L 422 358 Z" class="head"/>
+<rect x="290" y="366" width="254" height="66" rx="6" class="lane-agent"/>
+<text x="302" y="386" class="tag tag-agent" text-anchor="start">Agent Workflow</text>
+<text x="302" y="406" class="t" text-anchor="start">Has the agent offer Enola to the</text>
+<text x="302" y="423" class="t" text-anchor="start">person after a first install.</text>
+<path d="M 417 432 L 417 458" class="wire"/>
+<path d="M 412 450 L 417 458 L 422 450 Z" class="head"/>
+<rect x="290" y="458" width="254" height="100" rx="6" class="stop-end"/>
+<text x="302" y="478" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="302" y="498" class="t" text-anchor="start">Enola is optional; plastic init</text>
+<text x="302" y="515" class="t" text-anchor="start">installs Plastic into the</text>
+<text x="302" y="532" class="t" text-anchor="start">harnesses the person picks.</text>
+<text x="302" y="549" class="t" text-anchor="start">next: plastic init</text>
+<rect x="290" y="566" width="254" height="83" rx="6" class="stop-end"/>
+<text x="302" y="586" class="tag tag-end" text-anchor="start">ENDS, EXIT 0</text>
+<text x="302" y="606" class="t" text-anchor="start">A reinstall syncs the files and</text>
+<text x="302" y="623" class="t" text-anchor="start">offers nothing more.</text>
+<text x="302" y="640" class="t" text-anchor="start">next: plastic version</text>
 </svg>
