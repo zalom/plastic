@@ -19,7 +19,7 @@ A command ends with a `next:` line naming what to run now, and a `because:` line
 giving the rule that chose it. Run it unless asked. With nothing to run,
 a call prints only `because:`.
 
-`--json` gives any command's result as data, except the installer commands and `plastic hook`.
+`--json` gives any command's result as data, except `plastic hook`.
 
 git is a hard dependency: agents run it, never Plastic's code.
 
@@ -29,9 +29,10 @@ Commands write an intent's core files, and only `resources/` is open to agents. 
 delivery with `plastic intent note ID TEXT --kind Merged`, `Committed` or `Delivered`.
 Record a report with `plastic intent report ID PATH`. Research, a comparison of options, a review
 or audit that is the work, and a proposal for a ruling get a report unasked. A plan, a delivery
-report or an explainer gets one only when asked or named by `reports.mandatory`. Tell by the
-request's words ("report", "artifact", "html" ask; "research", "compare", "audit", "verify" name
-the work), the intent's kind or title, and whether the result is a finding or code.
+report or an explainer gets one only when asked or named by `reports.mandatory`. Any other report
+or check goes to `resources/tmp`. Tell by the request's words ("report", "artifact", "html" ask;
+"research", "compare", "audit", "verify" name the work), the intent's kind or title, and whether
+the result is a finding or code.
 
 <!-- layout:start -->
 Intent folder `store/{id}--{slug}/`: `intent.md`, `spec.md`, `outcome.md`, printed `graph.json`, `work.log`, `context.json`, and `resources/` (`output/reports`, `output/files`, `references`, `tmp`).
