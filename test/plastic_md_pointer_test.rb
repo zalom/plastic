@@ -27,3 +27,12 @@ class PlasticMdProjectLoadTest < Minitest::Test
     assert_includes normalized_body, %("Load project X" means `plastic project load X`)
   end
 end
+
+# The owner's rule of 1 October 2026: agents run every command, and a person makes only decisions and sets the direction.
+class PlasticMdWithoutAskingTest < Minitest::Test
+  def test_plastic_md_says_to_run_every_command_without_asking
+    body = File.read(PlasticMdPointerTest::PLASTIC_MD).gsub(/\s+/, " ")
+
+    assert_includes body, "Run every command without asking; a person makes only decisions and sets the direction."
+  end
+end

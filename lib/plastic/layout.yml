@@ -2,9 +2,8 @@
 #
 # This file is the one place that names the files and folders of an intent. Every command that works
 # in an intent folder reads it through Plastic::Layout (lib/plastic/layout.rb): the new-intent file,
-# the sync, the repair, the readers, the completion check and the doctor. The intent folder
-# section of PLASTIC.md and docs/help/intent-folder.md are generated from it by
-# `ruby bin/layout-docs`, and a test fails when either one differs.
+# the sync, the repair, the readers, the completion check and the doctor. docs/help/intent-folder.md
+# is generated from it by `ruby bin/layout-docs`, and a test fails when it differs.
 #
 # States: an intent is `open` from its first row until it closes (this covers the statuses future,
 # open, in_progress and parked), then `done` or `abandoned`.

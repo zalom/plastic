@@ -3,12 +3,12 @@
 require "minitest/autorun"
 require "yaml"
 
-# Done criteria c5 and c6 of intent 546: the reports chapter states the report placement rule, the layout file's purpose lines
+# Done criteria c5 and c6 of intent 546: the completion chapter states the report placement rule, the layout file's purpose lines
 # match it, and the conventions the page states hold in the code and the usage page.
 class PlasticMdConventionsTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   FOLDERS = YAML.safe_load_file(File.join(ROOT, "lib/plastic/layout.yml")).dig("resources", "folders")
-  REPORTS = File.read(File.join(ROOT, "docs/help/reports.md")).gsub(/\s+/, " ")
+  REPORTS = File.read(File.join(ROOT, "docs/help/completion-and-done.md")).gsub(/\s+/, " ")
   USAGE = File.read(File.join(ROOT, "docs/usage/commands.md")).gsub(/\s+/, " ")
 
   def purpose(role) = FOLDERS.fetch(role).fetch("purpose")

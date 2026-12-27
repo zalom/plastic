@@ -71,7 +71,7 @@ class CLIListingTest < Plastic::TestCase
   end
 
   def test_each_chapter_line_gives_the_title_of_its_chapter
-    assert(chapter_lines.any?(/\A  reports +Reports\z/))
+    assert(chapter_lines.any?(/\A  tools +Tools\z/))
   end
 
   def test_help_with_a_family_word_lists_no_chapters
