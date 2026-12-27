@@ -202,7 +202,7 @@ on the machine:
   and write nothing, refuse nothing and never block the agent, so the guard does not protect the stores while
   Plastic is paused.
 - One gate in every command refuses each command that is not marked `works_when_paused`, so a command added later
-  refuses by default. The open commands are the reads, except `console` that Ruby can write through, `store backup`, `store backup list`, `store sync up` and `down`, `pause`, `unpause`,
+  refuses by default. The open commands are the reads except `console`, which Ruby can write through, `store backup`, `store backup list`, `store sync up` and `down`, `pause`, `unpause`,
   `install`, `update`, `doctor`, `config list`, `config get` and help. A refusal exits 3 and prints one line on standard error that names the command and
   says to run `plastic unpause`, with no `next:`, `because:` or step line. It writes no row, takes no backup and renews
   no claim. `plastic rollback` refuses too, because a release from before the pause ignores the setting.
