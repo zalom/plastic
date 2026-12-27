@@ -92,4 +92,22 @@ class StatuslineTest < Minitest::Test
 
     assert_equal ["Opus · ctx 12% (24k/200k) · 5h 42% · 7d 14% · $1.23 · /tmp/project\n", "", 0], [out, err, exit_code]
   end
+
+  def write_home(version, config)
+    FileUtils.mkdir_p(File.join(@home, ".plastic"))
+    File.write(File.join(@home, ".plastic", "VERSION"), "#{version}\n")
+    File.write(File.join(@home, ".plastic", "config.yml"), config)
+  end
+
+  def test_a_paused_home_appends_paused_to_the_plastic_version
+    write_home("3.1.0", "---\nversion: 3\nglobal:\n  paused: true\n")
+
+    assert_includes render(PAYLOAD).first, "Plastic 3.1.0 (paused) · /tmp/project"
+  end
+
+  def test_a_home_that_is_not_paused_shows_the_version_alone
+    write_home("3.1.0", "---\nversion: 3\nglobal:\n  paused: false\nclaude-code:\n  paused: true\n")
+
+    assert_includes render(PAYLOAD).first, "Plastic 3.1.0 · /tmp/project"
+  end
 end

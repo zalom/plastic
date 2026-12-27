@@ -22,7 +22,8 @@ intent's graph loop. Plastic holds the graph and starts nothing; you start the w
    - `retrieval`: a node that finds and reads what other nodes need. Give it the read-only retriever
      role, `plastic-retriever`. It changes no project file, claims its node, and writes only its
      output file and its `plastic node done` or `plastic node fail`.
-4. You pick the `--agent` name for each worker, for example its role name, and hand it over with the intent id and the node id, so the claim packet is its whole brief. It claims
+4. You pick the `--agent` name for each worker, for example its role name, and hand it over with the intent id and the node id, so the claim packet is its whole brief. Write no brief of your own: the claim packet, `plastic intent brief ID`
+   and the project's `AGENTS.md` carry what the worker needs. It claims
    the node and finishes it itself with `plastic node done ID NODE TEXT --output PATH`, where PATH is a JSON file (Plastic refuses output that is not JSON), so the nodes that need this one read its output
    in their own packet. When it cannot finish it uses `plastic node fail` with the reason, and writes nothing else.
 5. Each worker sets the environment variable `PLASTIC_AGENT` to its `--agent` name for every `plastic`
@@ -74,6 +75,14 @@ read the graph again.
   reach it, and its claim lapses while it waits. It runs each check in the foreground and reads the result itself.
   When one run would pass the time limit of the tool, it splits a long suite into its layers, such as the
   unit layer, the end-to-end layer and the gate. This holds for you and for each worker you start.
+- Each worker works in the worktree of the intent through absolute paths, such as `git -C WORKTREE` or
+  `cd WORKTREE && CMD` in one shell call. You and the workers never switch the session's worktree: where agents
+  share one session, a switch moves the session and every other agent with it.
+- No agent judges its own work. When the nodes are done, run `plastic intent judge ID` and start a separate
+  judge agent that ran no node of the intent, never a worker, with `PLASTIC_AGENT` set to its own name:
+  `plastic intent verdict` refuses a verdict under the name of an agent that ran a node.
+- Close each judge or helper as soon as its result is recorded and nothing waits on it, so idle agents do not
+  pile up. A later review round gets a fresh judge.
 - One driver for each intent. Two drivers on one intent claim nodes against each other. Give your
   session its own `PLASTIC_SESSION` when you run next to another one.
 - Exit code 3 means Plastic refused the call. When the refusal says the step belongs to the

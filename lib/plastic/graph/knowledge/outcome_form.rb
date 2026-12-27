@@ -31,6 +31,10 @@ module Plastic
           !NEGATIVE.match?(words) && !labelled?(label, words) && FORMS.fetch(label).match?(value) && !PLACEHOLDER.match?(value)
         end
 
+        # Whether plastic intent note writes `value` as a line of `label`. It takes the form outcome.md is read in, and a
+        # Merged note also starts with its branch; an older line that names only the base still counts when it is read.
+        def self.note_in_form?(label, value) = in_form?(label, value) && (label != "Merged" || value.match?(/\A\S+ +into +\S/))
+
         # Text that opens with its own label word, such as 'Approved: the owner on <date>', 'Approved by the owner on
         # <date>' or 'Approved - the owner on <date>', is out of form, because the note command writes the label itself.
         # The word opens the text unless the character after it continues a name: a letter or a digit, or a run of

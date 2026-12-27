@@ -5,6 +5,16 @@ Release history for Plastic, one line per cut. Commit-level detail lives in
 
 ## Unreleased
 
+## 3.1.1
+
+Release 3.1.1 brings five changes to 3.1.0: a short `PLASTIC.md`, the help chapters in `plastic help`, the paused status line, and two checks of delivery.
+
+- `PLASTIC.md`, the page every session loads, shrinks from 41 lines to four short paragraphs: `plastic help`, its chapters and each command's `next:` and `because:` lines carry the rest. The rule for when to record a report lives in `plastic help completion-and-done`.
+- `plastic help` ends with a list of the help chapters and their titles, such as `plastic help tools` and `plastic help completion-and-done`. Before, nothing named them.
+- `plastic intent verdict` refuses with exit 3 when `PLASTIC_AGENT` names an agent that ran a node of the intent, since no agent judges its own work, and `plastic intent judge` tells the judge agent to set `PLASTIC_AGENT` to its own name.
+- `plastic intent note --kind Merged` requires the form `BRANCH into BASE at COMMIT or PULL REQUEST`, so a delivery note starts with its branch.
+- The status line shows `Plastic 3.1.0 (paused)` while Plastic is paused.
+
 ## 3.1.0
 
 Release 3.1.0 brings 12 changes to 3.0.2: two new features, `store.keeps` and `plastic pause`, and fixes. The newest change comes first.

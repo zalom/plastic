@@ -8,7 +8,7 @@ module Plastic
     module Code
       module Intent
         # Records a report of an intent. A path recorded before is recorded again only when its sha256 changed. Which work needs a report is the guidance
-        # of PLASTIC.md; the command records.
+        # of `plastic help completion-and-done`; the command records.
         class Report < CodeWorkflow
           clear_declarations
 

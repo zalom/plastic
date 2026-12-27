@@ -117,7 +117,7 @@ To tell which kind the work is, read three things:
 - Whether the result is a finding or code. A finding is reported; code is merged or committed.
 
 Tool output, packets, plans and notes go to `resources/tmp`, and copies of outside material go
-to `resources/references`.
+to `resources/references`. Any other report or check goes to `resources/tmp/` and is never recorded.
 
 A line counts only when it is filled in: one that starts with a denying word such as `no`,
 `pending` or `n/a`, or still holds a placeholder such as `<commit>`, is refused, and the handoff

@@ -9,6 +9,20 @@ class KnowledgeOutcomeFormTest < Plastic::TestCase
     assert_equal [true, false], [Form.in_form?("Merged", "alpha into main at 4f2a9c1"), Form.in_form?("Merged", "pending at PR #57")]
   end
 
+  # Done criterion c3 of intent 546: plastic intent note writes a Merged line only with its branch, and an older line
+  # that names only the base still counts when outcome.md is read.
+  def test_a_merged_note_needs_its_branch_and_an_older_line_without_one_still_counts
+    values = ["alpha into main at 4f2a9c1", "main at 4f2a9c1"]
+
+    assert_equal [[true, true], [false, true]], values.map { |value| [Form.note_in_form?("Merged", value), Form.in_form?("Merged", value)] }
+  end
+
+  def test_a_note_of_any_other_label_takes_the_form_the_reader_takes
+    values = { "Committed" => "main at 4f2a9c1", "Approved" => "the owner on 2026-12-12", "Delivered" => "resources/output/files because x" }
+
+    assert_equal [true] * 3, values.map { |label, text| Form.note_in_form?(label, text) }
+  end
+
   def test_an_approval_names_a_person_and_a_date
     assert_equal [true, false], [Form.in_form?("Approved", "Jev on 2026-11-14"), Form.in_form?("Approved", "<person> on <YYYY-MM-DD>")]
   end

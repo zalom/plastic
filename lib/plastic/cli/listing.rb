@@ -9,8 +9,9 @@ module Plastic
       CORE = "core"
       INDENT = "  "
 
-      def initialize(environment, table)
+      def initialize(environment, table, chapters: [])
         @environment = environment
+        @chapters = chapters
         grouped = table.group_by { |words, _| CLI.family_of(words) }.transform_values(&:to_h)
         @families = FAMILIES.keys.to_h { |family| [family, grouped.fetch(family, {})] }.reject { |_, rows| rows.empty? }
       end
@@ -42,7 +43,15 @@ module Plastic
         JsonOutput.new(out: @environment.out, err: @environment.err).document({ "result" => list, "next" => nil, "because" => nil })
       end
 
-      def text(families) = Listing.blocks(families).each { |lines| @environment.out.puts(*lines) }
+      def text(families)
+        Listing.blocks(families).each { |lines| @environment.out.puts(*lines) }
+        @environment.out.puts(*chapter_block) unless families.size < @families.size || @chapters.empty?
+      end
+
+      def chapter_block
+        width = @chapters.map { |name, _| name.length }.max + 2
+        ["", "chapters (plastic help NAME):", *@chapters.map { |name, title| "#{INDENT}#{name.ljust(width)}#{title}" }]
+      end
     end
   end
 end
