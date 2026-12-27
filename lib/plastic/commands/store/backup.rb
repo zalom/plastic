@@ -9,6 +9,7 @@ module Plastic
     module Store
       # Copies one registered store's databases into a new backup folder.
       class Backup < Routine
+        works_when_paused
         include CLI::OneStore
 
         writes :work

@@ -10,6 +10,7 @@ module Plastic
     # intent owns and to an intent record in the project tree, with the harness's deny decision and its reason. Any
     # other call, and any error, passes with no output.
     class Guard < CLI::Hook
+      works_when_paused
       skips_daily_backup
       changes({})
 

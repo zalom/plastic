@@ -10,6 +10,7 @@ module Plastic
       # Writes one setting to the settings rows: under `global`, or under the
       # harness's section with --harness.
       class Set < Routine
+        works_when_paused
         include CLI::ConfigScope
 
         argument :key, label: "KEY", text: "the setting, as its dotted name"

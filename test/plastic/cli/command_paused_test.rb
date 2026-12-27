@@ -81,11 +81,12 @@ end
 class OpenCommandPausedTest < Plastic::TestCase
   include ConfigHomes
 
-  OPEN_ROWS = ["status", "next", "config get paused", "config list", "project list", "store backup list", "version", "help"].freeze
+  OPEN_ROWS = ["status", "config get statusline", "project list", "store backup list", "version", "help"].freeze
 
   def pause! = seed_config(@plastic_home, "global:\n  paused: true\n")
 
-  def rows_of(result) = [result.code, result.out.split("\n\n").first]
+  # The exit code and the lines above the closing next: and because: lines.
+  def rows_of(result) = [result.code, result.out.lines.grep_v(/\A(?:next|because):/).join.strip]
 
   def test_an_open_command_keeps_its_exit_code_and_rows_while_paused
     open_rows = OPEN_ROWS.to_h { |text| [text, rows_of(line(text))] }
@@ -118,12 +119,12 @@ class OpenCommandPausedTest < Plastic::TestCase
   end
 
   def test_search_still_finds_a_recorded_passage_while_paused
-    open_intent("Walrus")
+    line("intent new Walrus")
+    reindex
     pause!
-    result = line("search walrus --json")
+    result = plastic("search", "Walrus", "--source-project", "global", "--json", table: Plastic::CLI::TABLE)
 
-    assert_equal 0, result.code
-    assert_includes result.out, "Walrus"
+    assert_equal [0, "intent.md"], [result.code, JSON.parse(result.out).dig("result", "rows", 0, "path")]
   end
 end
 

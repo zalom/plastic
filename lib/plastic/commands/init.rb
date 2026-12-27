@@ -12,6 +12,7 @@ module Plastic
     # and installs Plastic into each one the person picks. See
     # docs/help/choice-screen.md.
     class Init < Routine
+      works_when_paused
       include CLI::HarnessPick
 
       opens_no_store

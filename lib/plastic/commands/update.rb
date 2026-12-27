@@ -8,6 +8,7 @@ module Plastic
     # Syncs a newer running package into the home, or activates the newest
     # release of the chosen channel, by default the active release's own.
     class Update < Routine
+      works_when_paused
       opens_no_store
       writes :retrieval
       keeps_no_command_run

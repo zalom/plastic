@@ -7,6 +7,7 @@ module Plastic
     module Graph
       # Lists the nodes ready to claim: open, with every need done.
       class Ready < Routine
+        works_when_paused
         intent_subject
         reads :work
         workflow :code_ready_graph, next: :noop
