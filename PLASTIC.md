@@ -4,7 +4,7 @@ Plastic is one command, `plastic`. `plastic help` lists commands, `plastic help 
 gives one command's options, and `plastic help tools` covers RTK and Enola.
 
 `plastic status` shows each store's work by group. `plastic graph resume` says where
-the work stopped and what runs next (`--stores a,b` for several). When a
+the work stopped and what runs next, across several projects with `--stores a,b`. When a
 person says "continue", run it. `plastic next` prints that one action.
 
 Before re-deriving a decision, run `plastic search TERMS`. `plastic intent rule ID TEXT` records
@@ -12,13 +12,12 @@ one as `D1: text`, `--adds D1` writes `D1.1`, and `--rewrites D1` replaces it an
 additions. `--supersedes` is gone.
 
 When a person says "Load project X" or "Load projects X, Y, Z", run `plastic project load`
-with them, do what its `then:` line says, and run it again to refresh.
+with them, do what its `then:` line says, and run it again to refresh. Then wait
+for the person's ask.
 
 A command ends with a `next:` line naming what to run now, and a `because:` line
 giving the rule that chose it. Run it unless asked. With nothing to run,
 a call prints only `because:`.
-
-`plastic pause` stops Plastic until `plastic unpause`.
 
 `--json` gives any command's result as data, except the installer commands and `plastic hook`.
 
