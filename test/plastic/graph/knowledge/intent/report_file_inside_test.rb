@@ -42,4 +42,30 @@ class ReportFileInsideTest < Minitest::Test
   def test_an_intent_folder_that_is_gone_still_loses_the_named_start
     linked_store { |folder, named, _real| assert_equal REPORT, inside("#{named}/store/2--gone/#{REPORT}", folder, "store/2--gone") }
   end
+
+  # A selection that reads every type.
+  ALL_TYPES = Struct.new(:read) { def reads_type?(_path) = read }.new(true)
+
+  # The intent folder of the linked store in each spelling: as named and with its links resolved, each with and with no
+  # closing slash.
+  def spellings(named, real) = [named, real].flat_map { |root| ["#{root}/store/1--x", "#{root}/store/1--x/"] }
+
+  # Why the path cannot be recorded, after ReportFile.inside read it.
+  def problem(path, folder) = Plastic::Graph::Knowledge::Intent::ReportFile.inside(Intent.new("1", "store/1--x"), path, folder).problem(ALL_TYPES, folder)
+
+  def test_the_folder_in_each_spelling_stays_as_given
+    linked_store { |folder, named, real| assert_equal spellings(named, real), spellings(named, real).map { |path| inside(path, folder) } }
+  end
+
+  def test_the_folder_in_each_spelling_is_the_folder_itself
+    linked_store do |folder, named, real|
+      expected = spellings(named, real).map { |path| "#{path} is the intent folder itself; give the path inside the intent folder" }
+
+      assert_equal expected, spellings(named, real).map { |path| problem(path, folder) }
+    end
+  end
+
+  def test_the_folder_with_two_closing_slashes_holds_an_empty_part
+    linked_store { |folder, _named, real| assert_match "store/1--x// holds a . or .. part or an empty part", problem("#{real}/store/1--x//", folder) }
+  end
 end

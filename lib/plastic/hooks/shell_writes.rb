@@ -1,110 +1,158 @@
 # frozen_string_literal: true
 
-require "shellwords"
+require_relative "shell_command"
 require_relative "shell_folder"
+require_relative "shell_lexer"
+require_relative "shell_output"
+require_relative "shell_script"
 
 module Plastic
   module Hooks
-    # The paths a shell command writes, as far as its words show: the target of a redirection, every argument of a
-    # command that changes files (rm, mv, touch, tee and the like, sed or perl in place), the last argument of a copy,
-    # the of= of dd, and every word of an inline script, given with -e or -c, on standard input or in a here-document.
-    # A relative path is read from the folder the cd words before it move to. A read, such as cat or grep, names no
-    # path, and a program file, such as ruby tool.rb, is not read.
+    # The paths a shell command line writes, as far as its words show. The line is read as the shell reads it, one
+    # simple command at a time: the target of an output redirection, the files a command such as rm, mv, cp, tee, an
+    # editor, dd or sed -i changes, and what a script that shows a write call names. A command substitution and a script
+    # given to a shell, with its positional parameters, are read as commands of their own; the words of eval and what
+    # source reads are read as commands of the shell itself. A variable the line assigns, the default value of one it
+    # does not assign, and the output of a substitution whose words show it, are put in, and a word outside quotes is
+    # split where they put a space; a word that holds any other variable, except the home folders, is left out, as is a
+    # relative path after a cd to a folder the words do not show. A read, such as cat, grep or sqlite3, names no path,
+    # and a program file is not read. A script that holds the output of a substitution the words do not show is unread,
+    # and is kept in unread.
     class ShellWrites
-      SEPARATOR = /(&&|\|\||[;|&\n()])/
-      REDIRECT = /(?:\d|&)?>>?\s*("[^"]*"|'[^']*'|[^\s;|&<>()]+)/
-      WORD = %r{[^\s'"`(),;=<>|&{}\[\]]+}
+      PIPES = %w[| |&].freeze
+      VARIABLE = /\$(?:\{(\w+|[@*])\}|(\w+|[@*]))/
+      HOMES = ShellCommand::HOMES
+      # A ${NAME:-WORD}, ${NAME-WORD}, ${NAME:=WORD} or ${NAME=WORD} expansion, which gives WORD when NAME is not set.
+      DEFAULT = /\$\{(\w+):?[-=]([^{}]*)\}/
 
-      # One simple command of the line, read from its words after any leading assignment or wrapper such as sudo.
-      class Command
-        VERBS = {
-          wrappers: %w[sudo env command nohup time exec], all: %w[rm rmdir mv touch mkdir truncate unlink ln chmod tee],
-          last: %w[cp install rsync], in_place: %w[sed perl],
-          interpreters: %w[ruby python perl node bun sh bash zsh dash ksh fish osascript]
-        }.freeze
-        FLAGS = { in_place: /\A-[a-zA-Z]*i|\A--in-place/, inline: /\A(?:-|--eval|-[a-zA-Z]*[ec])\z/ }.freeze
+      def self.paths(line) = new.read(line).paths
 
-        def self.parse(text) = new(split(text).drop_while { |word| VERBS[:wrappers].include?(word) || word.match?(/\A\w+=/) })
-
-        def self.split(text)
-          Shellwords.split(text)
-        rescue ArgumentError
-          text.split
-        end
-
-        def initialize(words)
-          @words = words
-          @verb = File.basename(words.first.to_s)
-        end
-
-        def empty? = @words.empty?
-
-        # The words this command writes to.
-        def written
-          return arguments if writes_every_argument?
-          return arguments.last(1) if verb?(:last)
-
-          (@verb == "dd") ? @words.grep(/\Aof=/).map { |word| word.delete_prefix("of=") } : []
-        end
-
-        # The folder a cd moves to: its argument, or the home folder when it has none; nil for any other command and
-        # for cd -, whose folder the words do not show.
-        def folder
-          return unless @verb == "cd" && !@words.include?("-")
-
-          arguments.first || "~"
-        end
-
-        # Whether the command runs a script it is given: with an inline flag such as -e, -c or --eval, on standard
-        # input with no script file named, or from a here-document.
-        def script?(line)
-          interpreter? && (@words.any? { |word| word.match?(FLAGS[:inline]) } || arguments.empty? || line.include?("<<"))
-        end
-
-        private
-
-        def verb?(kind) = VERBS.fetch(kind).include?(@verb)
-
-        # An interpreter by name, with any version after it, such as python3.12.
-        def interpreter? = VERBS[:interpreters].include?(@verb.sub(/[\d.]+\z/, ""))
-
-        def arguments = @words.drop(1).reject { |word| word.start_with?("-") }
-
-        def writes_every_argument? = verb?(:all) || (verb?(:in_place) && @words.any? { |word| word.match?(FLAGS[:in_place]) })
-      end
-
-      def self.paths(line) = new(line).paths
-
-      def initialize(line)
-        @line = line.to_s
+      def initialize
         @folder = ShellFolder.new
+        @values = {}
         @found = []
-        @line.gsub(">|", ">").split(SEPARATOR).each { |piece| read(piece) }
+        @unread = []
       end
 
       def paths = @found.uniq
 
+      # The scripts of the line that hold the output of a substitution the words do not show.
+      def unread = @unread.uniq
+
+      # Reads one shell text, command by command, and returns itself.
+      def read(text)
+        chunks = ShellLexer.tokens(text).slice_when { |one, other| [one, other].any?(String) }
+        chunks.reduce(nil) { |pipe, (head, *rest)| head.is_a?(String) ? operator(head, pipe) : simple_command([head, *rest], pipe) }
+        self
+      end
+
       private
 
-      def read(piece)
-        case piece
-        when "(" then @folder.enter
-        when ")" then @folder.leave
-        when SEPARATOR then nil
-        else segment(piece)
+      # Follows a subshell and passes the output of the command before a pipe on to the next one.
+      def operator(token, output)
+        @folder.enter if token == "("
+        @folder.leave if token == ")"
+        output if PIPES.include?(token)
+      end
+
+      def simple_command(tokens, stdin)
+        words, redirects = tokens.partition { |token| token.is_a?(ShellLexer::Word) }
+        [*words, *redirects].flat_map(&:inner).each { |text| subshell(text) }
+        command = expanded_command(words, redirects)
+        follow(command, ShellScript.new(command, stdin))
+        command.runs.each { |started| read_started(started) }
+        command.output
+      end
+
+      # Reads a command that another command runs from its own words, such as the -exec of find, in a subshell.
+      def read_started(words)
+        command = ShellCommand.new(words)
+        isolated { follow(command, ShellScript.new(command, nil)) }
+      end
+
+      def expanded_command(words, redirects)
+        ShellCommand.new(words.zip(assigned(words)).flat_map { |word, assignment| words_of(word, assignment) },
+          redirects.flat_map { |redirect| expanded(redirect) })
+      end
+
+      # Whether each word is an assignment, NAME=VALUE, before the command or after export, local, declare, readonly or
+      # typeset, which the shell never splits into words.
+      def assigned(words)
+        verb = nil
+        words.map do |word|
+          assignment = word.text.match?(ShellCommand::ASSIGNMENT) && (verb.nil? || ShellCommand::DECLARE.include?(verb))
+          verb ||= word.text unless word.text.match?(ShellCommand::ASSIGNMENT) || ShellCommand::RESERVED.include?(word.text)
+          assignment
         end
       end
 
-      def segment(text)
-        command = Command.parse(text)
-        words = [*text.scan(REDIRECT).flatten.map { |word| word.delete(%q("')) }, *command.written, *scripted(command)]
-        @found.concat(words.reject(&:empty?).map { |word| @folder.resolve(word) })
-        target = command.folder
-        @folder.change(target) if target
+      # The words a word gives: the output of its substitutions and the values of its variables put in, split where
+      # they put a space when it stands outside quotes, unless it is an assignment.
+      def words_of(word, assignment = false)
+        texts = expand(ShellOutput.value(word.text, word.substituted))
+        (word.split && !assignment) ? texts.flat_map(&:split) : texts
       end
 
-      # An inline script can write anything it names, so every word of the line counts.
-      def scripted(command) = command.script?(@line) ? @line.scan(WORD) : []
+      def follow(command, script)
+        @values.merge!(command.assignments)
+        record(command.written)
+        @unread.concat(script.unread)
+        script.shell? ? read_scripts(script) : record(script.written(@values.merge(command.environment)))
+        @folder.change(known(command.folder)) if command.cd?
+      end
+
+      # Reads the scripts given to a shell: in the shell itself for eval and source, else each in a subshell with its
+      # positional parameters.
+      def read_scripts(script)
+        script.texts.each { |text| script.current? ? read(text) : subshell(text, script.positional) }
+      end
+
+      # Reads a text in a subshell, which keeps its cd and its variables to itself.
+      def subshell(text, positional = {}) = isolated(positional) { read(text) }
+
+      def isolated(positional = {})
+        outside = @values
+        @values = @values.merge(positional)
+        @folder.enter
+        yield
+        @folder.leave
+        @values = outside
+      end
+
+      def record(words) = @found.concat(words.filter_map { |word| known(word) && @folder.resolve(word) })
+
+      # The word when it names a path the line shows: no variable left in it other than a home folder at its start.
+      def known(word)
+        word if word && !word.empty? && !word.sub(HOMES, "").include?("$")
+      end
+
+      # A redirection with the output of its substitutions put in its body, once for each text its word gives.
+      def expanded(redirect)
+        body = redirect.body
+        filled = redirect.with(body: body && ShellOutput.value(body, redirect.substituted))
+        target = redirect.target
+        target ? expand(ShellOutput.value(target.text, target.substituted)).map { |text| filled.with(target: text) } : [filled]
+      end
+
+      # The texts of a word with each variable the line assigned put in, one text for each value of a loop variable.
+      def expand(text)
+        text = defaulted(text)
+        names = text.scan(VARIABLE).flatten.compact.uniq.select { |name| @values.key?(name) }
+        names.reduce([text]) do |texts, name|
+          quoted = Regexp.escape(name)
+          pattern = /\$(?:\{#{quoted}\}|#{quoted}(?!\w))/
+          texts.flat_map { |each| @values[name].map { |value| each.gsub(pattern) { value } } }
+        end
+      end
+
+      # A text with each expansion that has a default value read as that value when the line does not assign its
+      # variable, as the shell reads it when the variable is not set.
+      def defaulted(text)
+        text.gsub(DEFAULT) do
+          name, word = Regexp.last_match.captures
+          @values.key?(name) ? "${#{name}}" : word
+        end
+      end
     end
   end
 end
