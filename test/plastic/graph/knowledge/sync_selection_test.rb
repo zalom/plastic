@@ -87,4 +87,28 @@ class KnowledgeSyncSelectionTest < Plastic::TestCase
 
     assert_equal %w[docx], selected.new_types(%w[resources/output/files/a.pdf resources/output/reports/b.md resources/output/files/c.DOCX resources/tmp/d.zip resources/references/e.epub])
   end
+
+  def test_everything_reads_every_file_of_an_intent_folder_and_the_default_selection_does_not
+    every = selection.everything
+
+    assert_equal [false, true], [selection.read?("resources/tmp/scratch.txt", intent_id: "1"), every.read?("resources/tmp/scratch.txt", intent_id: "1")]
+    assert every.read?("resources/references/notes.md", intent_id: "1")
+    assert every.selects?("store/1--alpha/resources/tmp/scratch.txt")
+  end
+
+  def test_everything_keeps_the_rule_of_the_stored_documents_in_documents
+    every = selection.everything
+
+    assert_equal [false, false, true], ["resources/tmp/scratch.txt", "resources/references/notes.md", "resources/output/files/plan.md"].map { |rel| every.documents?(rel, intent_id: "1") }
+  end
+
+  def test_everything_survives_the_reports_of_a_store
+    every = selection.everything.for_store(Struct.new(:rows).new([]))
+
+    assert every.read?("resources/tmp/scratch.txt", intent_id: "1")
+  end
+
+  def test_a_selection_that_is_not_everything_stores_as_documents_what_it_reads
+    assert_equal [true, false], %w[resources/output/files/plan.md resources/tmp/scratch.txt].map { |rel| selection.documents?(rel, intent_id: "1") }
+  end
 end
