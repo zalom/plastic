@@ -35,10 +35,14 @@ module Plastic
       def text = node.findings.to_s.strip
 
       # The first line after `findings: `, and each line after a line break indented by two spaces, so no line
-      # of the text reads as a new label. A node with no findings gives no line.
+      # of the text reads as a new label; a blank line stays empty, with no trailing spaces. A node with no findings gives no line.
       def findings_lines
         first, *rest = text.lines(chomp: true)
-        first ? ["findings: #{first}", *rest.map { |line| "  #{line}" }] : []
+        if first
+          ["findings: #{first}", *rest.map { |line| line.strip.empty? ? "" : "  #{line}" }]
+        else
+          []
+        end
       end
     end
   end

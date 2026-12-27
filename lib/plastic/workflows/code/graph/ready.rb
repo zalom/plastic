@@ -73,6 +73,8 @@ module Plastic
           outcome :ask_owner, if: ->(context) { context.first.nil? && context.repair_id }, offers: "plastic node resolve %{intent_id} %{repair_id} TEXT",
             because: "node %{repair_id} is %{repair_state}; the owner answers it, then re-plan what waits on it with plastic node add if the answer changes the plan"
           outcome :nothing, if: ->(context) { context.first.nil? }, offers: nil, because: "no node is ready to claim"
+          outcome :unstarted, if: ->(context) { context.intent.status == "future" }, offers: "plastic intent start %{intent_id}",
+            because: "node %{first} is ready, but a node is claimed only once the intent starts"
           outcome :done, offers: "plastic node claim %{intent_id} %{first} --agent NAME", because: "node %{first} is ready"
         end
       end

@@ -56,4 +56,13 @@ class KnowledgeSyncHandEditsTest < Plastic::TestCase
 
     assert_equal({}, hand_edited([:intent], { intent_id: "1" }))
   end
+
+  def test_with_database_only_no_file_is_a_hand_edit_because_no_file_is_printed
+    intent = open_intent
+    write("#{intent.dir}/intent.md", "# by hand\n")
+    only = Plastic::Graph::Knowledge::StoreFolder.new(store_root, sync: Plastic::Graph::Knowledge::SyncSettings.none.with(keeps: "database_only"))
+    sync = Plastic::Graph::Knowledge::Sync.new(folder: only, retrieval:, databases: store_graphs.databases)
+
+    assert_empty sync.hand_edited([:intent], { intent_id: "1" })
+  end
 end

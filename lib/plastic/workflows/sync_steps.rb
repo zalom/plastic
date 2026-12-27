@@ -64,7 +64,10 @@ module Plastic
         note_files(context, after.unreadable_files, after.rowless_files)
       end
 
-      def self.applied(direction) = ->(context) { plan(context, direction).pending.zero? }
+      def self.applied(direction) = ->(context) { prints_nothing?(context, direction) || plan(context, direction).pending.zero? }
+
+      # A store kept in the database only has no file to print: sync down has nothing to do.
+      def self.prints_nothing?(context, direction) = direction == :down && context.work.database_only?
 
       # No intent folder is left that could not be read.
       def self.readable?(context) = context.unreadable.empty?
@@ -75,7 +78,10 @@ module Plastic
       # No changed file is left that this home holds no rows for.
       def self.rowless_read?(context) = context.unreadable_rowless.nil?
 
-      def self.say(context) = Array(context.lines).each { |line| context.print(line) }
+      def self.say(context, direction)
+        context.print(SyncWords::NOTHING_PRINTED) if prints_nothing?(context, direction)
+        Array(context.lines).each { |line| context.print(line) }
+      end
 
       def self.runs?(context) = !context.failure
 
@@ -121,7 +127,7 @@ module Plastic
 
       def apply_steps(direction)
         step("apply the changes", done: SyncSteps.applied(direction), changes: CHANGES.fetch(direction)) { |context| SyncSteps.apply(context, direction) }
-        read("say what changed") { |context| SyncSteps.say(context) }
+        read("say what changed") { |context| SyncSteps.say(context, direction) }
         gate SyncRefusals::REFUSED_AFTER.fetch(direction), stops: :refusal, owner: true, pass: SyncSteps.check(:settled?)
       end
     end

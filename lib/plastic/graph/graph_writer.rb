@@ -5,6 +5,7 @@ require_relative "backup/store_backups"
 require_relative "printer"
 require_relative "knowledge/prints"
 require_relative "knowledge/sync/preview"
+require_relative "knowledge/folders/import"
 require_relative "knowledge/sync/hand_edits"
 require_relative "writers"
 require_relative "work/logged_writes"
@@ -47,6 +48,7 @@ module Plastic
       def_delegator "@writers.sync", :hand_edited
       def_delegator "@writers.sync.printer", :written, :printed
       def_delegator :@folder, :ignore_databases
+      def_delegator :@folder, :database_only?
 
       def initialize(databases, folder:, retrieval:, session: nil, **seams)
         @folder = folder
@@ -79,6 +81,15 @@ module Plastic
       # Returns [ok, problem, kind]; kind is :failure, nil on success.
       def unarchive_intent(intent_id)
         @logged.unarchive_intent(intent_id).tap { |ok,| @writers.sync.printer.reprint(Prints.log_of(@retrieval, intent_id)) if ok }
+      end
+
+      # Takes the folders of closed intents, or the one of intent `only`, into the rows and removes them; with `dry_run`, in a disposable copy, so nothing changes.
+      def import_folders(dry_run: false, only: nil)
+        return Knowledge::Sync::Preview.new(home_dir, @retrieval.store, {}).on_copy(@folder.sync, &:import_folders) if dry_run
+
+        sync = @folder.sync
+        every = Knowledge::StoreFolder.new(@folder.root, sync: sync.with(selection: sync.selection.everything))
+        Knowledge::Folders::Import.new(every, @retrieval, @writers.databases).call(only:)
       end
 
       def print_index = @writers.sync.printer.print([Prints.index(@retrieval)])

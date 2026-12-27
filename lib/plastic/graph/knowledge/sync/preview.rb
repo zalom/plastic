@@ -26,6 +26,14 @@ module Plastic
 
           def call(sync = SyncSettings.none) = preview(sync).lines
 
+          # Runs the block with the writer of a disposable copy of the store, and removes the copy after.
+          def on_copy(sync)
+            Dir.mktmpdir("plastic-sync-preview", parent_dir) do |copy|
+              copy_source(copy)
+              yield Graph.open(home: copy, store: @store, sync: sync.with(remove_after_import: false)).work
+            end
+          end
+
           def preview(sync = SyncSettings.none)
             found = Dir.mktmpdir("plastic-sync-preview", parent_dir) { |copy| run_in(copy, sync) }
             found.with(lines: found.lines.map { |line| "preview: #{line}" })

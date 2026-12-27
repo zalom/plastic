@@ -12,6 +12,7 @@ module Plastic
     # Every store under the Plastic home, its intents by group, and
     # their node counts by state.
     class Status < CLI::Command
+      works_when_paused
       reads :work
       changes({})
 

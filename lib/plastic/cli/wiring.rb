@@ -43,7 +43,13 @@ module Plastic
     def self.sync(home)
       settings = config(home)
       Graph::Knowledge::SyncSettings.new(selection: selection_of(settings), remove_after_import: settings.flag(REMOVE_AFTER_IMPORT, default: false),
-        keep_resources_edits: settings.flag(KEEP_RESOURCES_EDITS, default: false))
+        keep_resources_edits: settings.flag(KEEP_RESOURCES_EDITS, default: false), keeps: keeps(settings))
+    end
+
+    # Where the store keeps its work: a value that is neither word reads as database_and_disk.
+    def self.keeps(settings)
+      allowed = Config::Defaults::CHOICES.fetch("store.keeps")
+      settings.choice(%w[store keeps], default: allowed.first, allowed:)
     end
 
     # Whether the home keeps 24 hours of backups, with a start-of-day and an end-of-day backup of every store.

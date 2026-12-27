@@ -92,4 +92,22 @@ class GraphWriterTest < Plastic::TestCase
 
     refute opened { |graphs| graphs.work.unarchive_intent("1").first }
   end
+
+  def database_only_work
+    Plastic::Graph.open(home: @plastic_home, store: "global", sync: Plastic::Graph::Knowledge::SyncSettings.none.with(keeps: "database_only")).work
+  end
+
+  def test_print_intent_with_database_only_prints_no_file_and_no_index
+    database_only_work.write_intent(title: "Alpha")
+
+    assert_empty database_only_work.print_intent("1")
+    assert_equal [false, false], %w[store/index.json store/1--alpha/intent.md].map { |path| folder.exist?(path) }
+  end
+
+  def test_print_intent_with_database_only_adds_no_row_to_the_printed_table
+    database_only_work.write_intent(title: "Alpha")
+    database_only_work.print_intent("1")
+
+    assert_empty store_graphs.retrieval.stored.printed
+  end
 end

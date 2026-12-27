@@ -31,17 +31,28 @@ module Plastic
 
         attr_reader :reports
 
-        def initialize(types:, references:, asked:, reports: Reports.none)
+        def initialize(types:, references:, asked:, reports: Reports.none, all: false)
           @types = types
           @references = references
           @asked = asked
           @reports = reports
+          @all = all
         end
 
-        # The same selection, with the recorded reports read from the store `database`.
-        def for_store(database) = SyncSelection.new(types: @types, references: @references, asked: @asked, reports: @reports.recorded_from(database))
+        # The same selection, reading every file of an intent folder: the import of the folders of closed intents takes it.
+        def everything = SyncSelection.new(types: @types, references: @references, asked: @asked, reports: @reports, all: true)
 
-        def read?(rel, intent_id: nil)
+        # The same selection, with the recorded reports read from the store `database`.
+        def for_store(database) = SyncSelection.new(types: @types, references: @references, asked: @asked, reports: @reports.recorded_from(database), all: @all)
+
+        def read?(rel, intent_id: nil) = @all || documents?(rel, intent_id:)
+
+        # Whether a text file that is read is kept as a document. A selection of everything keeps as documents the files the
+        # sync reads by its rules, and the rest whole with the binary files; any other selection keeps every text file it is given.
+        def stores_as_document?(rel, intent_id: nil) = !@all || documents?(rel, intent_id:)
+
+        # Whether the sync reads the file by its rules: the types, the references setting and the recorded reports.
+        def documents?(rel, intent_id: nil)
           return true if SyncSelection.note?(rel)
           return @references if rel.start_with?(REFERENCES)
           return false unless reads_type?(rel)

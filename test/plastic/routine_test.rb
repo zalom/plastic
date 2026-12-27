@@ -119,6 +119,7 @@ class PrintsDeclarationTest < Minitest::Test
     "Store::Backup::Restore" => "it restores databases and hands the files to sync down",
     "Store::Sync::Up" => "sync prints through its own plan",
     "Store::Sync::Down" => "sync prints through its own plan",
+    "Store::Folders::Import" => "it removes the files it read into rows and prints none",
     "Intent::Repair" => "it moves the files itself, and no print writes them",
     "Doctor" => "it rebuilds the search index, which no printed file holds",
     "Update" => "it rebuilds the search index while it compacts a store, which no printed file holds",

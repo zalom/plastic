@@ -27,7 +27,6 @@ module Plastic
             def initialize(dirs: nil, closed: Set.new, held: Set.new, states: {}) = super
           end
 
-          PLACEHOLDER = ".gitkeep"
           NOT_TEXT = "the file is not text"
           UNREADABLE = "holds no revision entry the repair can read, or other text before its first one; " \
                        "fix the file by hand, then run plastic intent repair again"
@@ -40,7 +39,7 @@ module Plastic
             @scope = Scope.new(**scope)
           end
 
-          def moves = (@moves ||= sort.moves.reject { |move| placeholder?(move) })
+          def moves = (@moves ||= sort.moves.reject { |move| move.placeholder?(@folder) })
 
           def rewrites = sort.rewrites
 
@@ -100,9 +99,7 @@ module Plastic
 
           def renamed?(move) = Layout.legacy_for(move.inside_from)&.repair == "rename"
 
-          def placeholders = sort.moves.select { |move| placeholder?(move) }.map(&:from)
-
-          def placeholder?(move) = File.basename(move.from) == PLACEHOLDER && @folder.read(move.from).empty?
+          def placeholders = sort.moves.select { |move| move.placeholder?(@folder) }.map(&:from)
 
           # The amended lines of the revision entries and of the links that change.
           def noted = [*revisions, *sort.amendments]

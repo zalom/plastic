@@ -32,6 +32,9 @@ module Plastic
 
         def path(rel) = File.join(root, rel)
 
+        # Whether the store keeps its work in the database only, so that no file is printed.
+        def database_only? = sync.database_only?
+
         def exist?(rel) = File.file?(path(rel))
 
         def read(rel) = File.binread(path(rel))

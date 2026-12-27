@@ -22,7 +22,9 @@ module Plastic
         "status" => ["Commands::Status", "List every store's intents by group, with node counts by state"],
         "next" => ["Commands::Next", "Pick the intent in play and offer its next command"],
         "search" => ["Commands::Search", "Search indexed passages across selected stores for the words of a question, best match first"],
-        "console" => ["Commands::Console", "Open IRB over the store databases read-only, or run one piece of Ruby with --eval and print its value"]
+        "console" => ["Commands::Console", "Open IRB over the store databases read-only, or run one piece of Ruby with --eval and print its value"],
+        "pause" => ["Commands::Pause", "Pause Plastic for every agent: the hooks only say so, and every command that changes state refuses"],
+        "unpause" => ["Commands::Unpause", "Turn Plastic back on after plastic pause"]
       },
       "intent" => {
         "intent abandon" => ["Commands::Intent::Abandon", "Close an intent that will not ship once outcome.md records the revert, or print the revert steps"],
@@ -76,6 +78,7 @@ module Plastic
         "store migration list" => ["Commands::Store::Migration::List", "Print the ledger rows of one store and what a down would undo now"],
         "store migration down" => ["Commands::Store::Migration::Down", "Put back the rows the newest migration of one store kept in legacy.db and remove its version, after a backup"],
         "store migration purge" => ["Commands::Store::Migration::Purge", "Remove the rows one migration of a store kept in legacy.db, so a down can no longer undo it"],
+        "store folders import" => ["Commands::Store::Folders::Import", "Take the folders of closed intents into the rows and remove them, after a check"],
         "store sync up" => ["Commands::Store::Sync::Up", "Read the files changed by hand into rows"],
         "store sync down" => ["Commands::Store::Sync::Down", "Write the rows that changed into files"]
       },

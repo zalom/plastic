@@ -7,6 +7,7 @@ require_relative "day_backup"
 require_relative "wiring"
 require_relative "command/help"
 require_relative "command/invocation"
+require_relative "command/pausing"
 require_relative "command/settlement"
 require_relative "command/workspace"
 require_relative "declarations"
@@ -33,6 +34,7 @@ module Plastic
 
       extend Declarations
       extend Forwardable
+      include Pausing
 
       def self.call(...) = new(...).respond
 
@@ -48,7 +50,7 @@ module Plastic
 
       # Where the answer prints: one JSON document with --json, lines otherwise.
       def output
-        @output ||= (@call.json? ? JsonOutput : TextOutput).new(out: environment.out, err: environment.err)
+        @output ||= (@call.json? ? JsonOutput : TextOutput).new(out: environment.out, err: environment.err, paused: -> { paused? })
       end
 
       # The whole of one call: check the store, do the work, print. A usage
@@ -63,18 +65,22 @@ module Plastic
       end
 
       def answer
+        paused_refusal || work_the_call
+      rescue Scope::BrokenProjects => error
+        settlement.broken(error)
+      end
+
+      def work_the_call
         check_scope
         back_up_the_day
         call_and_renew
         flush.exit_code
-      rescue Scope::BrokenProjects => error
-        settlement.broken(error)
       end
 
       def call_and_renew
         call
       ensure
-        renew_claims unless tool.renews_no_claims?
+        renew_claims unless tool.renews_no_claims? || was_paused?
       end
 
       def call
@@ -85,7 +91,7 @@ module Plastic
 
       def help
         Help.new(self.class, usage_line).lines.each { |line| output.raw(line) }
-        output.flush.then { OK }
+        output.without_pause_note.flush.then { OK }
       end
 
       # The rows go out before any error line, so a failed call still says
@@ -107,7 +113,7 @@ module Plastic
       def settlement = Settlement.new(output, usage_line, @workspace)
 
       # The start-of-day backups the call takes first, unless it is a dry run or its command takes none.
-      def back_up_the_day = (DayBackup.new(environment).back_up(:begin_day) unless parsed[:dry_run] || tool.skips_daily_backup?)
+      def back_up_the_day = (DayBackup.new(environment).back_up(:begin_day) unless parsed[:dry_run] || tool.skips_daily_backup? || was_paused?)
 
       # A named project must exist before any work runs.
       def check_scope = @call.project_named? && scope.slug
