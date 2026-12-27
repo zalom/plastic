@@ -16,6 +16,15 @@ module Plastic
         path = File.join(@directory, "#{words.first}.md")
         File.read(path) if File.file?(path)
       end
+
+      # Each chapter's name and the title on its first line, by name.
+      def index
+        Dir.glob(File.join(@directory, "*.md")).map { |path| [File.basename(path, ".md"), title(path)] }.sort
+      end
+
+      private
+
+      def title(path) = File.foreach(path).first.to_s.delete_prefix("# ").strip
     end
   end
 end

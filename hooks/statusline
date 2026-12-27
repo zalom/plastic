@@ -249,6 +249,18 @@ if [ -f "$HOME/.plastic/VERSION" ]; then
   IFS= read -r VERSION < "$HOME/.plastic/VERSION"
 fi
 
+# --- Paused: config.yml prints the global setting as "  paused: true" under "global:" ---
+PAUSED=""
+if [ -f "$HOME/.plastic/config.yml" ]; then
+  section=""
+  while IFS= read -r line; do
+    case "$line" in
+      " "*) [ "$section" = "global:" ] && [ "$line" = "  paused: true" ] && PAUSED=" (paused)" ;;
+      *) section="$line" ;;
+    esac
+  done < "$HOME/.plastic/config.yml"
+fi
+
 # --- Context window (stdin context_window) ---
 # used_percentage is the documented input-side figure (input + cache creation +
 # cache read), so it wins for the percentage. The token count in parentheses comes
@@ -340,7 +352,7 @@ add "$M5"
 add "$M7"
 add "$COST_SEG"
 if [ -n "$VERSION" ]; then
-  vseg="${C_VER}Plastic ${VERSION}${RST}"
+  vseg="${C_VER}Plastic ${VERSION}${PAUSED}${RST}"
   add "$vseg"
 fi
 [ -n "$CWD" ] && add "${C_PATH}${CWD}${RST}"

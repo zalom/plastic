@@ -29,7 +29,7 @@ module Plastic
           def self.problem(label, text)
             return "the note is one line; it holds a line break" if text.match?(/\R/)
 
-            "the #{label} line takes the form #{OutcomeForm.text_forms(label)}" if OutcomeForm.formed?(label) && !OutcomeForm.in_form?(label, OutcomeForm.unmarked(text))
+            "the #{label} line takes the form #{OutcomeForm.text_forms(label)}" if OutcomeForm.formed?(label) && !OutcomeForm.note_in_form?(label, OutcomeForm.unmarked(text))
           end
 
           def self.for(body, kind) = new(OutcomeSection.for(body, kind.heading), kind)

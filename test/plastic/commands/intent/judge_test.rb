@@ -29,6 +29,14 @@ class IntentJudgeTest < Plastic::TestCase
     assert_includes out, "plastic intent end 1 REASON --owner"
   end
 
+  # Done criterion c2 of intent 546: the judge is a separate agent that ran no node, under its own PLASTIC_AGENT name.
+  def test_a_call_starts_a_judge_that_ran_no_node_under_its_own_agent_name
+    out = judge.out.gsub(/\s+/, " ")
+
+    assert_includes out, "Start a separate judge agent that ran no node of the intent"
+    assert_includes out, "Give it its own name in PLASTIC_AGENT"
+  end
+
   def test_a_call_names_no_kind_of_judge
     out = judge.out.downcase
 

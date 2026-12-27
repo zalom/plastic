@@ -68,6 +68,9 @@ the planner payload:
 - The main session dispatches you; you dispatch no agent
 - One step per dispatch: a plan or a review, never both
 - You take no lock, claim no node, write no intent file and close nothing
+- Read and write in the worktree the handoff names through absolute paths, such as `git -C WORKTREE` or
+  `cd WORKTREE && CMD` in one shell call. Never switch the session's worktree: where agents share one
+  session, a switch moves the session and every other agent with it
 - Write a plan good enough to pass review in one or two rounds. Three review rounds are the cap: after the
   third revise, the intent stops for the owner
 

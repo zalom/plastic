@@ -18,6 +18,15 @@ class InstallCommandTest < Plastic::TestCase
     refute_path_exists absent
   end
 
+  # Done criterion c6 of intent 546: PLASTIC.md says every command but plastic hook gives its result as data, the
+  # installer commands among them.
+  def test_a_dry_run_with_json_prints_the_preview_as_data
+    absent = File.join(@home, "absent", ".plastic")
+    document = JSON.parse(call("install", "--dry-run", "--json", env: { "PLASTIC_HOME" => absent }).out)
+
+    assert_equal [true, "plastic install --json"], [document.fetch("result").key?("preview"), document.fetch("next")]
+  end
+
   def test_a_dry_run_lists_only_the_files_the_package_carries
     result = call("install", "--dry-run", env: { "PLASTIC_PACKAGE_ROOT" => fake_package("2.0.5") })
 

@@ -2,9 +2,8 @@
 #
 # This file is the one place that names the files and folders of an intent. Every command that works
 # in an intent folder reads it through Plastic::Layout (lib/plastic/layout.rb): the new-intent file,
-# the sync, the repair, the readers, the completion check and the doctor. The intent folder
-# section of PLASTIC.md and docs/help/intent-folder.md are generated from it by
-# `ruby bin/layout-docs`, and a test fails when either one differs.
+# the sync, the repair, the readers, the completion check and the doctor. docs/help/intent-folder.md
+# is generated from it by `ruby bin/layout-docs`, and a test fails when it differs.
 #
 # States: an intent is `open` from its first row until it closes (this covers the statuses future,
 # open, in_progress and parked), then `done` or `abandoned`.
@@ -85,7 +84,7 @@ resources:
   folders:
     reports:
       path: resources/output/reports/
-      purpose: A report that `plastic intent report` recorded, or one that the setting reports.mandatory names. Every file in the subfolder that holds such a report, and below it, is a part of that report, such as its build script, figures and published copy. At the root of this folder only the reports, the files they link to and a links file stay. A links file has a name that ends in `links.md` and lists where the reports were published.
+      purpose: A report that was asked for or is the result of the work, recorded with `plastic intent report`, or one that the setting reports.mandatory names. Any other report or check goes to resources/tmp/. Every file in the subfolder that holds such a report, and below it, is a part of that report, such as its build script, figures and published copy. At the root of this folder only the reports, the files they link to and a links file stay. A links file has a name that ends in `links.md` and lists where the reports were published.
       sync: recorded
     files:
       path: resources/output/files/
@@ -97,7 +96,7 @@ resources:
       sync: setting
     tmp:
       path: resources/tmp/
-      purpose: Tool output, packets, plans, notes, link lists and parts of a research job.
+      purpose: Tool output, packets, plans, notes, link lists, parts of a research job, and any other report or check, one that was not asked for and is not the result of the work.
       sync: never
   scratch: '\.(?:last|out|tmp)\z'
   tmp_types: [md, html]
