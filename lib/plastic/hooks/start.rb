@@ -31,6 +31,14 @@ module Plastic
         [*recap(event), doctor.line(event[:source])].compact.join("\n")
       end
 
+      # While Plastic is paused the session start only says so, and writes no session row.
+      def paused_reply
+        ["Plastic is paused.",
+          "plastic search TERMS reads the record of work, and the Plastic instructions page applies only to search and reading while paused.",
+          "Carry on with your task without Plastic.",
+          "plastic unpause turns it back on, and only the owner runs it, from a terminal."].join("\n")
+      end
+
       private
 
       def failing_checks(scope, harness) = Doctor.failing(scope, harness:, running: Workflows::Installation.running(scope), now: environment.now, store: Wiring.store(scope.plastic_home, clock: environment.clock))

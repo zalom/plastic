@@ -15,9 +15,9 @@ class PausedHooksTest < Plastic::TestCase
   CLAUDE = { "CLAUDE_CODE_SESSION_ID" => "s-1" }.freeze
   PAUSE_BLOCK = <<~TEXT
     Plastic is paused.
-    plastic search TERMS reads the record of work.
-    Start no work with Plastic.
-    plastic unpause turns it back on, and only the owner runs it.
+    plastic search TERMS reads the record of work, and the Plastic instructions page applies only to search and reading while paused.
+    Carry on with your task without Plastic.
+    plastic unpause turns it back on, and only the owner runs it, from a terminal.
   TEXT
 
   def hook(name, **event) = plastic("hook", name, input: JSON.generate(event), env: CLAUDE, table: Plastic::CLI::TABLE)
@@ -46,7 +46,7 @@ class PausedHooksTest < Plastic::TestCase
     pause!
     hook("start", source: "startup")
 
-    assert_nil session.harness
+    assert_nil session
   end
 
   def test_the_stop_hook_prints_nothing
@@ -56,6 +56,7 @@ class PausedHooksTest < Plastic::TestCase
   end
 
   def test_the_stop_hook_stamps_no_turn
+    hook("start", source: "startup")
     pause!
     hook("stop")
 
