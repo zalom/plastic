@@ -13,13 +13,20 @@ module Plastic
           clear_declarations
           summary "Takes the folders of closed intents into the rows and removes them once every file is checked against its row."
 
-          sets :lines, :problems
+          sets :lines, :problem
 
           DRY_RUN = ->(context) { context.dry_run }
 
+          # The refusal text: the files to name and the promise that nothing was removed, empty when every file matched.
+          def self.problem_text(problems)
+            return "" if problems.empty?
+
+            ["files that no row holds, or whose bytes differ from their row, nothing was removed:", *problems].join("\n")
+          end
+
           def self.import(context)
             run = context.work.import_folders(dry_run: context.dry_run)
-            context[:problems] = run.problems.join("\n")
+            context[:problem] = problem_text(run.problems)
             context[:lines] = run.lines.map { |line| DRY_RUN.call(context) ? "preview: #{line}" : line }
           end
 
@@ -29,9 +36,9 @@ module Plastic
             import(context)
           end
 
-          gate "files that no row holds, or whose bytes differ from their row, nothing was removed:\n%{problems}", stops: :refusal,
+          gate "%{problem}", stops: :refusal,
             words: "a file of a closed intent has no row, or differs from it",
-            pass: ->(context) { context.problems.to_s.empty? }
+            pass: ->(context) { context.problem.to_s.empty? }
 
           read "say what was imported" do |context|
             Array(context.lines).each { |line| context.print(line) }

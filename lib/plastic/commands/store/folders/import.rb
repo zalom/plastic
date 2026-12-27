@@ -14,6 +14,9 @@ module Plastic
 
           holds_store_lock
 
+          reads :work
+          writes :knowledge, :retrieval
+
           option :dry_run, switch: "--dry-run", default: false, text: "do the import in a disposable copy and print the counts a real run would"
 
           workflow :code_import_folders, next: :noop

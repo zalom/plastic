@@ -59,6 +59,12 @@ Everything else the work makes or reads. The agent writes here and no core file.
 | `resources/sources/` | report | move to `resources/references/sources/` | Sources are references. |
 
 
+## Where the work lives: store.keeps
+
+The setting `store.keeps` says where a store keeps its work. `database_and_disk`, the default, prints every file above into the intent folder. `database_only` keeps all work in the databases: a command writes rows, prints no core file and adds no row to `printed`, and `plastic store sync down` exits 0 and says nothing is printed. Any other value is refused with exit 2, and the message names the two. `plastic config set store.keeps database_only` sets it.
+
+`plastic store folders import` moves the folders that exist already into the databases. It reads every file of a done or abandoned intent into rows: text into documents, and binary, scratch and reference files whole into `sqlar` with the sha256 of their bytes. It compares the bytes of every file with its row. When a row is missing or differs, it removes nothing in that store, lists each such file and exits 3. After a passing check it removes the files and the empty folders of done and abandoned intents. An open intent keeps its folder, and a file that changed after the check stays and is listed. `--dry-run` writes no row, removes no file and prints the counts a real run would. A real run takes a backup first. With `database_only`, `plastic intent end` and `plastic intent abandon` do the same for the folder of that one intent.
+
 ## The store folder
 
 What a store folder, stores/SLUG/, may hold beside its intent folders.

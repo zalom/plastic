@@ -142,7 +142,7 @@ database and writes only when `repair` or `reindex` rebuilds the derived search 
 | ----- | -------- | ------------- | ---------- | ------- |
 | Work graph | `work_graph.db` | What is being built: nodes and the edges between them, the work log and runs. | `Graph::GraphWriter` | `plastic next`, `plastic intent show` |
 | Knowledge graph | `knowledge_graph.db` | What is known: the current text of each document, rulings and links. | `plastic intent new`, `plastic intent rule`, `plastic store sync up` | `plastic intent spec`, `plastic intent brief` |
-| Retrieval graph | `retrieval_graph.db` | What is found: the passages and the search index over the documents, ranked by BM25. It gives context to the work. | Rebuilt from the knowledge graph by `plastic store sync up`, `plastic store sync down`, `plastic intent new`, `plastic intent spec`, `plastic intent outcome`, `plastic intent note`, `plastic intent report`, `plastic intent unreport`, `plastic intent revise`, `plastic intent end`, `plastic intent abandon`, `plastic intent archive`, `plastic intent unarchive`, `plastic intent repair`, `plastic store backup restore`, `plastic doctor`, `plastic update` and `plastic install` | `plastic search`, `plastic document get`, `plastic document batch`, `plastic intent discover`, `plastic intent context` and `plastic project load` |
+| Retrieval graph | `retrieval_graph.db` | What is found: the passages and the search index over the documents, ranked by BM25. It gives context to the work. | Rebuilt from the knowledge graph by `plastic store sync up`, `plastic store sync down`, `plastic intent new`, `plastic intent spec`, `plastic intent outcome`, `plastic intent note`, `plastic intent report`, `plastic intent unreport`, `plastic intent revise`, `plastic intent end`, `plastic intent abandon`, `plastic intent archive`, `plastic intent unarchive`, `plastic intent repair`, `plastic store folders import`, `plastic store backup restore`, `plastic doctor`, `plastic update` and `plastic install` | `plastic search`, `plastic document get`, `plastic document batch`, `plastic intent discover`, `plastic intent context` and `plastic project load` |
 
 `plastic update` and `plastic install` rebuild a store's search index at one point only: when their migration step compacts that store, which happens once for each store, while a file of it is not on incremental auto vacuum. A call that finds every store compacted leaves the index as it is.
 
@@ -361,6 +361,18 @@ setting is off by default, and with it off every file keeps the check.
 
 A sync reads only the files that `Graph::Knowledge::SyncSelection` selects. Other files stay on
 disk and get no rows.
+
+The setting `store.keeps` (`database_and_disk` by default, or `database_only`) reaches the graphs
+through `Graph::Knowledge::SyncSettings#keeps`. With `database_only`, `Graph::Printer` prints no file
+and records no `printed` row, `Graph::Knowledge::Sync::HandEdits` finds no hand edit, and `plastic store sync down`
+says nothing is printed. `plastic store folders import` runs `Graph::Knowledge::Folders::Import`
+with `SyncSelection#everything`, which reads the scratch and reference files too, into `sqlar`. The
+import has three parts: `Sync#read` puts every file of a done or abandoned intent into rows,
+`Graph::Knowledge::Folders::Check` compares the bytes of each file with the print of its rows, and
+`Graph::Knowledge::Folders::Removal` removes the verified files and the empty folders, and keeps a file that changed after the check. A
+file with no row or other bytes stops the call with exit 3 before any removal. `--dry-run` runs the
+same import on the disposable copy of `Sync::Preview#on_copy`. With `database_only`, the steps of
+`Workflows::Code::Intent::End` and `Workflows::Code::Intent::Abandon` run the import for their one intent.
 
 | Place in an intent folder | Files | Read |
 | ------------------------- | ----- | ---- |

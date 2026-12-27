@@ -29,6 +29,7 @@ module WorkflowNameTable
     agent_judge_intent: "Agent::Intent::Judge",
     code_record_verdict: "Code::Intent::Verdict",
     code_start_intent: "Code::Intent::Start",
+    code_import_folders: "Code::Folders::Import",
     code_preview_sync: "Code::Sync::Up::Preview",
     code_preview_sync_down: "Code::Sync::Down::Preview",
     code_check_graph: "Code::Graph::Check",
@@ -139,8 +140,8 @@ class WorkflowNamesTest < Minitest::Test
 
   def file_of(path) = File.join(WORKFLOWS, *path.split("::").map { |segment| Plastic::Inflector.underscore(segment) }) + ".rb"
 
-  def test_the_registry_holds_the_hundred_and_one_keys_in_order
-    assert_equal 101, MAPPING.size
+  def test_the_registry_holds_the_hundred_and_two_keys_in_order
+    assert_equal 102, MAPPING.size
     assert_equal MAPPING.keys, registry.keys
   end
 
