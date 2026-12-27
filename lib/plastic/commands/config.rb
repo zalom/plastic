@@ -10,7 +10,6 @@ module Plastic
     # already picked, and writes each one the person changed. See
     # docs/help/choice-screen.md.
     class Config < CLI::Command
-      works_when_paused
       include CLI::ConfigScope
 
       QUESTION = "Which settings are on?"

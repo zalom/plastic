@@ -11,7 +11,6 @@ module Plastic
         # A record changed on both sides stops the call, exit 3, and every
         # conflict is listed.
         class Down < Routine
-          works_when_paused
           extend CLI::SyncOptions::Down
 
           backs_up_first

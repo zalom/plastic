@@ -10,7 +10,6 @@ module Plastic
     # recorded one picked, and removes what the record of each picked one
     # lists. The home and its stores stay. See docs/help/choice-screen.md.
     class Uninstall < Routine
-      works_when_paused
       include CLI::HarnessPick
 
       opens_no_store
