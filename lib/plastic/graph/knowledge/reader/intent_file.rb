@@ -46,11 +46,15 @@ module Plastic
           def kind = KINDS.fetch(@file.rel) { text_kind }
 
           def text_kind
-            return :kept unless document?
+            return :kept unless document? && stored_as_document?
             return :savepoint if Layout.legacy_sync(@file.rel) == "lines"
 
             LegacyPath.legacy?(@file.rel) ? :legacy : :document
           end
+
+          # With the selection of everything, a text file the sync does not read by its rules, such as scratch, is kept whole with
+          # the binary files, so a later sync that reads by its rules never drops its rows.
+          def stored_as_document? = @file.folder.sync.selection.stores_as_document?(@file.rel, intent_id: @intent_id)
 
           def text = @file.bytes.force_encoding(Encoding::UTF_8)
 

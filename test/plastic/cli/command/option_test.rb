@@ -34,6 +34,14 @@ class CommandOptionTest < Plastic::TestCase
     assert_equal '--tag takes one value, and this call gives two: "a" and "b"; give it once, or run the command once for each value', error.message
   end
 
+  def test_a_switch_given_a_value_and_then_none_names_the_missing_value_in_words
+    optional = Plastic::CLI::Command::Option.new(name: :tag, switch: "--tag [TAG]", text: "a tag", default: false, repeatable: false, required: false)
+
+    error = assert_raises(Plastic::Usage) { parse(optional, %w[--tag a --tag]) }
+
+    assert_equal '--tag takes one value, and this call gives two: "a" and no value; give it once, or run the command once for each value', error.message
+  end
+
   def test_a_short_and_a_long_form_given_two_values_are_a_usage_error
     spelled = Plastic::CLI::Command::Option.new(name: :tag, switch: "-t, --tag TAG", text: "a tag", default: nil, repeatable: false, required: false)
 

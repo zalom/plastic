@@ -190,6 +190,24 @@ deletes the copy the drop kept, since the table was a mistake. No setting holds 
 back: every store runs them, and a clean install records them as run. The update also removes the
 retired setting `migrate.drop_document_revisions` from the settings rows and from `config.yml`.
 
+## Pause
+
+`plastic pause` sets the home-wide setting `paused`, and `plastic unpause` clears it; `plastic config get
+paused` reads it, and it is false until the owner pauses. While Plastic is paused it is inactive for every agent
+on the machine:
+
+- `plastic hook start` prints only a short note that Plastic is paused, that the instructions page applies only to
+  the commands that still run, one usage line for each, read from the `works_when_paused` marks of the command table,
+  and that only the owner unpauses, from a terminal. It writes no session row. `hook stop`, `hook prompt`, `hook end` and `hook guard` print
+  and write nothing, refuse nothing and never block the agent, so the guard does not protect the stores while
+  Plastic is paused.
+- One gate in every command refuses each command that is not marked `works_when_paused`, so a command added later
+  refuses by default. The open commands are the reads except `console`, which Ruby can write through, `store backup`, `store backup list`, `store sync up` and `down`, `pause`, `unpause`,
+  `install`, `update`, `doctor`, `config list`, `config get` and help. A refusal exits 3 and prints one line on standard error that names the command and
+  says to run `plastic unpause`, with no `next:`, `because:` or step line. It writes no row, takes no backup and renews
+  no claim. `plastic rollback` refuses too, because a release from before the pause ignores the setting.
+- No answer that runs has a `next:` line, and `because:` names the pause, in text and in JSON.
+
 ## Chat history
 
 `plastic hook prompt` records each prompt you type in the `chat_messages` table of
@@ -299,6 +317,8 @@ command goes on. The command does not print over the edited file, and the rows k
 until `plastic store sync up`, `plastic intent report` of that report or the result read of `plastic
 node done` reads the new bytes. The core files, `graph.json`, `work.log`, `context.json` and
 `store/index.json` keep the check. The setting is off by default.
+
+With `store.keeps` set to `database_only` (the default is `database_and_disk`), a command writes rows and prints no core file, no row joins `printed`, and `plastic store sync down` exits 0 with the line that nothing is printed. Any other value is refused with exit 2. `plastic store folders import` takes the folders of done and abandoned intents into the databases: every file becomes rows (text as documents, binary, scratch and reference files whole into `sqlar` with their sha256), the bytes of every file are checked against the rows, and only then are the files and the empty folders removed. A file with no row, or with other bytes than its row, stops the call with exit 3, lists the file and removes nothing in that store. An open intent keeps its folder. `--dry-run` shows the counts and changes nothing, a real run takes a backup first, and a second run reads and removes nothing. With `database_only`, `plastic intent end` and `plastic intent abandon` import, check and remove the folder of that intent. The import writes no sync setting.
 
 `plastic store sync up` fails with exit 1 on a hand edit of the `spec.md` or the `outcome.md` of a
 done or abandoned intent, and offers `plastic store sync down --overwrite PATH` to print the file

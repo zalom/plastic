@@ -8,6 +8,7 @@ module Plastic
       module Migration
         # Prints the ledger rows of one registered store and what a down would undo now. It changes nothing.
         class List < Routine
+          works_when_paused
           include CLI::OneStore
 
           opens_no_store

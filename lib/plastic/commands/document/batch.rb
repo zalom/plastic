@@ -7,6 +7,7 @@ module Plastic
     module Document
       # Fetches requested qualified documents in the exact request order.
       class Batch < Routine
+        works_when_paused
         argument :references, label: "REF", text: "one or more plastic://STORE/INTENT/PATH?revision=SHA256 references", rest: true
         reads :knowledge, :retrieval
 

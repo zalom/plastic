@@ -20,6 +20,7 @@ module Plastic
       # decision, the ready nodes, the main session steps and the usage of the node
       # and edge commands.
       class Brief < Routine
+        works_when_paused
         NODE_AND_EDGE_COMMANDS = [
           Node::Add, Node::Remove, Node::Claim, Node::Release, Node::Done,
           Node::Fail, Node::Ask, Node::Impede, Node::Resolve, Edge::Add, Edge::Remove

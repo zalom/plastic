@@ -33,6 +33,7 @@ module Plastic
       # backup never costs the hook its work.
       def answer
         return help if argv.intersect?(%w[--help -h])
+        return print_reply(paused_reply) if pausing?
 
         print_reply(respond(event)).tap { back_up_the_day }
       rescue OptionParser::ParseError => error
@@ -56,7 +57,13 @@ module Plastic
         raise NoMethodError, "#{self.class} must define respond"
       end
 
+      # What the hook prints while Plastic is paused, or nil to print nothing. A hook that is not marked
+      # works_when_paused writes nothing, takes no backup and renews no claim while paused.
+      def paused_reply = nil
+
       private
+
+      def pausing? = paused? && !tool.works_when_paused?
 
       def print_reply(reply)
         environment.out.puts reply if reply

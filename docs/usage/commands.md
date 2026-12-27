@@ -65,6 +65,21 @@ plastic intent auto 12                 # Set the intent in progress for agent de
 plastic intent brief 12                # Print the brief an agent starts from
 ```
 
+## Pause
+```bash
+plastic pause                        # Make Plastic inactive for every agent on this machine
+plastic unpause                      # Turn Plastic back on; run it from a terminal, never from an agent
+```
+
+While Plastic is paused, only the commands that read, `plastic store backup`, `plastic store backup list`,
+`plastic store sync up` and `down`, `plastic pause` and `plastic unpause`, and `plastic install`, `update`,
+`doctor` and `help` run. Every command that changes state refuses with exit 3, including
+`plastic config set`, `plastic console`, which Ruby can write through, and `plastic rollback`, which an older release
+would undo. A refusal is one line on standard error that names the command and says to run `plastic unpause`, for example `plastic:
+plastic rollback runs only when Plastic is unpaused; run plastic unpause`. An answer that runs offers no `next:` line
+while paused, and `because:` names the pause.
+Pages of [`pause`](../reference/commands/pause/README.md) and [`unpause`](../reference/commands/unpause/README.md).
+
 ## Console
 ```bash
 plastic console                              # IRB over the store databases, opened read-only
@@ -97,6 +112,9 @@ plastic project new blog ~/code/blog  # Register a project and leave its store r
 plastic project links                 # List the links that name an intent or a ruling this store lacks
 plastic store sync up --dry-run             # Show what would change
 plastic store sync down                     # Write the store files from the databases
+plastic store folders import --dry-run      # Count the files of done and abandoned intents that would move into the databases
+plastic store folders import                # Read those files into rows, check them against the rows, then remove them
+plastic config set store.keeps database_only   # Keep all work in the databases and print no file
 plastic store backup --project blog          # Copy the databases of one store (or --project global) into a UTC-named folder
 plastic store backup --project blog --live   # The same, printing each line of backup.log as it is written
 plastic store backup list --project blog     # Folder, start time, status and goal of each backup

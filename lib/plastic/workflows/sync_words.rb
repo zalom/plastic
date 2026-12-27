@@ -10,6 +10,8 @@ module Plastic
         down: "a sync down finds the old index file of the store and needs plastic store sync up first, or an overwrite path names no file and no rows"
       }.freeze
 
+      NOTHING_PRINTED = "nothing is printed: the store keeps its work in the database only (store.keeps)"
+
       UNREADABLE = "intent folders that could not be read, the others were read:\n%{unreadable}\n" \
                    "fix or remove each folder named, then run plastic store sync up again"
 

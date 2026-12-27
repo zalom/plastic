@@ -29,6 +29,7 @@ module Plastic
       agent_judge_intent: "Agent::Intent::Judge",
       code_record_verdict: "Code::Intent::Verdict",
       code_start_intent: "Code::Intent::Start",
+      code_import_folders: "Code::Folders::Import",
       code_preview_sync: "Code::Sync::Up::Preview",
       code_preview_sync_down: "Code::Sync::Down::Preview",
       code_check_graph: "Code::Graph::Check",
@@ -93,6 +94,9 @@ module Plastic
       code_list_config: "Code::Config::List",
       code_get_config: "Code::Config::Get",
       code_set_config: "Code::Config::Set",
+      # Pause: the one setting that makes Plastic inactive for every agent.
+      code_pause: "Code::Pause",
+      code_unpause: "Code::Unpause",
       # Distribution: the installer commands over the running package and the home.
       code_show_version: "Code::Version",
       code_check_health: "Code::Doctor",

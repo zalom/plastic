@@ -17,11 +17,16 @@ module Plastic
         "search" => { "source_projects" => "" },
         "migrate" => { "remove_after_import" => false },
         "sync" => { "types" => SyncTypes::DEFAULT, "references" => false, "asked" => [], "keep_resources_edits" => false },
+        "store" => { "keeps" => "database_and_disk" },
         "reports" => { "mandatory" => [] },
         "advisor" => { "enabled" => true },
         "backup" => { "daily" => false },
-        "driver" => { "max_workers" => 3 }
+        "driver" => { "max_workers" => 3 },
+        "paused" => false
       }.freeze
+
+      # The settings that take one of a few words, and the words each takes.
+      CHOICES = { "store.keeps" => %w[database_and_disk database_only] }.freeze
 
       ADVISOR = "plastic-primary-advisor"
       MODEL_FAMILIES = { "codex" => "codex" }.freeze

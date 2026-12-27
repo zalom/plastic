@@ -8,6 +8,7 @@ module Plastic
       # Lists every intent in agent delivery whose driver claim or node claim lapsed, and names the command that
       # restarts it. It reads the rows, and it renews no claim, so a stalled helper's claim stays lapsed.
       class Lapsed < Routine
+        works_when_paused
         opens_no_store
         renews_no_claims
 

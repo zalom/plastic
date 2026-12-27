@@ -15,7 +15,10 @@ module Plastic
         @written = []
       end
 
+      # With the store kept in the database only, nothing is written and no hash is recorded.
       def print(prints)
+        return [] if @folder.database_only?
+
         paths = prints.reject { |print| print.level?(@folder) }.each { |print| print.write_to(@folder) }.map(&:path)
         record(prints)
         remember(paths)
@@ -23,6 +26,8 @@ module Plastic
 
       # Prints again files the store holds already: a file is written when its rows differ from the file, whatever was recorded for it.
       def reprint(prints)
+        return [] if @folder.database_only?
+
         keys = prints.map { |print| { path: print.path } }
         @databases.fetch(:store).transaction { |batch| batch.remove_all(:printed, keys) }
         print(prints)
@@ -30,6 +35,8 @@ module Plastic
 
       # Records the hash of each print, so the next sync knows the file is level.
       def record(prints)
+        return if @folder.database_only?
+
         recorded = @retrieval.stored.printed
         fresh = with_part(prints).reject { |print| print.recorded?(recorded) }
         record_in(fresh.map { |print| print.printed_row(@retrieval.clock.now) }) unless fresh.empty?
