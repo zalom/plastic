@@ -21,7 +21,8 @@ module Plastic
         "reports" => { "mandatory" => [] },
         "advisor" => { "enabled" => true },
         "backup" => { "daily" => false },
-        "driver" => { "max_workers" => 3 }
+        "driver" => { "max_workers" => 3 },
+        "paused" => false
       }.freeze
 
       # The settings that take one of a few words, and the words each takes.

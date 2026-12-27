@@ -20,6 +20,7 @@ module Plastic
           clear_declarations
 
           STOPPED = %w[refused capped blocked held].freeze
+          START = "intent %{intent_id} is %{status}; start it with plastic intent start %{intent_id}, or with plastic intent auto %{intent_id} for agent delivery"
 
           sets :intent, :status, :result, :node, :problem, :agent_problem, :approval_problem, :output_problem, :start_check, :graph_problem
 
@@ -48,8 +49,10 @@ module Plastic
           gate "intent %{intent_id} is %{status}", stops: :refusal, offers: "plastic next",
             because: "a node of a closed intent is never claimed; pick other work",
             pass: ->(context) { !context.intent.closed? }
-          gate "intent %{intent_id} is %{status}; start it with plastic intent start %{intent_id}, or with plastic intent auto %{intent_id} for agent delivery",
-            stops: :refusal, offers: "plastic intent start %{intent_id}", because: "a node is claimed only in an intent in progress",
+          # Whether to start a future intent, and in which mode, is the owner's call, as in the gates of every other write into one.
+          gate START, stops: :refusal, owner: true, offers: "plastic intent start %{intent_id}", because: "a node is claimed only in an intent in progress",
+            pass: ->(context) { context.status != "future" }
+          gate START, stops: :refusal, offers: "plastic intent start %{intent_id}", because: "a node is claimed only in an intent in progress",
             pass: ->(context) { context.status == "in_progress" }
 
           read "check the go-ahead" do |context|

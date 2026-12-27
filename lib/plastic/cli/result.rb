@@ -46,9 +46,19 @@ module Plastic
       # The JSON answer, with the same three parts and stable keys. A text
       # label keeps its colon; a JSON key drops it.
       def document(project)
-        result = @rows.to_h { |label, value| [label.delete_suffix(":"), value] }
+        result = by_key
         result["output"] = @lines unless @lines.empty?
         { "result" => result, "next" => next_command(project), "because" => because }
+      end
+
+      private
+
+      # Each row under its label without the colon; a label printed on several rows holds all its values, in order.
+      def by_key
+        @rows.group_by { |label, _| label.delete_suffix(":") }.transform_values do |rows|
+          values = rows.map(&:last)
+          values.one? ? values.first : values
+        end
       end
     end
   end

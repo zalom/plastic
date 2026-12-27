@@ -15,7 +15,7 @@ module Plastic
         items.each_with_index.map { |item, index| "#{(index.zero? ? label : "").ljust(width)}#{item}" }
       end
 
-      def initialize(out:, err:)
+      def initialize(**)
         super
         @rows_flushed = false
       end

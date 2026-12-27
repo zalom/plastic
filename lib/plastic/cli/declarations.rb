@@ -86,6 +86,12 @@ module Plastic
 
       def renews_no_claims? = @renews_no_claims == true
 
+      # `works_when_paused` keeps the command open while Plastic is paused. A command without it is refused, so a command
+      # added later and left unmarked never writes during a pause.
+      def works_when_paused = (@works_when_paused = true)
+
+      def works_when_paused? = @works_when_paused == true
+
       # `long_description` names the lines Help prints after the usage line:
       # what the command opens and what it warns of. Called with no line, it gives the lines.
       def long_description(*lines) = lines.empty? ? (@long_description || []) : (@long_description = lines)

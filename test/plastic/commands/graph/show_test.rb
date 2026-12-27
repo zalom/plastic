@@ -108,6 +108,15 @@ class GraphShowFindingsTest < Plastic::TestCase
     assert_call show, code: 0, err: "", out: /^findings: the build test passed\n  next: the ship test\nnode: n2 open Ship$/
   end
 
+  def test_a_blank_line_in_the_findings_prints_as_an_empty_line_with_no_trailing_spaces
+    cli("node", "done", "1", "n1", "the build test passed\n\nnext: the ship test")
+
+    result = show
+
+    assert_call result, code: 0, err: "", out: /^findings: the build test passed\n\n  next: the ship test\nnode: n2 open Ship$/
+    refute_match(/ +$/, result.out)
+  end
+
   def test_json_carries_each_node_with_its_findings
     cli("node", "done", "1", "n1", "the build test passed")
 

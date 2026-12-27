@@ -11,6 +11,7 @@ module Plastic
       # ruling the store does not hold. It writes nothing; it prints the
       # count when any link is broken.
       class Links < CLI::Command
+        works_when_paused
         reads :work, :knowledge
         changes({})
 

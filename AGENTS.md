@@ -58,6 +58,18 @@ Rules for any agent (or human) contributing to this repository.
 - A step becomes a script only when its output is a pure function of already-committed
   artifacts (spec.md, graph.json, outcome.md, test results, the diff). Everything
   else stays judgment and stays with the agent. Make no exceptions for convenience.
+- Plastic instructs and never runs tools. Its commands write records and print the next
+  instruction. They never run git, gh, a search or map tool, or a package manager, never start
+  an agent process, and print no git or worktree command line. Its only dependencies are git
+  and sqlite3, and its tests check only its own output.
+- Batch the small fixes of one kind into one intent, and take the simplest fix. A judge finding
+  widens the scope only when it breaks a written criterion, regresses against `main`, or
+  happens in real use. Any other finding is noted and left.
+- No agent judges its own work. The agent that wrote a change never reviews it, and a merge
+  waits until the separate review has ended.
+- Run each shell command as itself. Never wrap one in `bash -c`, `sh -c`, `zsh -c` or `eval`,
+  and never hide a delete inside `ruby -e`. Logic of more than one step goes into a named
+  script file. Remove a worktree with `git worktree remove`.
 
 ### Testing
 
@@ -68,6 +80,13 @@ the root of this checkout, and follow the pattern it names for that kind of test
 test of each changed file once, then the gate once. Just before the pull request is created, run
 the full suite one time and fix what it finds. After the pull request exists, run no more full
 suites on your machine: read the CI failures and fix those.
+
+- The change gate runs against the branch the pull request targets: `bin/verify-change
+  origin/main` for a pull request into `main`.
+- Work is not done while a pull request head, `main`, `alpha` or `beta` has a red CI run.
+- To reproduce a failure that only Linux shows, run the step in the `ruby:4.0` Docker image as a
+  normal user with `GEM_HOME` unset. Root hides the tests that make a folder unwritable.
+- Run the full suite with `ruby bin/test`. `ruby -Itest test/*_test.rb` runs only the first file.
 
 #### Kernel style
 
@@ -99,8 +118,14 @@ Plastic uses trunk-based development. `main` is the trunk and the stable line: i
   the main working copy stay clean. Run and test inside it, then merge the branch back.
 - The shared checkout of the repository stays on `main` and is fast-forwarded after each merge,
   so a session reads the `AGENTS.md` of the trunk. The owner ruled so on 12 December 2026.
-- Clean up when done: remove the worktree after the branch is merged. Never leave an orphaned
-  worktree, and run `git worktree prune` if you hit a stale reference.
+- Clean up when done: after the branch is merged, the agent that merged it removes the worktree
+  with `git worktree remove` and the branch with `git branch -d`, never `--force` or `-D`. Never
+  leave an orphaned worktree, and run `git worktree prune` if you hit a stale reference.
+- An agent never calls `EnterWorktree` or `ExitWorktree`, because a switch stalls the session.
+  It works by absolute path: `git -C WORKTREE ...`, or `cd WORKTREE && command` in one call.
+  `git worktree list` is the ground truth for what exists. Check `git branch --show-current`
+  before a commit or a merge, and write the message to a file for `git commit -F`. Every
+  brief for an executor or a judge repeats these rules.
 
 ### Docker and background tasks
 
