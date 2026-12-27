@@ -11,7 +11,7 @@ class CommandPausedTest < Plastic::TestCase
   PAUSED = "global:\n  paused: true\n"
   REFUSED = ["intent new Alpha", "intent start 1", "intent rule 1 text", "node add 1 Build", "node claim 1 n1 --agent a", "node done 1 n1 text",
     "edge add 1 n1 n2", "session note hello", "project new beta /tmp/beta", "store backup purge --all", "store backup restore --latest",
-    "store migration down", "store migration purge 1", "config set statusline true", "init", "uninstall"].freeze
+    "store migration down", "store migration purge 1", "config set statusline true", "init", "uninstall", "rollback"].freeze
 
   def pause! = seed_config(@plastic_home, PAUSED)
 
@@ -29,6 +29,15 @@ class CommandPausedTest < Plastic::TestCase
 
     assert_includes result.err, "Plastic is paused"
     assert_includes result.err, "plastic unpause"
+  end
+
+  def test_rollback_refuses_and_says_to_run_plastic_unpause_first_and_then_roll_back
+    pause!
+    result = line("rollback")
+
+    assert_equal 3, result.code
+    assert_includes result.err, "Run `plastic unpause` first, and then `plastic rollback`"
+    assert_includes result.err, "carry on with the task without Plastic"
   end
 
   def test_a_refusal_is_not_the_owners_step_and_says_to_carry_on_without_plastic
