@@ -83,13 +83,13 @@ module Plastic
         @logged.unarchive_intent(intent_id).tap { |ok,| @writers.sync.printer.reprint(Prints.log_of(@retrieval, intent_id)) if ok }
       end
 
-      # Takes the folders of closed intents into the rows and removes them; with `dry_run`, in a disposable copy, so nothing changes.
-      def import_folders(dry_run: false)
+      # Takes the folders of closed intents, or the one of intent `only`, into the rows and removes them; with `dry_run`, in a disposable copy, so nothing changes.
+      def import_folders(dry_run: false, only: nil)
         return Knowledge::Sync::Preview.new(home_dir, @retrieval.store, {}).on_copy(@folder.sync, &:import_folders) if dry_run
 
         sync = @folder.sync
         every = Knowledge::StoreFolder.new(@folder.root, sync: sync.with(selection: sync.selection.everything))
-        Knowledge::Folders::Import.new(every, @retrieval, @writers.databases).call
+        Knowledge::Folders::Import.new(every, @retrieval, @writers.databases).call(only:)
       end
 
       def print_index = @writers.sync.printer.print([Prints.index(@retrieval)])

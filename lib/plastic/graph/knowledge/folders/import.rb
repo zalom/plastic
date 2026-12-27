@@ -20,8 +20,8 @@ module Plastic
             @sync = Sync.new(folder:, retrieval:, databases:)
           end
 
-          def call
-            intents = closed_intents
+          def call(only: nil)
+            intents = closed_intents(only)
             read = read_into_rows(intents)
             checked = Check.new(@folder, @retrieval).call(intents)
             return Run.refused(read, checked) unless checked.problems.empty?
@@ -31,8 +31,14 @@ module Plastic
 
           private
 
-          # The closed intents whose folders are on disk; an archived intent has no folder.
-          def closed_intents = @retrieval.unarchived_intents.select { |intent| intent.closed? && Dir.exist?(@folder.path(intent.dir)) }
+          # The closed intents, or the one named by `only`, whose folders are on disk; an archived intent has no folder.
+          def closed_intents(only)
+            closed = @retrieval.unarchived_intents.select(&:closed?)
+            named = only ? closed.select { |intent| intent.intent_id == only } : closed
+            named.select { |intent| on_disk?(intent) }
+          end
+
+          def on_disk?(intent) = Dir.exist?(@folder.path(intent.dir))
 
           def read_into_rows(intents)
             plan = @sync.plan(:up)

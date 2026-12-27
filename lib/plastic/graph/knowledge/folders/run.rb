@@ -11,6 +11,9 @@ module Plastic
 
           def refused? = !problems.empty?
 
+          # Nothing was on disk to import: no file read, checked, or refused.
+          def idle? = checked.zero? && read.zero? && problems.empty?
+
           def lines
             return problems.map { |problem| "not imported: #{problem}" } if refused?
 

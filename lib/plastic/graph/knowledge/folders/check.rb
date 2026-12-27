@@ -19,7 +19,8 @@ module Plastic
           def merge(other) = Checked.new(files: files.merge(other.files), junk: junk + other.junk, problems: problems + other.problems)
         end
 
-        # Compares the bytes of every file of the folders of closed intents with the print of its rows.
+        # Compares the bytes of every file of the folders of closed intents with the print of its rows. A file the last print wrote and nobody changed
+        # since is in the rows too: the rows moved on from it, and the file holds nothing they do not.
         class Check
           def initialize(folder, retrieval)
             @folder = folder
@@ -33,9 +34,17 @@ module Plastic
           def of(intent)
             held = held_by_path(intent)
             files, junk = on_disk(intent.dir).partition { |rel| !Checked.junk?(rel) }
-            verified, other = files.partition { |rel| held[rel] == @folder.digest(rel) }
-            Checked.new(files: held.slice(*verified), junk:, problems: other.map { |rel| Checked.problem(rel, held) })
+            verified, other = files.partition { |rel| in_rows?(rel, held) }
+            Checked.new(files: verified.to_h { |rel| [rel, @folder.digest(rel)] }, junk:, problems: other.map { |rel| Checked.problem(rel, held) })
           end
+
+          # A file is in the rows when its bytes are the print of its rows, or the last print of the file, which the rows have moved on from.
+          def in_rows?(rel, held)
+            digest = @folder.digest(rel)
+            digest == held[rel] || digest == printed[rel]
+          end
+
+          def printed = (@printed ||= @retrieval.stored.printed)
 
           def held_by_path(intent) = Prints.of_intent(@retrieval, intent).to_h { |print| print.to_h.values_at(:path, :sha256) }
 
