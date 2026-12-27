@@ -65,6 +65,19 @@ plastic intent auto 12                 # Set the intent in progress for agent de
 plastic intent brief 12                # Print the brief an agent starts from
 ```
 
+## Pause
+```bash
+plastic pause                        # Make Plastic inactive for every agent on this machine
+plastic unpause                      # Turn Plastic back on; run it from a terminal, never from an agent
+```
+
+While Plastic is paused, only the commands that read, `plastic store backup` and `plastic store backup list`,
+`plastic pause` and `plastic unpause`, and `plastic install`, `update`, `rollback`, `doctor` and `help` run. Every
+command that changes state refuses with exit 3, including `plastic store sync up` and `down` and `plastic config
+set`. The refusal says that Plastic is paused, to carry on with the task without Plastic, and that `plastic
+unpause` turns it back on. No answer offers a `next:` line while paused, and `because:` names the pause. Pages of
+[`pause`](../reference/commands/pause/README.md) and [`unpause`](../reference/commands/unpause/README.md).
+
 ## Console
 ```bash
 plastic console                              # IRB over the store databases, opened read-only

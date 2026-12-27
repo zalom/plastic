@@ -19,6 +19,8 @@ A command ends with a `next:` line naming what to run now, and a `because:` line
 giving the rule that chose it. Run it unless asked. With nothing to run,
 a call prints only `because:`.
 
+`plastic pause` makes Plastic inactive for every agent until the owner runs `plastic unpause`: when a command refuses because Plastic is paused, carry on without it.
+
 `--json` gives any command's result as data, except the installer commands and `plastic hook`.
 
 git is a hard dependency: agents run it, never Plastic's code.
