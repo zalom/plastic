@@ -81,8 +81,12 @@ such as `alpha into main at 4f2a9c1`, because the command writes the label itsel
 | `Committed: <branch> at <commit>` | Code committed straight to its branch, with a commit of 7 to 40 hexadecimal characters | Nothing more |
 | `Delivered: resources/output/<path> because <reason>` | Work that no version control holds, such as a report or a document | Nothing more |
 
-A TEXT that opens with its label word, in asterisks or not, such as `Merged into main at 4f2a9c1`, fails
-and writes nothing, because the line would carry its label twice.
+A TEXT that opens with its label word fails and writes nothing, because the line would carry its label twice.
+The word opens the TEXT unless a letter, a digit, or a run of hyphens, underscores, dots or slashes that a
+letter or a digit follows, comes right after it. So `Merged into main at 4f2a9c1`, `_Merged_ into main`,
+`Approved, by the owner` and `Approved—the owner` fail, as does a TEXT that starts with a non-breaking or other
+Unicode space before the word, in asterisks or not. A name that only starts with the word, such as the
+branch `merged-fix`, stays in form.
 
 Delivered files go in the intent folder: reports under `resources/output/reports`, and other
 files under `resources/output/files`. Record a report with `plastic intent report ID PATH`. The

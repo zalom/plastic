@@ -256,7 +256,9 @@ person: its repair says to move it out of the store folder by hand. An entry at 
 store, beside `store/`, that the layout does not name, such as a `REVIEWS.md` a person left there,
 gets a `layout NAME ENTRY:` row whose repair says to move it out of the store by hand. The entries
 the layout names there are listed in [the store folder section of the intent folder page](../help/intent-folder.md#the-store-folder). A
-`revisions.md` that the repair cannot read gets the same kind of repair by hand. A done or abandoned intent whose folder lacks a
+`revisions.md` that the repair cannot read gets the same kind of repair by hand. Each conflict that
+would stop the repair, such as two files with different bytes bound for one target, gets a
+`layout NAME:` row of its own. A done or abandoned intent whose folder lacks a
 file that the layout requires in its state, such as `outcome.md`, gets a `layout NAME ID--SLUG:` row
 that names the files and has no repair, so the doctor lists it and does not fail on it.
 
@@ -311,21 +313,70 @@ and Codex. It denies the call, with a reason that names the command to run, when
 - a file in an intent folder that no intent owns, such as a folder made by hand
 - an intent record under `docs/plans/` or `docs/specs/` in the project tree
 
-It reads the path of a file tool, the files of a patch, and the write forms of a shell command:
-a redirection, `tee`, `rm`, `mv`, `cp`, `touch`, `sed -i`, `dd of=` and an inline script. An inline
-script is the code an interpreter such as `ruby`, `python3`, `node`, `perl` or `bash` is given with
-`-e`, `-c` or `--eval`, on standard input or in a here-document; every word of such a command counts
-as a path it may write. A relative path is read from the folder that the `cd` words before it move
-to, and a `cd` inside a subshell, `( ... )`, ends with it. A read, such as `cat` or `grep`, passes.
-Only the `resources/` folder of an open intent is open to the agent. The guard is on for every
+It reads the path of a file tool, the files of a patch, and the write forms of a shell command.
+It reads a command line as the shell does: words, quotes, operators, redirections, here-documents
+and command substitutions, so a `cd` word, a `>` or `;` inside quotes, or the body of a
+here-document given to `cat` names no path. The write forms of a shell command are:
+
+- an output redirection, such as `>`, `>>`, `>|` or `&>`
+- the files of `rm`, `mv`, `cp`, `tee`, `touch`, `mkdir`, `chmod` and `dd of=`
+- both paths of `ln`, the link and the path it links to
+- an editor, such as `vi`, `vim`, `nano`, `emacs` or `ed`
+- an edit in place by `sed -i`, `perl -i` or `ruby -i`
+- a script that shows a write call
+
+A script is the code an interpreter such as `ruby`, `python3`, `node`, `perl` or `awk` is given
+with `-e`, `-c` or `--eval`, on standard input, in a here-document or through a pipe. It writes only
+when its text shows a write call, such as `File.write`, `open` with a write mode, `FileUtils`,
+`os.remove`, `fs.writeFile`, `system` or backticks. Then these count as written: the paths in its
+text, also inside `%q(...)` or `%w[...]`, the values of the variables it names, such as `F` in
+`F=spec.md ruby -e 'File.write(ENV["F"], 1)'`, and the command's own arguments.
+
+These are read as commands of their own: a script given to a shell such as `sh`, `bash`, `zsh`,
+`dash`, `ksh`, `fish` or `tcsh`, the command after a wrapper such as `sudo`, `env`, `timeout`,
+`nice`, `xargs` or `busybox`, each command that `find -exec` runs, the command that `ssh` sends,
+and a command substitution, also one inside `${...}`, `$((...))` or the body of a here-document
+whose word is not quoted. A shell takes its script the way the shell itself does:
+
+- With `-c`, also after other flags or `--`, the first word after the options is the script, and
+  the words after it are `$0` and on.
+- With `-s`, or with no word after the options, the script comes on standard input, and the words
+  after the options are `$1` and on.
+- Otherwise the first word after the options is a program file, which the guard does not read,
+  unless it is `/dev/stdin`.
+
+Standard input is the body of a here-document, a here-string, or the text that `echo`, `printf`
+or `cat` with a here-document pipes into the command. A command substitution whose commands are
+only `echo`, `printf` or `cat` with a here-document shows what it prints, so that text is read in
+its place. The words of `eval`, and the standard input of `source` or `.`, are read as commands of
+the shell itself. A variable that the line assigns earlier is expanded, the default value in
+`${NAME:-value}` is read when the line does not assign `NAME`, and a glob is read against the files
+on disk. A command whose name holds a variable or a substitution that the line does not show may be
+any command, so each of its arguments counts as written. A relative path is read from the folder
+that the `cd` words before it move to, and a `cd` inside a subshell, `( ... )`, ends with it. A
+read, such as `cat`, `grep`, `sed -n` or a script with no write call, passes. Only the `resources/`
+folder of an open intent, and any file under it, is open to the agent. The guard is on for every
 install and has no setting.
+
+The guard also denies a command that runs a script made from output it cannot see, whatever the
+command names, because that script may write any file. Such output comes from a command
+substitution that runs any other command, as in `eval "$(ssh-agent -s)"` or
+`bash -c "$(cat tool.sh)"`, and from a process substitution, as in `bash <(curl -s URL)` or
+`source <(tool)`. Run the command inside the substitution on its own first, then pass the script
+as text. The same holds for a script that holds an escape the guard does not decode: a `$'...'` text,
+or `echo` or `printf` text, with a backslash in it, given to a shell, `eval` or an interpreter. The
+value of an alias is read as a script when the alias is defined.
 
 The guard reads the words of a command and runs nothing, so it cannot see:
 
 - what a program file opens, such as `ruby tool.rb` or `bin/build`
-- a path held in a variable other than `HOME` and `PLASTIC_HOME`, or built by the shell at run time
-- a `cd` to a variable, `cd -`, `pushd` and `popd`
-- a write by a command that another command starts, such as `xargs`, `find -exec` or `make`
+- a path held in a variable that the line does not assign, other than `HOME` and `PLASTIC_HOME`, or
+  built by the shell at run time
+- a relative path after a `cd` to such a variable, `cd -` or `popd`
+- a write by a command that another command starts from text it reads at run time, such as `xargs`
+  with its paths on standard input, or `make`
+- which argument a script that writes only reads: a core file given to it counts as written, so copy
+  the file to `resources/` first
 
 ## The resources layout
 
@@ -341,9 +392,11 @@ guidance of `plastic help completion-and-done`; the command records. Each record
 one line under `## Reports` in outcome.md. PATH is the path inside the intent folder, or the
 absolute path of the file: the command cuts the intent folder from an absolute path, as the store
 names the folder or with its links resolved, and stores and prints the same path a relative
-argument gives. An absolute path outside the intent folder exits 1 and says so. A double slash right
-after the folder exits 1 too, and the answer names the path as given. `plastic intent unreport`
-takes PATH the same way, with `--dry-run` too. `plastic intent unreport ID PATH --reason TEXT` removes a
+argument gives. An absolute path outside the intent folder exits 1 and says so. The intent folder
+itself, with or without a closing slash, exits 1 and says it is the intent folder itself. A double
+slash right after the folder exits 1 too. Each refusal names the path as given.
+`plastic intent unreport` takes PATH the same way, with `--dry-run` too, and answers that the
+intent folder is no recorded report. `plastic intent unreport ID PATH --reason TEXT` removes a
 report recorded by mistake: it drops the rows of the report, takes its line out of `## Reports`,
 and deletes the file, or moves it to `resources/tmp/` with `--to-tmp`. The work log keeps the
 `reported` line and gains a `removed` line with the reason, so the sync, the repair and the doctor
@@ -385,10 +438,23 @@ counted apart, the links that change, the `amended` lines and the links left as 
 prints its totals first and `--dry-run` prints them last. The links left as they are print only as
 a count unless `--links-left` lists each one. `--dry-run` writes nothing. A target that holds other
 bytes than the file that would move onto it stops the call with exit 3 and names the
-target. Each done or abandoned intent whose folder lacks a file that the layout requires in its
-state, such as `outcome.md`, gets one `missing` line in the run and in `--dry-run`. The repair
-lists it only and writes no such file, since the work of a closed intent is not written again. A
-second run changes nothing: it says `repaired: nothing to change`, or lists the missing files again.
+target. Two or more files with different bytes that would move to one target stop the call too,
+such as `resources/a.md` and `resources/output/a.md`, which both belong in `resources/tmp/a.md`.
+The refusal names the target and each file, and it names every such conflict of the call, one per
+line, before anything changes. Files with the same bytes that would move to one target leave one
+copy there. The repair moves one of them and removes the others with their rows, as it removes a
+file whose target already holds its bytes, and the links to each of them point at the target.
+Targets that a Mac's default disk holds as one file are one target on every disk: targets that
+differ only in letter case, such as `resources/tmp/A.md` and `resources/tmp/a.md`, the NFC and NFD
+spellings of one name, such as `café.md` with an accented `é` or with an `e` and a separate accent,
+names with combining marks in another order, such as a `J` with a dot below and a caron, and names that
+differ only under Unicode's full case rules, such as a capital and a final sigma, or `SS` and `ß`. The repair spells such a target as the file already there or as the first of them. A
+path whose bytes are not valid UTF-8 matches only the same bytes. An empty `.gitkeep` is never part
+of such a conflict, since the repair removes it.
+Each done or abandoned intent whose folder lacks a file that the layout requires in its state, such
+as `outcome.md`, gets one `missing` line in the run and in `--dry-run`. The repair lists it only
+and writes no such file, since the work of a closed intent is not written again. A second run
+changes nothing: it says `repaired: nothing to change`, or lists the missing files again.
 
 ## Help that costs nothing
 

@@ -50,6 +50,15 @@ class DoctorFolderLayoutTest < Plastic::TestCase
     assert_equal REPAIR, found.repair
   end
 
+  def test_each_conflict_of_the_repair_is_a_finding_of_its_own
+    put("resources/a.md" => "one\n", "resources/output/a.md" => "two\n", "reviews/r1.md" => "a\n", "resources/tmp/reviews/r1.md" => "b\n")
+    pair = "#{INTENT}/resources/a.md and #{INTENT}/resources/output/a.md would move to #{INTENT}/resources/tmp/a.md, and their bytes differ; " \
+           "move all but one of them away, then run plastic intent repair again"
+    onto_disk = Plastic::Graph::Knowledge::Resources::Move.new("#{INTENT}/reviews/r1.md", "#{INTENT}/resources/tmp/reviews/r1.md").refusal
+
+    assert_equal [["layout global:", pair, REPAIR], ["layout global:", onto_disk, REPAIR]], checks.map(&:to_a)
+  end
+
   def test_an_unreadable_revisions_md_names_the_file_and_a_repair_by_hand
     put("spec.md" => "# Spec\n", "revisions.md" => "no entries here\n")
     found = checks.first
