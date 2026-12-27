@@ -37,9 +37,12 @@ module Plastic
         end
 
         def two_values(first, second)
-          "#{long_form} takes one value, and this call gives two: #{first.inspect} and #{second.inspect}; " \
+          "#{long_form} takes one value, and this call gives two: #{shown(first)} and #{shown(second)}; " \
             "give it once, or run the command once for each value"
         end
+
+        # A value in quotes; a switch given with no value, such as a bare --overwrite, is said so in words.
+        def shown(value) = value.nil? ? "no value" : value.inspect
       end
     end
   end

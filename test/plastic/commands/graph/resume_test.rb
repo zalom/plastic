@@ -172,6 +172,15 @@ class GraphResumeTest < Plastic::TestCase
     assert_includes lines(result), "open: 2 Beta (open)"
   end
 
+  def test_json_carries_every_open_intent_not_the_last_one
+    open_intent("Alpha")
+    open_intent("Beta")
+
+    result = JSON.parse(call("--json").out).fetch("result")
+
+    assert_equal ["1 Alpha (open)", "2 Beta (open)"], result.fetch("open").map { |heading| heading.squeeze(" ") }
+  end
+
   def test_a_store_with_nothing_open_has_no_intent_in_play
     result = call
 
