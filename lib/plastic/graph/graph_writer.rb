@@ -47,6 +47,7 @@ module Plastic
       def_delegator "@writers.sync", :hand_edited
       def_delegator "@writers.sync.printer", :written, :printed
       def_delegator :@folder, :ignore_databases
+      def_delegator :@folder, :database_only?
 
       def initialize(databases, folder:, retrieval:, session: nil, **seams)
         @folder = folder

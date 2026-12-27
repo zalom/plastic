@@ -38,4 +38,27 @@ class SyncDownTest < Plastic::TestCase
                                        "--merge applies the one-sided changes and lists the rest. The records: #{path}", OWNER_LINE.chomp]
     assert_equal "owner edit after restore", folder.read(path)
   end
+
+  def keep_in_database_only = plastic("config", "set", "store.keeps", "database_only", table: Plastic::CLI::TABLE)
+
+  def test_with_database_only_sync_down_exits_0_writes_no_file_and_says_nothing_is_printed
+    intent = open_intent
+    path = "#{intent.dir}/#{intent.file}"
+    folder.delete(path)
+    assert_equal 0, keep_in_database_only.code
+
+    result = sync_down
+
+    assert_call result, code: 0, out: ["nothing is printed: the store keeps its work in the database only (store.keeps)", "because: the files hold every row that changed"]
+    refute folder.exist?(path)
+  end
+
+  def test_with_the_default_setting_sync_down_prints_a_missing_file_back
+    intent = open_intent
+    path = "#{intent.dir}/#{intent.file}"
+    folder.delete(path)
+
+    assert_call sync_down, code: 0, out: ["files:  #{path}", "because: the files hold every row that changed"]
+    assert folder.exist?(path)
+  end
 end
