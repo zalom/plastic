@@ -71,12 +71,12 @@ plastic pause                        # Make Plastic inactive for every agent on 
 plastic unpause                      # Turn Plastic back on; run it from a terminal, never from an agent
 ```
 
-While Plastic is paused, only the commands that read, `plastic store backup` and `plastic store backup list`,
-`plastic pause` and `plastic unpause`, and `plastic install`, `update`, `rollback`, `doctor` and `help` run. Every
-command that changes state refuses with exit 3, including `plastic store sync up` and `down` and `plastic config
-set`. The refusal says that Plastic is paused, to carry on with the task without Plastic, and that `plastic
-unpause` turns it back on. No answer offers a `next:` line while paused, and `because:` names the pause. Pages of
-[`pause`](../reference/commands/pause/README.md) and [`unpause`](../reference/commands/unpause/README.md).
+While Plastic is paused, only the commands that read, `plastic store backup`, `plastic store backup list`,
+`plastic store sync up` and `down`, `plastic pause` and `plastic unpause`, and `plastic install`, `update`,
+`rollback`, `doctor` and `help` run. Every command that changes state refuses with exit 3, including
+`plastic config set`. The refusal says that Plastic is paused, to carry on with the task without Plastic, and that
+`plastic unpause` turns it back on. No answer offers a `next:` line while paused, and `because:` names the pause.
+Pages of [`pause`](../reference/commands/pause/README.md) and [`unpause`](../reference/commands/unpause/README.md).
 
 ## Console
 ```bash

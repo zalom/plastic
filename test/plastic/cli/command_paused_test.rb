@@ -11,7 +11,7 @@ class CommandPausedTest < Plastic::TestCase
   PAUSED = "global:\n  paused: true\n"
   REFUSED = ["intent new Alpha", "intent start 1", "intent rule 1 text", "node add 1 Build", "node claim 1 n1 --agent a", "node done 1 n1 text",
     "edge add 1 n1 n2", "session note hello", "project new beta /tmp/beta", "store backup purge --all", "store backup restore --latest",
-    "store migration down", "store migration purge 1", "config set statusline true", "store sync up", "store sync down", "init", "uninstall"].freeze
+    "store migration down", "store migration purge 1", "config set statusline true", "init", "uninstall"].freeze
 
   def pause! = seed_config(@plastic_home, PAUSED)
 
@@ -130,7 +130,7 @@ class OpenCommandPausedTest < Plastic::TestCase
   end
 end
 
-# A paused call writes no claim renewal and takes no backup, and the backup stays open and the sync refuses.
+# A paused call writes no claim renewal and takes no backup, and the backup and the sync stay open.
 class PausedWritesTest < Plastic::TestCase
   include BackupHomes
   include BackupTriggers
@@ -194,9 +194,9 @@ class PausedWritesTest < Plastic::TestCase
     assert_equal [0, 1], [result.code, folder_names(home).size]
   end
 
-  def test_store_sync_up_and_down_refuse_while_paused
+  def test_store_sync_up_and_down_still_run_while_paused
     codes = %w[up down].map { |way| call(daily_home, "store", "sync", way, "--project", "alpha").code }
 
-    assert_equal [3, 3], codes
+    assert_equal [0, 0], codes
   end
 end
