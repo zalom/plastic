@@ -99,7 +99,7 @@ class KnowledgeSyncSelectionTest < Plastic::TestCase
   def test_everything_keeps_the_rule_of_the_stored_documents_in_documents
     every = selection.everything
 
-    assert_equal [false, false, true], ["resources/tmp/scratch.txt", "resources/references/notes.md", "resources/output/files/plan.md"].map { |rel| every.documents?(rel, intent_id: "1") }
+    assert_equal [false, false, true], ["resources/tmp/scratch.txt", "resources/references/notes.md", "resources/output/files/plan.md"].map { |rel| every.stores_as_document?(rel, intent_id: "1") }
   end
 
   def test_everything_survives_the_reports_of_a_store
@@ -108,7 +108,7 @@ class KnowledgeSyncSelectionTest < Plastic::TestCase
     assert every.read?("resources/tmp/scratch.txt", intent_id: "1")
   end
 
-  def test_a_selection_that_is_not_everything_stores_as_documents_what_it_reads
-    assert_equal [true, false], %w[resources/output/files/plan.md resources/tmp/scratch.txt].map { |rel| selection.documents?(rel, intent_id: "1") }
+  def test_a_selection_that_is_not_everything_stores_every_text_file_it_is_given_as_a_document
+    assert_equal [true, true], %w[resources/output/files/plan.md resources/tmp/scratch.txt].map { |rel| selection.stores_as_document?(rel, intent_id: "1") }
   end
 end
