@@ -66,12 +66,17 @@ class InstallerReleaseArchiveEntryTest < Minitest::Test
 
   private
 
-  # A tar of one hand-written header of `typeflag` and no data, so no platform decides what its tar tool adds.
+  # A tar of one hand-written header of `typeflag` with no data, then the empty file it describes and the two zero
+  # blocks that end a tar, so no platform decides what its tar tool adds and every tar tool lists it.
   def header_only_archive(typeflag)
-    header = Gem::Package::TarHeader.new(name: "PaxHeader/#{typeflag}", mode: 0o644, size: 0, mtime: 0, typeflag:, prefix: "", uid: 0, gid: 0, uname: "", gname: "")
     path = File.join(@root, "header-#{typeflag}.tgz")
-    Zlib::GzipWriter.open(path) { |gzip| gzip.write(header.to_s, "  def entry_of(&)" * 1024) }
+    headers = [tar_header("PaxHeader/#{typeflag}", typeflag), tar_header("file", "0")]
+    Zlib::GzipWriter.open(path) { |gzip| gzip.write(*headers.map(&:to_s), "\0" * 1024) }
     path
+  end
+
+  def tar_header(name, typeflag)
+    Gem::Package::TarHeader.new(name:, mode: 0o644, size: 0, mtime: 0, typeflag:, prefix: "", uid: 0, gid: 0, uname: "", gname: "")
   end
 
   def entry_of(&) = open_entry(tar_archive(&)) { |entry| entry }
