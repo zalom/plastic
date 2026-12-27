@@ -9,9 +9,17 @@ module Plastic
       # How a store's sync and import behave on this machine: which files of an
       # intent folder it reads, whether an import removes the files it read, and
       # whether a file under resources/ that changed since its last print is kept as
-      # written by the commands that print, sync.keep_resources_edits, off unless set.
-      SyncSettings = Data.define(:selection, :remove_after_import, :keep_resources_edits) do
+      # written by the commands that print, sync.keep_resources_edits, off unless set. `keeps` is the setting store.keeps:
+      # database_and_disk prints every file, database_only prints none.
+      SyncSettings = Data.define(:selection, :remove_after_import, :keep_resources_edits, :keeps) do
+        DATABASE_ONLY = "database_only"
+        DATABASE_AND_DISK = "database_and_disk"
+
+        def initialize(keeps: DATABASE_AND_DISK, **fields) = super
+
         def self.none = new(selection: SyncSelection.none, remove_after_import: false, keep_resources_edits: false)
+
+        def database_only? = keeps == DATABASE_ONLY
 
         # The same settings, with the recorded reports read from the store `database`.
         def for_store(database) = with(selection: selection.for_store(database))
