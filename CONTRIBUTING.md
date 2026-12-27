@@ -45,6 +45,7 @@ tested by `test/plastic/commands/intent/new_test.rb`.
 1. Pass a collaborator in as an argument. Do not use a mocking library and do not replace a
    method on a live class.
 1. Pass the time in. A test never calls `sleep` and never reads the clock to decide a result.
+1. Build a small fixture. Never copy a real home or a real store into a test or a judge run.
 1. Stay on the machine: no network, no outside API and no key. To stand in for a program such
    as `curl`, put a fake program first on `PATH`.
 1. Check what a person gets: the exit code, standard output and standard error. A command test
