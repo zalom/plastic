@@ -22,7 +22,9 @@ module Plastic
         "status" => ["Commands::Status", "List every store's intents by group, with node counts by state"],
         "next" => ["Commands::Next", "Pick the intent in play and offer its next command"],
         "search" => ["Commands::Search", "Search indexed passages across selected stores for the words of a question, best match first"],
-        "console" => ["Commands::Console", "Open IRB over the store databases read-only, or run one piece of Ruby with --eval and print its value"]
+        "console" => ["Commands::Console", "Open IRB over the store databases read-only, or run one piece of Ruby with --eval and print its value"],
+        "pause" => ["Commands::Pause", "Pause Plastic for every agent: the hooks only say so, and every command that changes state refuses"],
+        "unpause" => ["Commands::Unpause", "Turn Plastic back on after plastic pause"]
       },
       "intent" => {
         "intent abandon" => ["Commands::Intent::Abandon", "Close an intent that will not ship once outcome.md records the revert, or print the revert steps"],

@@ -8,6 +8,7 @@ module Plastic
       # Lists the code worktrees that done or abandoned intents left on disk, and hands the agent the steps that close
       # each. It reads the rows and the disk, changes nothing and renews no claim.
       class Closed < Routine
+        works_when_paused
         opens_no_store
         renews_no_claims
 

@@ -20,7 +20,8 @@ module Plastic
         "reports" => { "mandatory" => [] },
         "advisor" => { "enabled" => true },
         "backup" => { "daily" => false },
-        "driver" => { "max_workers" => 3 }
+        "driver" => { "max_workers" => 3 },
+        "paused" => false
       }.freeze
 
       ADVISOR = "plastic-primary-advisor"

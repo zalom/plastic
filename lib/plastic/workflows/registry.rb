@@ -93,6 +93,9 @@ module Plastic
       code_list_config: "Code::Config::List",
       code_get_config: "Code::Config::Get",
       code_set_config: "Code::Config::Set",
+      # Pause: the one setting that makes Plastic inactive for every agent.
+      code_pause: "Code::Pause",
+      code_unpause: "Code::Unpause",
       # Distribution: the installer commands over the running package and the home.
       code_show_version: "Code::Version",
       code_check_health: "Code::Doctor",

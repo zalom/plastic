@@ -7,6 +7,7 @@ module Plastic
     module Intent
       # Prints the steps that start a reasoning judge for an intent, and where its verdict is recorded.
       class Judge < Routine
+        works_when_paused
         intent_subject
         reads :work
 

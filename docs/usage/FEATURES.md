@@ -190,6 +190,24 @@ deletes the copy the drop kept, since the table was a mistake. No setting holds 
 back: every store runs them, and a clean install records them as run. The update also removes the
 retired setting `migrate.drop_document_revisions` from the settings rows and from `config.yml`.
 
+## Pause
+
+`plastic pause` sets the home-wide setting `paused`, and `plastic unpause` clears it; `plastic config get
+paused` reads it, and it is false until the owner pauses. While Plastic is paused it is inactive for every agent
+on the machine:
+
+- `plastic hook start` prints only a short note that Plastic is paused, that the instructions page applies only to
+  the commands that still run, one usage line for each, read from the `works_when_paused` marks of the command table,
+  and that only the owner unpauses, from a terminal. It writes no session row. `hook stop`, `hook prompt`, `hook end` and `hook guard` print
+  and write nothing, refuse nothing and never block the agent, so the guard does not protect the stores while
+  Plastic is paused.
+- One gate in every command refuses each command that is not marked `works_when_paused`, so a command added later
+  refuses by default. The open commands are the reads except `console`, which Ruby can write through, `store backup`, `store backup list`, `store sync up` and `down`, `pause`, `unpause`,
+  `install`, `update`, `doctor`, `config list`, `config get` and help. A refusal exits 3 and prints one line on standard error that names the command and
+  says to run `plastic unpause`, with no `next:`, `because:` or step line. It writes no row, takes no backup and renews
+  no claim. `plastic rollback` refuses too, because a release from before the pause ignores the setting.
+- No answer that runs has a `next:` line, and `because:` names the pause, in text and in JSON.
+
 ## Chat history
 
 `plastic hook prompt` records each prompt you type in the `chat_messages` table of

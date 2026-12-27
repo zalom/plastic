@@ -17,6 +17,8 @@ Each page explains one plastic command in six parts: what it does, how to call i
 | [`plastic next`](next/README.md) | Pick the intent in play and offer its next command |
 | [`plastic search`](search/README.md) | Search indexed passages across selected stores for the words of a question, best match first |
 | [`plastic console`](console/README.md) | Open IRB over the store databases read-only, or run one piece of Ruby with --eval and print its value |
+| [`plastic pause`](pause/README.md) | Pause Plastic for every agent: the hooks only say so, and every command that changes state refuses |
+| [`plastic unpause`](unpause/README.md) | Turn Plastic back on after plastic pause |
 
 ## intent
 

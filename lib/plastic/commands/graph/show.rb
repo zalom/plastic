@@ -7,6 +7,7 @@ module Plastic
     module Graph
       # Prints one intent's nodes and edges from the rows. It reads and writes nothing.
       class Show < Routine
+        works_when_paused
         intent_subject
         reads :work
 
