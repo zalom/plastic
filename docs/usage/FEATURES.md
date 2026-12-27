@@ -203,7 +203,7 @@ on the machine:
   Plastic is paused.
 - One gate in every command refuses each command that is not marked `works_when_paused`, so a command added later
   refuses by default. The open commands are the reads, `store backup`, `store backup list`, `store sync up` and `down`, `pause`, `unpause`,
-  `install`, `update`, `rollback`, `doctor`, `config list`, `config get` and help. A refusal exits 3, says to carry
+  `install`, `update`, `doctor`, `config list`, `config get` and help. A refusal exits 3, says to carry
   on with the task without Plastic, writes no row, takes no backup and renews no claim. It is not the owner's
   step: the agent carries on, and only the owner turns Plastic back on.
 - No answer has a `next:` line, and `because:` names the pause, in text and in JSON.

@@ -23,37 +23,26 @@ class CommandPausedTest < Plastic::TestCase
     assert_equal [3], REFUSED.map { |text| line(text).code }.uniq
   end
 
-  def test_a_refusal_says_plastic_is_paused_and_that_plastic_unpause_turns_it_on
+  def test_a_refusal_is_one_line_that_names_the_command_and_says_to_run_plastic_unpause
     pause!
     result = line("intent new Alpha")
 
-    assert_includes result.err, "Plastic is paused"
-    assert_includes result.err, "plastic unpause"
+    assert_equal ["plastic: plastic intent new runs only when Plastic is unpaused; run plastic unpause\n", ""], [result.err, result.out]
   end
 
-  def test_rollback_refuses_and_says_to_run_plastic_unpause_first_and_then_roll_back
+  def test_rollback_refuses_with_the_same_one_line
     pause!
     result = line("rollback")
 
-    assert_equal 3, result.code
-    assert_includes result.err, "Run `plastic unpause` first, and then `plastic rollback`"
-    assert_includes result.err, "carry on with the task without Plastic"
+    assert_equal [3, "plastic: plastic rollback runs only when Plastic is unpaused; run plastic unpause\n"], [result.code, result.err]
   end
 
-  def test_a_refusal_is_not_the_owners_step_and_says_to_carry_on_without_plastic
+  def test_a_refusal_has_no_step_line_no_next_line_and_no_because_line
     pause!
-    err = line("node add 1 Build").err
+    result = line("node add 1 Build")
+    printed = result.out + result.err
 
-    assert_includes err, "carry on with the task without Plastic"
-    refute_includes err, OWNER_LINE.strip
-  end
-
-  def test_a_refused_command_prints_no_next_line_and_names_the_pause_in_because
-    pause!
-    result = line("intent new Alpha")
-
-    assert_empty result.out.lines.grep(/\Anext:/)
-    assert_includes result.out, "because: Plastic is paused"
+    refute_match(/This step belongs|next:|because:|carry on/, printed)
   end
 
   def test_a_refused_command_writes_no_row
@@ -63,18 +52,11 @@ class CommandPausedTest < Plastic::TestCase
     assert_equal 0, intent_rows
   end
 
-  def test_a_refused_call_with_json_has_no_next_and_names_the_pause_in_because
+  def test_a_refused_call_with_json_prints_the_same_one_line_and_no_document
     pause!
-    document = JSON.parse(line("intent new Alpha --json").out)
+    result = line("intent new Alpha --json")
 
-    assert_nil document.fetch("next")
-    assert_includes document.fetch("because"), "Plastic is paused"
-  end
-
-  def test_a_refused_call_with_json_says_refused_in_its_error_row
-    pause!
-
-    assert_equal "refused", JSON.parse(line("intent new Alpha --json").out).dig("result", "error", "kind")
+    assert_equal ["", "plastic: plastic intent new runs only when Plastic is unpaused; run plastic unpause\n"], [result.out, result.err]
   end
 
   def test_the_same_command_is_not_refused_when_the_home_never_paused
