@@ -58,6 +58,10 @@ Rules for any agent (or human) contributing to this repository.
 - A step becomes a script only when its output is a pure function of already-committed
   artifacts (spec.md, graph.json, outcome.md, test results, the diff). Everything
   else stays judgment and stays with the agent. Make no exceptions for convenience.
+- Plastic instructs and never runs tools. Its commands write records and print the next
+  instruction. They never run git, gh, a search or map tool, or a package manager, never start
+  an agent process, and print no git or worktree command line. Its only dependencies are git
+  and sqlite3, and its tests check only its own output.
 - Batch the small fixes of one kind into one intent, and take the simplest fix. A judge finding
   widens the scope only when it breaks a written criterion, regresses against `main`, or
   happens in real use. Any other finding is noted and left.
@@ -114,8 +118,9 @@ Plastic uses trunk-based development. `main` is the trunk and the stable line: i
   the main working copy stay clean. Run and test inside it, then merge the branch back.
 - The shared checkout of the repository stays on `main` and is fast-forwarded after each merge,
   so a session reads the `AGENTS.md` of the trunk. The owner ruled so on 12 December 2026.
-- Clean up when done: remove the worktree after the branch is merged. Never leave an orphaned
-  worktree, and run `git worktree prune` if you hit a stale reference.
+- Clean up when done: after the branch is merged, the agent that merged it removes the worktree
+  with `git worktree remove` and the branch with `git branch -d`, never `--force` or `-D`. Never
+  leave an orphaned worktree, and run `git worktree prune` if you hit a stale reference.
 - An agent never calls `EnterWorktree` or `ExitWorktree`, because a switch stalls the session.
   It works by absolute path: `git -C WORKTREE ...`, or `cd WORKTREE && command` in one call.
   `git worktree list` is the ground truth for what exists. Check `git branch --show-current`
