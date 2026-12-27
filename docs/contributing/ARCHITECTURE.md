@@ -428,8 +428,8 @@ tree that once held intent records, which the guard hook refuses. The sync,
 the repair, the readers, the completion check and the new-intent file take their names from it,
 and `test/layout_names_guard_test.rb` fails when code outside the layout names a core file or a
 resources folder. `Strays` in `lib/plastic/graph/knowledge/sync/strays.rb` names every file that the layout does not allow. `ruby bin/layout-docs`
-builds the intent folder section of `PLASTIC.md` and `docs/help/intent-folder.md` from the layout file,
-and `test/layout_docs_test.rb` fails when either differs.
+builds `docs/help/intent-folder.md` from the layout file, and `test/layout_docs_test.rb` fails when
+it differs.
 
 ## Links, archive and backup
 

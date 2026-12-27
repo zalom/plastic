@@ -154,7 +154,7 @@ plastic help tools                    # One help topic
 --project SLUG  # Name a project other than the one the working directory is in
 ```
 
-The installer commands and `plastic hook EVENT` do not take `--json`.
+`plastic hook EVENT` does not take `--json`.
 
 ## Agent hooks
 

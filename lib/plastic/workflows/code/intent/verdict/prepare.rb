@@ -10,12 +10,31 @@ module Plastic
     module Code
       module Intent
         class Verdict
-          # Reads the intent and its judge rounds before a verdict is written: a missing or closed intent fails, an accept with no done criterion, no node or a live node that is not done fails, every round used is the owner's step.
+          # Reads the intent and its judge rounds before a verdict is written: a missing or closed intent fails, a verdict
+          # under the PLASTIC_AGENT name of an agent that ran a node of the intent is refused, an accept with no done
+          # criterion, no node or a live node that is not done fails, every round used is the owner's step.
           class Prepare < CodeWorkflow
             summary "Checks the verdict, and for an accept the delivery behind it."
-            sets :criterion_problem, :node_problem, :open_nodes
+            sets :judge_problem, :criterion_problem, :node_problem, :open_nodes
 
             open_intent_gates "verdict"
+
+            read "check that the judge ran no node" do |context|
+              context[:judge_problem] = judge_problem(context.running_agent, context.intent_id, context.retrieval.structure)
+            end
+
+            # The agent that ran a node of the intent judges its own work when it records the verdict; a call that
+            # names no agent is not checked.
+            def self.judge_problem(agent, intent_id, structure)
+              return nil if agent.empty? || structure.runs(intent_id).none? { |run| run.agent == agent }
+
+              "agent #{agent} ran a node of intent #{intent_id}, and no agent judges its own work"
+            end
+
+            gate "%{judge_problem}; a separate judge agent records the verdict under its own name", stops: :refusal,
+              offers: "plastic intent judge %{intent_id}", because: "no agent judges its own work",
+              words: "the agent that records the verdict ran a node of the intent",
+              pass: ->(context) { context.judge_problem.nil? }
 
             read "check the delivery behind an accept" do |context|
               delivery_problems(context).each { |key, value| context[key] = value }
