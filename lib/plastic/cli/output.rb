@@ -2,6 +2,7 @@
 
 require "json"
 require_relative "offer"
+require_relative "../pause"
 require_relative "result"
 
 module Plastic
@@ -13,9 +14,11 @@ module Plastic
     # to the output stream and diagnostics to the error stream, so a caller
     # can pipe one without the other. Nothing here colors its output.
     class Output
-      def initialize(out:, err:)
+      # `paused` answers whether Plastic is paused when the answer prints; a paused answer offers no next: line.
+      def initialize(out:, err:, paused: -> { false })
         @out = out
         @err = err
+        @paused = paused
         @result = Result.new
         @flushed = false
       end
@@ -41,6 +44,7 @@ module Plastic
         return self if @flushed
 
         @flushed = true
+        @result.offer(nil, Pause::SENTENCE) if @paused.call
         print_answer(project)
         self
       end

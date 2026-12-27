@@ -50,7 +50,7 @@ module Plastic
 
       # Where the answer prints: one JSON document with --json, lines otherwise.
       def output
-        @output ||= (@call.json? ? JsonOutput : TextOutput).new(out: environment.out, err: environment.err)
+        @output ||= (@call.json? ? JsonOutput : TextOutput).new(out: environment.out, err: environment.err, paused: -> { paused? })
       end
 
       # The whole of one call: check the store, do the work, print. A usage
