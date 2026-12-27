@@ -10,6 +10,7 @@ module Plastic
       class Backup
         # Lists the backups of one registered store, flagging a missing or changed file.
         class List < Routine
+          works_when_paused
           include CLI::OneStore
 
           reads :work

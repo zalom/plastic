@@ -9,6 +9,7 @@ module Plastic
     class Config
       # Prints the value of one setting. It writes nothing.
       class Get < Routine
+        works_when_paused
         include CLI::ConfigScope
 
         argument :key, label: "KEY", text: "the setting, as its dotted name"

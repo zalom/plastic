@@ -30,6 +30,8 @@ module SyncStepsHelper
       @plan.with(direction:)
     end
 
+    def database_only? = false
+
     def sync_apply(plan)
       @calls << [:apply]
       @plan = plan.with(pending: 0)

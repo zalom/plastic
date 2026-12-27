@@ -5,6 +5,7 @@ require_relative "../routine"
 module Plastic
   module Commands
     class Doctor < Routine
+      works_when_paused
       opens_no_store
       reads :work, :retrieval
       writes :retrieval

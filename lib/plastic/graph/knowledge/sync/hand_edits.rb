@@ -25,6 +25,8 @@ module Plastic
 
           # Each hand edited path with the reason sync up cannot read it, or nil when it can or when sync up prints it again.
           def call
+            return {} if @folder.database_only?
+
             printed = @retrieval.stored.printed
             edited = @prints.select { |print| hand_edited?(print, printed) }
             unreadable = Readability.new(@folder, @retrieval, @databases).call(self.class.reprintable(edited, printed))

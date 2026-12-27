@@ -54,6 +54,8 @@ module Plastic
           end
 
           outcome :nothing, if: ->(context) { context.first.nil? }, offers: nil, because: "no node is ready to claim"
+          outcome :unstarted, if: ->(context) { context.intent.status == "future" }, offers: "plastic intent start %{intent_id}",
+            because: "node %{first} is ready, but a node is claimed only once the intent starts"
           outcome :done, offers: "plastic node claim %{intent_id} %{first} --agent NAME", because: "node %{first} is ready"
         end
       end

@@ -4,6 +4,7 @@ require_relative "../../../code_workflow"
 require_relative "../../../harnesses/cost_fill"
 require_relative "../../../graph/work/completion/review"
 require_relative "../../worktree_close"
+require_relative "../../folder_close"
 
 module Plastic
   module Workflows
@@ -13,7 +14,7 @@ module Plastic
         # close writes its work log line first, so the completion names the owner as its judge.
         class End < CodeWorkflow
           summary "Closes the intent and ends its run of work."
-          sets :ended, :costs_filled, *WorktreeClose::FACTS
+          sets :ended, :costs_filled, :folder_closed, *WorktreeClose::FACTS
 
           read("forget the close of an earlier call") { |context| context[:ended] = false }
           read("name the code worktree") { |context| WorktreeClose.read(context, Workflows::Worktree.of(context.scope, context.retrieval.intent(context.intent_id))) }
@@ -30,6 +31,12 @@ module Plastic
             held = context.work.release_driver(context.intent_id)
             context.print("driver claim: released, held by session #{held}") if held
             context[:ended] = true
+          end
+
+          step "import the folder of the closed intent", done: ->(context) { context.folder_closed == true },
+            changes: { databases: "With store.keeps database_only, the files of the folder are read into rows", store: "With store.keeps database_only, the folder is removed once every file matches its row" } do |context|
+            FolderClose.call(context)
+            context[:folder_closed] = true
           end
 
           step "fill the cost of the runs", done: ->(context) { context.costs_filled == true },

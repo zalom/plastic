@@ -5,7 +5,9 @@ require_relative "../../test_helper"
 class PrinterTest < Plastic::TestCase
   Print = Plastic::Graph::Prints::Print
 
-  def printer = Plastic::Graph::Printer.new(folder, store_graphs.databases, retrieval)
+  def printer(folder = self.folder) = Plastic::Graph::Printer.new(folder, store_graphs.databases, retrieval)
+
+  def database_only_folder = Plastic::Graph::Knowledge::StoreFolder.new(store_root, sync: Plastic::Graph::Knowledge::SyncSettings.none.with(keeps: "database_only"))
 
   # A database that keeps the rows each put_all gives it.
   class Recording
@@ -54,5 +56,34 @@ class PrinterTest < Plastic::TestCase
     Plastic::Graph::Printer.new(folder, { store: database }, retrieval).record([])
 
     assert_empty database.rows
+  end
+
+  def test_print_with_the_default_setting_writes_the_file_and_records_its_hash
+    assert_equal ["a.md"], printer.print([Print.text("a.md", "x")])
+    assert_equal ["x", { "a.md" => Digest::SHA256.hexdigest("x") }], [folder.read("a.md"), retrieval.stored.printed]
+  end
+
+  def test_print_with_database_only_writes_no_file_and_returns_no_path
+    assert_empty printer(database_only_folder).print([Print.text("a.md", "x")])
+    refute folder.exist?("a.md")
+  end
+
+  def test_print_with_database_only_adds_no_row_to_the_printed_table
+    printer(database_only_folder).print([Print.text("a.md", "x")])
+
+    assert_empty retrieval.stored.printed
+  end
+
+  def test_reprint_with_database_only_writes_nothing_and_keeps_the_printed_table_as_it_was
+    printer.print([Print.text("a.md", "x")])
+    printer(database_only_folder).reprint([Print.text("a.md", "y")])
+
+    assert_equal ["x", { "a.md" => Digest::SHA256.hexdigest("x") }], [folder.read("a.md"), retrieval.stored.printed]
+  end
+
+  def test_record_with_database_only_adds_no_row_to_the_printed_table
+    printer(database_only_folder).record([Print.text("a.md", "x")])
+
+    assert_empty retrieval.stored.printed
   end
 end

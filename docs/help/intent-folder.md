@@ -4,6 +4,10 @@ This page is generated from `lib/plastic/layout.yml` by `ruby bin/layout-docs`. 
 
 A folder is named `{id}--{slug}` and made by `plastic intent new`. The slug takes up to 6 words of the title and never changes. One folder for each intent, in store/. The folder name never changes after the intent is made.
 
+The setting `store.keeps` says where a store keeps its work. `database_and_disk`, the default, prints every file below into the intent folder. `database_only` keeps all work in the databases: a command writes rows, prints no core file and adds no row to `printed`, and `plastic store sync down` exits 0 and says nothing is printed. Any other value is refused with exit 2, and the message names the two. `plastic config set store.keeps database_only` sets it.
+
+`plastic store folders import` moves the folders that exist already into the databases. It reads every file of a done or abandoned intent into rows: text into documents, and binary, scratch and reference files whole into `sqlar` with the sha256 of their bytes. It compares the bytes of every file with its row. When a row is missing or differs, it removes nothing in that store, lists each such file and exits 3. After a passing check it removes the files and the empty folders of done and abandoned intents. An open intent keeps its folder, and a file that changed after the check stays and is listed. `--dry-run` writes no row, removes no file and prints the counts a real run would. A real run takes a backup first. With `database_only`, `plastic intent end` and `plastic intent abandon` do the same for the folder of that one intent.
+
 An intent is in one of these states: open, done, abandoned. An intent that is future, open, in progress or parked is open.
 
 

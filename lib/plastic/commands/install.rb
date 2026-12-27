@@ -7,6 +7,7 @@ module Plastic
     # Copies the core files of the running package into the home and makes
     # the global store. `plastic init` installs Plastic into the harnesses.
     class Install < Routine
+      works_when_paused
       opens_no_store
       writes :retrieval
       keeps_no_command_run
